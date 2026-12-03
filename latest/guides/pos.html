@@ -59,10 +59,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-02345290.js";
+            window.path_to_searchindex_js = "../searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-3d95a7df.js"></script>
+        <script src="../toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,7 +199,7 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../../versions.html">all releases</a></p>
 
 <p>This guide is also a PDF, to print or keep: <a href="fundimo-middleware-integration-guide-pos.pdf">fundimo-middleware-integration-guide-pos.pdf</a>.</p>
 <div class="mw-guide">
@@ -735,6 +735,7 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 <tr><td><code>409</code></td><td><code>renewal_not_due</code></td><td>Wait until <code>RenewNow</code> is <code>true</code>.</td></tr>
 <tr><td><code>429</code></td><td><code>renewal_rate</code></td><td>FUNDiMO issued 5 certificates in 24 hours. The most likely cause is a second renewer, or a copy of your private key. Find it.</td></tr>
 <tr><td><code>403</code></td><td><code>certificate_retired</code></td><td>On your newest certificate: stop, and tell a person. Something else holds a newer certificate.</td></tr>
+<tr><td><code>403</code></td><td><code>certificate_revoked</code></td><td>Your <code>admin</code> server or FUNDiMO revoked the certificate, and every live certificate of its holder with it. Stop, keep any outcome, and tell a person. A server is removed, and a new one listed. A register on a device needs a new pairing code. Each enrols with a new private key. If it was your only <code>admin</code> server, ask FUNDiMO for a new one. Your <code>admin</code> server revokes a certificate with <code>DELETE .../certificates/{CertificateIdentification}</code>, in <code>openapi-admin.yaml</code>.</td></tr>
 <tr><td><code>401</code></td><td><code>certificate_expired</code></td><td>The certificate cannot renew. The server needs a new pairing code, from a new listing.</td></tr>
 </tbody>
 </table>
@@ -794,7 +795,7 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 <p>A green conformance run means one thing: your POS software did each step one time, in the sandbox. It is not a certification. On every other day, your POS software must obey these rules.</p>
 <ul>
 <li><strong>The users of your POS.</strong> The people who use your POS are your responsibility. When your POS sends a sale or a refund, FUNDiMO takes it that a user of the POS was authenticated to make it. FUNDiMO judges nothing about that user.</li>
-<li><strong>The idempotency key.</strong> Your register's idempotency key for one payment attempt has 8 to 64 letters, digits and <code>. _ : / -</code>. Make a new one for each sale and each refund. For a retry, send the same idempotency key with the same sale, from the same register. An idempotency key lasts as long as its sale. By default, FUNDiMO forgets a sale 24 hours after it stopped being pending. After that, the idempotency key starts a new sale.</li>
+<li><strong>The idempotency key.</strong> Your register's idempotency key for one payment attempt has 8 to 64 letters, digits and <code>. _ : / -</code>. Make a new one for each sale and each refund. For a retry, send the same idempotency key with the same sale, from the same register. An idempotency key lasts as long as a POS can read its sale, and after that it starts a new sale. A POS reads a sale for 24 hours after it settles or goes <code>UNKN</code>, and 30 minutes in the sandbox; FUNDiMO keeps a copy for 120 days, which no POS reads.</li>
 <li><strong>The unknown screen.</strong> Show "check the terminal" when a sale reads <code>UNKN</code>. Do not wait until the reads stop. Show it also for <code>404 sale_not_found</code> on an id that FUNDiMO gave you. Show it also for <code>409 idempotency_conflict</code> after a lost response. A payment was possibly taken. Continue to read. Take no other tender, and no refund by a different method, until the cashier has checked the terminal.</li>
 <li><strong>No card, bank or personal data</strong> in a field that you fill. This includes an item's description and your invoice number. Send no card number, expiry, track data, BSB, account number or name. FUNDiMO cannot find these in a string that you choose. FUNDiMO logs every message.</li>
 <li><strong>One register, one id.</strong> A sale belongs to its register. Its idempotency key is unique in the register. Only that register can read the sale.</li>

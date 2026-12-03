@@ -59,10 +59,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-02345290.js";
+            window.path_to_searchindex_js = "searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3d95a7df.js"></script>
+        <script src="toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-your-back-office"><a class="header" href="#middleware-your-back-office">Middleware: your back office</a></h1>
-<p>Last changed in v1.0.0.</p>
+<p>Last changed in v1.2.0.</p>
 <p>This page is for the developer of a fleet’s or a POS vendor’s own <code>admin</code> server, and for the
 coding assistant beside them: how your back office lists and manages what the middleware trusts
 for your vendor. Your vendor’s own roles and state; your servers and your apps; for a fleet, its
@@ -215,14 +215,13 @@ office’s file. An agent reads the same bytes through the sandbox’s MCP serve
 and a POS vendor’s, each in order, from the first server FUNDiMO lists for you on staging. It
 leaves out FUNDiMO’s own acts: listing a vendor and reading the vendor list, moving a vendor’s
 state, writing the allowed list, sandbox keys, voiding a store’s go-live, moving a store to
-another owner, and the list of sales. Where you need to know one of them exists, this page says
-what FUNDiMO does, and that you ask FUNDiMO for it.</p>
+another owner, reading a store’s events, and the list of sales. Where you need to know one of them
+exists, this page says what FUNDiMO does, and that you ask FUNDiMO for it.</p>
 <p>Every path is under <code>/v1</code>. Every body is one JSON object in UTF-8, at most 65,536 bytes, and
 field names are the middleware’s own, in PascalCase. A field the route does not name is refused
-<code>400 unknown_field</code>. The middleware is not the record of a payment: FUNDiMO or the terminal’s
-acquirer is.</p>
+<code>400 unknown_field</code>.</p>
 <h2 id="before-you-start-fundimo-lists-your-first-server"><a class="header" href="#before-you-start-fundimo-lists-your-first-server">Before you start: FUNDiMO lists your first server</a></h2>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>On staging your back office starts with one human act, and it is FUNDiMO’s: FUNDiMO lists your
 vendor’s first server, an <code>admin</code> one, and gives you its pairing code once: 16 characters of
 Crockford base32 in four groups of 4, valid 15 minutes and for one use. Ask FUNDiMO for it. The
@@ -236,9 +235,9 @@ CSR; and step 4, enrolment. Its steps 8 and 9 keep the certificate alive, and st
 a holder does after each refusal.</p>
 <p>The certificate of an <code>admin</code> server reaches the routes of this page inside its own vendor: the
 vendor’s own roles and state, your servers and your apps, for a fleet vendor its stores, its
-terminals and its sign-in, and for a POS vendor its registers and the aliases that name it. It
-reaches no other vendor’s, and none of FUNDiMO’s own acts. Who may do what, below, gives each
-route’s reach. Staging takes a certificate it issued, alone, and refuses a sandbox key
+terminals and its sign-in, and for a POS vendor its registers, the aliases that name it, and the
+logo of a store one of its registers sits at, which it may set or clear. It reaches none of
+FUNDiMO’s own acts. Who may do what, below, gives each route’s reach. Staging takes a certificate it issued, alone, and refuses a sandbox key
 <code>401 sandbox_key_on_live</code>.</p>
 <p>The examples of this page run against staging, but those of Trying it in the sandbox, below. They
 read staging’s base URL from <code>$MW</code>, as <a href="environments.html"><code>/docs/api/environments.md</code></a> names it, and present your
@@ -289,7 +288,7 @@ once, and it comes with one store, <code>live</code>, nine terminals at it, one 
 the sign-in stand-in the store holds. Your back office reads all of these and makes its own beside
 them.</p>
 <h3 id="2-ask-for-your-admin-servers-code"><a class="header" href="#2-ask-for-your-admin-servers-code">2. Ask for your <code>admin</code> server’s code</a></h3>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p><code>POST /sandbox/v1/codes</code>, under your key, gives the code of an <code>admin</code> server of your world’s
 vendor, as FUNDiMO does on staging:</p>
 <pre><code class="language-sh">curl -s -X POST "$SANDBOX/sandbox/v1/codes" \
@@ -303,9 +302,10 @@ vendor, as FUNDiMO does on staging:</p>
 <p><code>PairingCode</code> is a server’s code, 16 characters, valid 15 minutes and for one use. It is a secret.
 <code>VendorIdentification</code> is your world’s vendor, for each path that names
 <code>{VendorIdentification}</code>, and <code>StoreIdentification</code> is the store your world came with, which you
-read and do not change. Asked again before the server enrols, the route gives a fresh code. It gives
-six codes an hour, of every role together, and then <code>429 sandbox_rate</code>. To try a renewal the same
-day, send <code>"Due": true</code> beside the role (<a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 4. The POS journey).</p>
+read and do not change, but for its logo (part 6). Asked again before the server enrols, the route
+gives a fresh code. It gives six codes an hour, of every role together, and then <code>429 sandbox_rate</code>.
+To try a renewal the same day, send <code>"Due": true</code> beside the role (<a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 4. The
+POS journey).</p>
 <h3 id="3-enrol-the-server"><a class="header" href="#3-enrol-the-server">3. Enrol the server</a></h3>
 <p>Added in v1.0.0.</p>
 <p>The key, the CSR and enrolment are steps 2 to 4 of <a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>. Make
@@ -368,7 +368,7 @@ that <code>mid_...</code> and the terminal’s <code>poi_...</code> (<a href="po
 link there: it sits at your world’s own store until its nine terminals are unlinked, and its ask at
 another store is <code>409 register_in_other_store</code>.</p>
 <h3 id="6-what-differs-from-staging"><a class="header" href="#6-what-differs-from-staging">6. What differs from staging</a></h3>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -376,7 +376,7 @@ another store is <code>409 register_in_other_store</code>.</p>
 </thead>
 <tbody>
 <tr><td>Your world’s vendor is a fleet and a POS vendor at once, so every route answers</td><td>A create that needs a role your vendor does not hold, such as a store for a POS vendor, is <code>403 not_permitted</code></td></tr>
-<tr><td>What your world came with, its store, nine terminals, register and sign-in stand-in, is read-only. A write to one of them, or an attach of the stand-in to a store of yours, is <code>409 sandbox_read_only</code></td><td>No such code</td></tr>
+<tr><td>What your world came with, its store, nine terminals, register and sign-in stand-in, is read-only. A write to one of them, or an attach of the stand-in to a store of yours, is <code>409 sandbox_read_only</code>. Your world’s store’s logo is the exception: set it, replace it and clear it (A fleet’s back office, in order, step 12, below)</td><td>No such code</td></tr>
 <tr><td>Your vendor holds at most 60 of each kind of object, what your world came with and removed ones counted, and is given no code past 300 certificates not past their <code>NotAfter</code>: <code>409 sandbox_object_limit</code>. It sends at most 240 writes an hour: <code>429 sandbox_rate</code></td><td>Neither code. <code>429 write_rate</code> is the middleware’s own, in both</td></tr>
 <tr><td>Two <code>admin</code> servers. If you lose the keys of both, take a new key for a new world</td><td>Two <code>admin</code> servers. If you lose the keys of both, FUNDiMO removes one and lists another</td></tr>
 <tr><td>A vendor you name, in a store’s accepted vendors or in an alias, must be your own, and an alias must not begin with a <code>TesterIdentification</code> and a <code>-</code>: <code>403 not_permitted</code></td><td>Any onboarded vendor</td></tr>
@@ -399,7 +399,7 @@ office sends the create again under the same <code>IdempotencyKey</code> (Retryi
 What each step asks, and what a green run does not check, are in
 <a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 6. Conformance.</p>
 <h2 id="who-may-do-what"><a class="header" href="#who-may-do-what">Who may do what</a></h2>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>Each route of <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a>, and what your <code>admin</code> server reaches on it. Your
 own is your vendor’s: a store your vendor owns and a terminal listed at one, a register your
 vendor listed, and your vendor’s servers, apps and sign-in credentials.</p>
@@ -418,6 +418,7 @@ vendor listed, and your vendor’s servers, apps and sign-in credentials.</p>
 <tr><td><code>POST</code>, <code>GET /v1/merchant-stores</code></td><td>A fleet vendor’s: your vendor is the owner of each store it creates, and you read your own stores</td></tr>
 <tr><td><code>PUT /v1/merchant-stores/{StoreIdentification}/state</code></td><td>Your own store: your vendor is the store’s owner</td></tr>
 <tr><td><code>PUT /v1/merchant-stores/{StoreIdentification}/acceptor</code></td><td>Your own store</td></tr>
+<tr><td><code>PUT /v1/merchant-stores/{StoreIdentification}/logo</code></td><td>Your own store, or a store one of your registers sits at</td></tr>
 <tr><td><code>POST /v1/merchant-stores/{StoreIdentification}/aliases</code></td><td>Your own store, proposing an alias that names a POS vendor</td></tr>
 <tr><td><code>GET /v1/aliases</code>, <code>POST /v1/aliases/{AliasIdentification}/accept</code>, <code>.../reject</code></td><td>A POS vendor’s: the aliases that name your vendor</td></tr>
 <tr><td><code>POST</code>, <code>GET /v1/merchant-stores/{StoreIdentification}/terminals</code></td><td>Your own store’s terminals</td></tr>
@@ -437,9 +438,12 @@ vendor listed, and your vendor’s servers, apps and sign-in credentials.</p>
 <tr><td><code>POST /v1/merchant-stores/{StoreIdentification}/signin-check</code></td><td>Your own store</td></tr>
 <tr><td><code>DELETE /v1/terminals/{POIIdentification}/binding</code></td><td>Your own terminal</td></tr>
 <tr><td><code>GET /v1/vendors/{VendorIdentification}/certificates</code></td><td>Your own vendor’s servers</td></tr>
+<tr><td><code>DELETE /v1/vendors/{VendorIdentification}/certificates/{CertificateIdentification}</code></td><td>Your own vendor’s servers</td></tr>
 <tr><td><code>GET /v1/merchant-stores/{StoreIdentification}/certificates</code></td><td>Your own store’s terminals</td></tr>
 <tr><td><code>GET /v1/terminals/{POIIdentification}/certificates</code></td><td>Your own terminal</td></tr>
+<tr><td><code>DELETE /v1/terminals/{POIIdentification}/certificates/{CertificateIdentification}</code></td><td>Your own terminal</td></tr>
 <tr><td><code>GET /v1/registers/{RegisterIdentification}/certificates</code></td><td>Your own register</td></tr>
+<tr><td><code>DELETE /v1/registers/{RegisterIdentification}/certificates/{CertificateIdentification}</code></td><td>Your own register</td></tr>
 <tr><td><code>POST /v1/enrol</code></td><td>No credential: the pairing code</td></tr>
 <tr><td><code>GET /v1/certificates/self</code>, <code>POST /v1/certificates/renew</code></td><td>Your server’s own certificate, on itself</td></tr>
 <tr><td><code>GET /v1/health</code></td><td>No credential</td></tr>
@@ -450,8 +454,10 @@ vendor listed, and your vendor’s servers, apps and sign-in credentials.</p>
 does a replay of its create, which writes nothing (Retrying a create, below). When FUNDiMO suspends
 your vendor, or cancels a go-live, below, says what its other calls are answered. An id of another
 vendor’s answers <code>404 not_found</code>, the same as an id no row holds, so a caller learns nothing of
-another vendor’s objects. A route of the middleware’s that this table does not hold answers your
-<code>admin</code> certificate <code>403 not_permitted</code> (Refusals, below).</p>
+another vendor’s objects. A POS vendor may also set or clear the logo of a store one of its
+registers sits at: the store’s id is the register’s <code>StoreIdentification</code>. A route of the
+middleware’s that this table does not hold answers your <code>admin</code> certificate <code>403 not_permitted</code>
+(Refusals, below).</p>
 <h3 id="reading-a-list-a-page-at-a-time"><a class="header" href="#reading-a-list-a-page-at-a-time">Reading a list a page at a time</a></h3>
 <p>Added in v1.0.0.</p>
 <p>Five of your lists are read a page at a time: your stores, a store’s terminals, your servers, the
@@ -833,7 +839,7 @@ your vendor is also a POS vendor and names itself, the alias is accepted at once
 vendor holds already, as an accepted alias of another store, is <code>409 alias_taken</code>: choose another
 id for this store.</p>
 <h3 id="9-take-the-store-live"><a class="header" href="#9-take-the-store-live">9. Take the store live</a></h3>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>A store takes sales only when it is <code>live</code>:</p>
 <pre><code class="language-sh">curl -s -X PUT "$MW/v1/merchant-stores/mst_.../state" \
   --cert admin-chain.pem --key admin.key \
@@ -935,9 +941,10 @@ your terminal is not connected to the instance that answered, and nothing else s
 the five checks <code>not_ready</code> names each <code>true</code>, an answer left and no sale holding the terminal, the
 middleware asks the instance that holds its connection to let it go, as it does for a sale. The
 terminal then reconnects: send the check again.</p>
-<p>In the sandbox, a check of your world’s own store is <code>409 sandbox_read_only</code>, as any write to what
-your world came with is (Trying it in the sandbox, part 6). A check of a store of your own is passed
-to the middleware, body and all, and may name a terminal of yours paired there.</p>
+<p>In the sandbox, a check of your world’s own store is <code>409 sandbox_read_only</code>, as is every write to
+what your world came with but its store’s logo (Trying it in the sandbox, part 6). A check of a
+store of your own is passed to the middleware, body and all, and may name a terminal of yours
+paired there.</p>
 <h3 id="10-end-a-binding"><a class="header" href="#10-end-a-binding">10. End a binding</a></h3>
 <p>Added in v1.0.0.</p>
 <p>A register links to a terminal at the counter, by a word the terminal shows
@@ -969,6 +976,32 @@ resumes it, <code>{"State":"paired"}</code>, or removes it, <code>{"State":"remo
 <p>The answer is <code>204</code>. A removal ends the terminal for good, with its binding and its
 certificates: <code>removed</code> has no exit, and a device listed afresh is a new terminal, under a new
 <code>POIIdentification</code>. Remove a terminal only when no sale is open on it (States, below).</p>
+<h3 id="12-the-stores-logo"><a class="header" href="#12-the-stores-logo">12. The store’s logo</a></h3>
+<p>Added in v1.2.0.</p>
+<p>A store may hold one logo, which its terminals and registers show. Set it with
+<code>PUT /v1/merchant-stores/{StoreIdentification}/logo</code>. The body is
+<code>{"Logo": "&lt;the image in base64url, no padding&gt;"}</code>: the image’s bytes in base64url with no padding,
+a PNG or a JPEG of at most 48,000 bytes and 512 by 512 pixels. Anything else, an SVG, a GIF or a
+WebP among them, is <code>400 invalid_field</code> naming <code>Logo</code>, and nothing is written:</p>
+<pre><code class="language-sh">curl -s -X PUT "$MW/v1/merchant-stores/mst_.../logo" \
+  --cert admin-chain.pem --key admin.key \
+  -H 'Content-Type: application/json' \
+  -d '{"Logo":"&lt;the image in base64url, no padding&gt;"}'
+</code></pre>
+<p>The answer is <code>200</code>, the store with the logo it now holds, by its tag, <code>Logo.Tag</code>, and its media
+type, <code>Logo.MediaType</code>, <code>image/png</code> or <code>image/jpeg</code>:</p>
+<pre><code class="language-json">{ "StoreIdentification": "mst_...", "Logo": { "Tag": "\"...\"", "MediaType": "image/png" } }
+</code></pre>
+<p>The store’s terminals and registers read the logo by that tag. The same image sent again writes
+nothing, and answers the same. <code>{"Logo": null}</code> clears the logo, whether or not the store holds
+one, and the answer’s <code>Logo</code> is then <code>null</code>. A logo for an <code>offboarded</code> store is refused
+<code>403 not_permitted</code>, and <code>null</code> for one answers <code>200</code>. Offboarding a store deletes its logo, so
+set it again once the store is <code>live</code> again. As a <code>PUT</code>, the write counts as one of your vendor’s
+writes a minute (<code>write_rate</code>, Refusals, below).</p>
+<p>The last write stands, FUNDiMO’s or a POS vendor’s at the store: FUNDiMO may set the logo too, and
+so may a POS vendor one of whose registers sits at the store (A POS vendor’s back office, in order,
+step 6). The store holds whichever logo was written last. A terminal at the store reads the logo
+as <a href="terminal.html"><code>/docs/api/terminal.md</code></a>, The store’s logo, says.</p>
 <h3 id="what-fundimo-alone-does-to-a-store"><a class="header" href="#what-fundimo-alone-does-to-a-store">What FUNDiMO alone does to a store</a></h3>
 <p>Added in v1.0.0.</p>
 <p>Two acts on a store are FUNDiMO’s operator’s alone, and you ask FUNDiMO for each. A mistaken
@@ -1084,6 +1117,16 @@ owner proposes another id. To reject one:</p>
 </code></pre>
 <p>The answer is <code>200</code>, the alias <code>rejected</code>, and it stays. Only an <code>accepted</code> alias names a store
 in a sale, until a newer accepted id supersedes it.</p>
+<h3 id="6-a-stores-logo"><a class="header" href="#6-a-stores-logo">6. A store’s logo</a></h3>
+<p>Added in v1.2.0.</p>
+<p>Your <code>admin</code> server may set the logo of a store one of your registers sits at, which the store’s
+terminals and registers show, with <code>PUT /v1/merchant-stores/{StoreIdentification}/logo</code>. The body,
+the image’s rule and the answers are a fleet’s (A fleet’s back office, in order, step 12).</p>
+<p>A register sits at a store while a link binds it to a terminal there (<a href="linking.html"><code>/docs/api/linking.md</code></a>). The
+store’s id is then the register’s <code>StoreIdentification</code> in <code>GET /v1/registers</code> (step 3). Any other
+store is <code>404 not_found</code>, as a store that does not exist is, and nothing is written.</p>
+<p>The last write stands: the store’s fleet and FUNDiMO may set the logo too, and the store holds
+whichever logo was written last.</p>
 <h2 id="your-servers-and-your-apps"><a class="header" href="#your-servers-and-your-apps">Your servers and your apps</a></h2>
 <p>Added in v1.0.0.</p>
 <h3 id="your-servers"><a class="header" href="#your-servers">Your servers</a></h3>
@@ -1113,7 +1156,7 @@ operator (The ids, above).
 stays, with its history. A code that lapses unspent is not renewed: remove the listed server, and
 list a new one.</p>
 <h3 id="registering-an-app-identity"><a class="header" href="#registering-an-app-identity">Registering an app identity</a></h3>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>A device enrols only if the app holding its key is one its vendor registered. Your <code>admin</code> server
 registers each app by its role, <code>terminal</code> or <code>register</code>, its package, <code>AppPackage</code>, and the
 SHA-256 of its signing certificate, <code>SigningDigest</code>, 64 lowercase hex characters:</p>
@@ -1125,8 +1168,8 @@ SHA-256 of its signing certificate, <code>SigningDigest</code>, 64 lowercase hex
 <p>The answer is <code>201</code>:</p>
 <pre><code class="language-json">{ "AppIdentification": "app_...", "Role": "terminal", "AppPackage": "au.com.example.terminal", "SigningDigest": "...", "Debug": false, "State": "active", "CreatedBy": { "VendorIdentification": "ven_...", "Scope": "admin", "ServerIdentification": "srv_..." } }
 </code></pre>
-<p>Send <code>"Debug":true</code> for a debug build, which a <code>live</code> middleware refuses unless it is set to
-mark: that one takes it, and marks the certificate <code>app_debug</code> (States, below).
+<p>Send <code>"Debug":true</code> for a debug build, which the sandbox takes and a <code>live</code> middleware refuses
+<code>403 not_permitted</code>, whether or not it is set to mark.
 <code>DELETE /v1/vendors/{VendorIdentification}/app-identities/{AppIdentification}</code> retires one,
 <code>204</code>, and a device running it is then refused <code>403 app_identity_unknown</code> at its next enrolment
 or renewal. <a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 1, says how to read the digests from the app
@@ -1198,7 +1241,7 @@ installed on every instance inside the overlap. <a href="onboarding-server.html"
 the renewer’s code, and step 10 what a holder of a dead certificate does. A holder never deletes
 its key or its certificate on a refusal.</p>
 <h3 id="listing-certificates"><a class="header" href="#listing-certificates">Listing certificates</a></h3>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>Four routes list the certificates a principal of yours holds that are not past their <code>NotAfter</code>,
 a retired one and one never used among them:</p>
 <div class="table-wrapper">
@@ -1237,17 +1280,22 @@ a retired one and one never used among them:</p>
 <tr><td><code>RenewFrom</code></td><td>Day 15 of its life, from which <code>GET /v1/certificates/self</code> answers <code>RenewNow</code> <code>true</code> on it</td></tr>
 <tr><td><code>FirstSeen</code></td><td>When it was first presented. Absent if never</td></tr>
 <tr><td><code>RetiredAt</code></td><td>When it is retired, which may lie ahead, inside the overlap after a renewal. Absent if it is not retired</td></tr>
+<tr><td><code>RevokedAt</code></td><td>When it was revoked, at or after its <code>RetiredAt</code>. Absent if it is not revoked</td></tr>
+<tr><td><code>RevokedBy</code></td><td>Who revoked it: the vendor, scope and server of the credential, <code>null</code> where none is on record. Absent if it is not revoked</td></tr>
 <tr><td><code>State</code></td><td><code>retired</code> once its <code>RetiredAt</code> has come, else <code>unused</code> where it was never presented, else <code>current</code></td></tr>
 <tr><td><code>Attestation</code></td><td>Its mark, where it was issued though the device’s key attestation failed (States, below). Absent on every other certificate, and so always on a server’s</td></tr>
 </tbody>
 </table>
 </div>
+<p>A revoked certificate is <code>retired</code> and shows <code>RevokedAt</code> and <code>RevokedBy</code>. One retired any other
+way, by a renewal, a re-pair or a removal, shows neither.</p>
 <p><code>State</code> is the certificate’s own, not its principal’s: a suspended terminal’s <code>current</code>
 certificate is still refused <code>403 not_permitted</code>. A listing shows no certificate’s body, key,
 challenge or attested value. A certificate <code>unused</code> beside a <code>current</code> one that its holder did
-not ask for is the sign of a second renewer: something else holds a copy of the key.</p>
-<p><strong>No route revokes one certificate.</strong> A device holding another goes on with that one, so what
-stops a device, or a server, is an act on its principal:</p>
+not ask for is the sign of a second renewer: something else holds a copy of the key. Revoking a
+certificate, below, says how to stop every live certificate of its holder at once, and what to do
+next.</p>
+<p>What stops a principal whole is an act on the principal itself:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -1261,6 +1309,56 @@ stops a device, or a server, is an act on its principal:</p>
 </tbody>
 </table>
 </div>
+<h3 id="revoking-a-certificate"><a class="header" href="#revoking-a-certificate">Revoking a certificate</a></h3>
+<p>Added in v1.2.0.</p>
+<p>Three routes revoke a certificate. Each is a member of the listing that shows it, so you name a
+certificate by the <code>CertificateIdentification</code> its listing shows:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Route</th><th>A certificate of</th></tr>
+</thead>
+<tbody>
+<tr><td><code>DELETE /v1/vendors/{VendorIdentification}/certificates/{CertificateIdentification}</code></td><td>One of your vendor’s servers</td></tr>
+<tr><td><code>DELETE /v1/terminals/{POIIdentification}/certificates/{CertificateIdentification}</code></td><td>One terminal of yours</td></tr>
+<tr><td><code>DELETE /v1/registers/{RegisterIdentification}/certificates/{CertificateIdentification}</code></td><td>One register of yours</td></tr>
+</tbody>
+</table>
+</div>
+<p>Your <code>admin</code> server revokes one, and so may FUNDiMO. An id your listing does not show answers
+<code>404 not_found</code>. A server’s, here:</p>
+<pre><code class="language-sh">curl -s -X DELETE "$MW/v1/vendors/ven_.../certificates/..." --cert admin-chain.pem --key admin.key
+</code></pre>
+<p>The answer is <code>200</code>, the holder’s certificates as its listing shows them, the named one
+<code>retired</code>:</p>
+<pre><code class="language-json">{ "Certificates": [ { "CertificateIdentification": "...", "Role": "server", "ServerIdentification": "srv_...", "Scope": "pos", "SpkiDigest": "...", "IssuedAt": "...", "NotBefore": "...", "NotAfter": "...", "RenewFrom": "...", "FirstSeen": "...", "RetiredAt": "...", "RevokedAt": "...", "RevokedBy": { "VendorIdentification": "ven_...", "Scope": "admin", "ServerIdentification": "srv_..." }, "State": "retired" } ] }
+</code></pre>
+<p>Every live certificate of its holder goes with the one named, at the same moment. Each is then
+refused <code>403 certificate_revoked</code>, and its key is never enrolled again. A revocation is never
+undone. It is never refused <code>429 write_rate</code>, and it is not counted toward that limit. The
+sandbox still counts it among your 240 writes an hour, as What differs from staging, above, says.
+A certificate already revoked answers <code>200</code> as it stands, and nothing is written.</p>
+<p>A terminal’s open connection closes at its next ping, within <code>MW_WS_PING_SECS</code>. An outcome it
+sends before then is refused and kept in the middleware’s log.</p>
+<p>The holder then needs a new code and a new key:</p>
+<ul>
+<li>A terminal, or a register on a device, is re-paired by its owner or by FUNDiMO,
+<code>POST .../pairing-code</code> (A fleet’s back office, in order, step 11, and A POS vendor’s back
+office, in order, step 4).</li>
+<li>A server is removed, <code>DELETE /v1/vendors/{VendorIdentification}/servers/{ServerIdentification}</code>,
+and a new one listed (Your servers, above).</li>
+</ul>
+<p>After a server’s certificate is revoked, find what that server made. List your servers,
+registers, terminals and app identities, and remove each whose <code>CreatedBy</code> names the revoked
+server and that you did not make. A revocation clears no pairing code: a server listed by a copy
+of the revoked key can still be enrolled on its code, inside the code’s 15 minutes, and works
+until it is removed. Removing a principal clears its code, and retires every certificate it holds.</p>
+<p>Revoking your own <code>admin</code> server’s certificate ends its access at its next request, which is
+refused <code>403 certificate_revoked</code>. A vendor left with no <code>admin</code> server asks FUNDiMO for a new
+one.</p>
+<p>A certificate a re-pair retired is still listed until its <code>NotAfter</code>. Naming it revokes the
+device’s new certificates too, since every live certificate of its holder goes with it, so the
+device needs another re-pair.</p>
 <h2 id="states"><a class="header" href="#states">States</a></h2>
 <p>Added in v1.0.0.</p>
 <div class="table-wrapper">
@@ -1345,7 +1443,7 @@ it held before. Then:</p>
 <p>FUNDiMO gives no notice of either through the middleware. <code>403 not_permitted</code> is one code for every
 reason, so your code cannot tell a suspension from another refusal: ask FUNDiMO.</p>
 <h2 id="refusals"><a class="header" href="#refusals">Refusals</a></h2>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>Each refusal the middleware gives has the body
 <code>{ "Error": { "Code": "...", "Message": "...", "Fields": [] } }</code>, and nothing was done. On
 <code>POST /v1/enrol</code>, the edge in front of a hosted middleware may also refuse, with a <code>429</code> of its
@@ -1377,6 +1475,7 @@ likewise: <code>POST /v1/allowed-models</code>, the operator’s, answers your <
 <tr><td><code>401</code></td><td><code>certificate_expired</code></td><td>A client certificate past its <code>NotAfter</code>. Renew from <code>RenewFrom</code>, and it never comes</td></tr>
 <tr><td><code>403</code></td><td><code>not_permitted</code></td><td>The credential is good, and the route, its scope or the object’s state refuses it, a suspended vendor’s write among them. One code for every reason, so a caller cannot probe what exists</td></tr>
 <tr><td><code>403</code></td><td><code>certificate_retired</code></td><td>A client certificate retired, because a newer one of the identity is in use. Retry on the newer one</td></tr>
+<tr><td><code>403</code></td><td><code>certificate_revoked</code></td><td>A client certificate revoked, with every live certificate of its identity. Stop: the identity needs a new code and a new key (Revoking a certificate, above)</td></tr>
 <tr><td><code>403</code></td><td><code>code_not_valid</code></td><td>On <code>POST /v1/enrol</code>: the code is wrong, unknown, expired or spent, the serial is not the listing’s, or the vendor is suspended</td></tr>
 <tr><td><code>403</code></td><td><code>attestation_failed</code>, <code>app_identity_unknown</code>, <code>model_not_allowed</code></td><td>On a device’s enrolment or renewal: its attestation chain fails a check, names an app not registered, or attests a device the allowed list does not admit</td></tr>
 <tr><td><code>403</code></td><td><code>challenge_not_valid</code></td><td>On a device’s renewal: no challenge of its certificate’s was live, or its chain was made with another</td></tr>
@@ -1390,7 +1489,7 @@ likewise: <code>POST /v1/allowed-models</code>, the operator’s, answers your <
 <tr><td><code>409</code></td><td><code>signin_profile_not_set</code></td><td>On a key pair’s create, or a set of a store’s own, even where that comes to a replace: the fleet holds no sign-in profile, so nothing was sealed or written. Set the profile with <code>PUT /v1/vendors/{VendorIdentification}/signin-profile</code>, then send the same body again</td></tr>
 <tr><td><code>409</code></td><td><code>idempotency_conflict</code></td><td>On one of your six creates (Retrying a create, above): its <code>IdempotencyKey</code> is held for another request, so nothing was written. Send the first request again to read the object it made, or use a new key for a new object</td></tr>
 <tr><td><code>413</code></td><td><code>body_too_large</code></td><td>The body is over 65,536 bytes. No part of it is logged</td></tr>
-<tr><td><code>429</code></td><td><code>renewal_rate</code>, <code>write_rate</code></td><td>5 certificates for one identity in 24 hours; or your vendor’s <code>admin</code> servers sent 60 writes in the last 60 seconds between them, each a <code>POST</code>, <code>PUT</code> or <code>DELETE</code>, and reads are never counted. On <code>write_rate</code>, nothing was done: wait the seconds <code>Retry-After</code> gives, then send the same request again</td></tr>
+<tr><td><code>429</code></td><td><code>renewal_rate</code>, <code>write_rate</code></td><td>5 certificates for one identity in 24 hours; or your vendor’s <code>admin</code> servers sent 60 writes in the last 60 seconds between them, each a <code>POST</code>, <code>PUT</code> or <code>DELETE</code>, and reads and revocations are never counted. On <code>write_rate</code>, nothing was done: wait the seconds <code>Retry-After</code> gives, then send the same request again</td></tr>
 <tr><td><code>503</code></td><td><code>store_unavailable</code></td><td>The middleware’s store did not answer. It is no verdict: a write’s commit may have landed with its answer lost. On one of your six creates, send the same request with the same key: it answers the object where the first send landed, and makes it where it did not. After any other write, read the object back before doing it again. On a set of a store’s own key pair it also answers one that another act on the store’s key pair or its owner overtook: nothing of it was written, and the same body sent again sets the key on what the store then holds</td></tr>
 <tr><td><code>503</code></td><td><code>edge_not_trusted</code></td><td>The request did not come through a trusted edge. An edge fault, and no verdict on your certificate</td></tr>
 <tr><td><code>503</code></td><td><code>ca_unavailable</code>, <code>attestation_status_unavailable</code></td><td>On enrolment or renewal: the middleware could not sign, or holds no fresh attestation status list. The code is not spent</td></tr>

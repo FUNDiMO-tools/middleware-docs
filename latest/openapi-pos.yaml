@@ -1,6 +1,6 @@
 openapi: '3.1.0'
 info:
-  title: 'Middleware v1.1.0: what a POS calls'
+  title: 'Middleware v1.2.0: what a POS calls'
   version: '1.0.0'
   summary: The relay between a point of sale, a payment terminal and FUNDiMO.
   description: |-
@@ -46,6 +46,8 @@ servers:
     description: The sandbox
   - url: https://mw.staging.fundimo.com.au
     description: Staging
+  - url: https://mw.fundimo.com.au
+    description: Production
 security:
   - mutualTLS: []
   - sandboxKey: []
@@ -166,10 +168,11 @@ paths:
               the store's owner is suspended, or `MerchantIdentification` is neither the store's own
               id nor an accepted alias of it for the caller's vendor. One code answers every reason,
               so a caller cannot probe which merchants or terminals exist, and the key is unspent.
-            - `certificate_retired`: the client certificate presented is retired, before any key is
-              looked up, and a sale an earlier send made may stand. Send the sale again on the
-              register's newer certificate, with the same `IdempotencyKey` from the same register,
-              or on its newest, stop and tell a person.
+            - `certificate_retired` or `certificate_revoked`: the certificate is retired, or
+              revoked with every live one of its identity, and refused before any key is looked up,
+              and a sale an earlier send made may stand. Retired, send the sale again on the
+              register's newer certificate, with the same `IdempotencyKey` from the same register;
+              on its newest, or revoked, stop, keep any outcome and tell a person.
           content:
             application/json:
               schema:
@@ -179,6 +182,8 @@ paths:
                   value: {"Error": {"Code": "not_permitted", "Message": "The caller is not permitted to do this.", "Fields": []}}
                 certificate_retired:
                   value: {"Error": {"Code": "certificate_retired", "Message": "The certificate presented is retired: a newer one of this identity is in use.", "Fields": []}}
+                certificate_revoked:
+                  value: {"Error": {"Code": "certificate_revoked", "Message": "The certificate presented is revoked: this identity needs a new code.", "Fields": []}}
         '409':
           description: |
             The sale conflicts with what the middleware holds, or a refund cannot be made here.
@@ -317,8 +322,9 @@ paths:
         '403':
           description: |
             - `not_permitted`: the credential is good, and is not a register's.
-            - `certificate_retired`: the client certificate presented is retired. Read again
-              on the register's newer certificate, or on its newest, stop and tell a person.
+            - `certificate_retired` or `certificate_revoked`: the certificate is retired, or
+              revoked with every live one of its identity. Retired, read again on the newer one; on
+              the newest, or revoked, stop, keep any outcome and tell a person.
           content:
             application/json:
               schema:
@@ -328,6 +334,8 @@ paths:
                   value: {"Error": {"Code": "not_permitted", "Message": "The caller is not permitted to do this.", "Fields": []}}
                 certificate_retired:
                   value: {"Error": {"Code": "certificate_retired", "Message": "The certificate presented is retired: a newer one of this identity is in use.", "Fields": []}}
+                certificate_revoked:
+                  value: {"Error": {"Code": "certificate_revoked", "Message": "The certificate presented is revoked: this identity needs a new code.", "Fields": []}}
         '404':
           description: >-
             `sale_not_found`: the middleware does not hold this id, and a sale another register made answers the same, so a caller learns nothing of another's sales. On an id the middleware gave you, that does not mean no sale happened: the sale passed retention and the middleware forgot it, so treat it as an unknown outcome: a payment may have been taken, and the cashier checks the terminal before another tender.
@@ -409,8 +417,9 @@ paths:
             Nothing was sent to the terminal.
 
             - `not_permitted`: the credential is good, and is not a register's.
-            - `certificate_retired`: the client certificate presented is retired. Abort again
-              on the register's newer certificate, or on its newest, stop and tell a person.
+            - `certificate_retired` or `certificate_revoked`: the certificate is retired, or
+              revoked with every live one of its identity. Retired, abort again on the newer one;
+              on the newest, or revoked, stop, keep any outcome and tell a person.
           content:
             application/json:
               schema:
@@ -420,6 +429,8 @@ paths:
                   value: {"Error": {"Code": "not_permitted", "Message": "The caller is not permitted to do this.", "Fields": []}}
                 certificate_retired:
                   value: {"Error": {"Code": "certificate_retired", "Message": "The certificate presented is retired: a newer one of this identity is in use.", "Fields": []}}
+                certificate_revoked:
+                  value: {"Error": {"Code": "certificate_revoked", "Message": "The certificate presented is revoked: this identity needs a new code.", "Fields": []}}
         '404':
           description: >-
             `sale_not_found`: the middleware does not hold this id for the caller, as a read answers it: an id it never issued, a sale past retention, or a sale another register made. Nothing was sent to the terminal, and on an id the middleware gave you, treat the sale as a read's `sale_not_found` says.
@@ -852,10 +863,11 @@ paths:
 
             - `not_permitted`: the principal is not `paired`, `active` or `enrolled`, or its vendor
               is not `active`, so a suspended vendor's certificate cannot renew.
-            - `certificate_retired`: the certificate presented is retired, or set to retire at the
-              end of an overlap, because a newer one of the identity is in use. Renew on the newer
-              one, or on the holder's newest, stop and tell a person: something else holds a newer
-              certificate of this identity.
+            - `certificate_retired` or `certificate_revoked`: the certificate presented is retired,
+              or set to retire at the end of an overlap, because a newer one of its identity is in
+              use, or revoked with every live one of its identity. Retired, renew on the newer one,
+              or on the holder's newest, stop and tell a person: something else holds a newer one;
+              revoked, stop, keep any outcome and tell a person.
             - `challenge_not_valid`: a device's renewal came when no challenge of this
               certificate's was live, with a chain or, in the sandbox and on a middleware set to
               mark, without one; or its chain was made with another. Ask a new challenge, and
@@ -872,6 +884,8 @@ paths:
                   value: {"Error": {"Code": "not_permitted", "Message": "The caller is not permitted to do this.", "Fields": []}}
                 certificate_retired:
                   value: {"Error": {"Code": "certificate_retired", "Message": "The certificate presented is retired: a newer one of this identity is in use.", "Fields": []}}
+                certificate_revoked:
+                  value: {"Error": {"Code": "certificate_revoked", "Message": "The certificate presented is revoked: this identity needs a new code.", "Fields": []}}
                 challenge_not_valid:
                   value: {"Error": {"Code": "challenge_not_valid", "Message": "The key was not made with a live challenge of this certificate's. Ask a new one.", "Fields": []}}
                 attestation_failed:
@@ -1095,8 +1109,9 @@ paths:
             - `not_permitted`: the register or its vendor is not `active`, or the store is not
               `onboarding` or `live` with an `active` owner, or does not accept the vendor, read
               again at the word, and the request has ended; or the credential is not a register's.
-            - `certificate_retired`: the client certificate presented is retired. Send the word
-              again on the register's newer certificate, or on its newest, stop and tell a person.
+            - `certificate_retired` or `certificate_revoked`: the certificate is retired, or
+              revoked with every live one of its identity. Retired, send it again on the newer one;
+              on the newest, or revoked, stop, keep any outcome and tell a person.
           content:
             application/json:
               schema:
@@ -1108,6 +1123,8 @@ paths:
                   value: {"Error": {"Code": "not_permitted", "Message": "The caller is not permitted to do this.", "Fields": []}}
                 certificate_retired:
                   value: {"Error": {"Code": "certificate_retired", "Message": "The certificate presented is retired: a newer one of this identity is in use.", "Fields": []}}
+                certificate_revoked:
+                  value: {"Error": {"Code": "certificate_revoked", "Message": "The certificate presented is revoked: this identity needs a new code.", "Fields": []}}
         '404':
           $ref: '#/components/responses/OperatorNotFound'
         '409':
@@ -1269,9 +1286,10 @@ components:
           does not allow, or an act held back from `onboarding`: a terminal's removal, or a code for
           a device that is not `listed`, has held a certificate or holds a binding. One code answers
           every reason.
-        - `certificate_retired`: the client certificate presented is retired, because a newer one of
-          the identity is in use. Retry on the newer one, and on the holder's newest, stop and tell
-          a person: something else holds a newer certificate of this identity.
+        - `certificate_retired` or `certificate_revoked`: the certificate is retired, as a newer
+          one of its identity is in use, or revoked with every live one of its identity. Retired,
+          retry on the newer one, and on the holder's newest, stop and tell a person: something
+          else holds a newer one; revoked, stop, keep any outcome and tell a person.
       content:
         application/json:
           schema:
@@ -1281,6 +1299,8 @@ components:
               value: {"Error": {"Code": "not_permitted", "Message": "The caller is not permitted to do this.", "Fields": []}}
             certificate_retired:
               value: {"Error": {"Code": "certificate_retired", "Message": "The certificate presented is retired: a newer one of this identity is in use.", "Fields": []}}
+            certificate_revoked:
+              value: {"Error": {"Code": "certificate_revoked", "Message": "The certificate presented is revoked: this identity needs a new code.", "Fields": []}}
     OperatorNotFound:
       description: >-
         `not_found`: no row holds this id, or the caller may not see it. The two answer the same, so a caller learns nothing of another vendor's objects.
@@ -1391,7 +1411,7 @@ components:
             edge_not_trusted:
               value: {"Error": {"Code": "edge_not_trusted", "Message": "The request did not come through a trusted edge. Retry.", "Fields": []}}
     LogoImage:
-      description: The store's logo, its bytes as FUNDiMO set them, with its media type as `Content-Type`.
+      description: The store's logo, its bytes as set, with its media type as `Content-Type`.
       headers:
         ETag:
           description: The logo's tag, 66 characters, `"` then the lowercase hex of the image's SHA-256 then `"`, which the next read sends back in `If-None-Match`.
@@ -1804,12 +1824,12 @@ components:
                   type: [string, 'null']
                   x-sent-by: mw
                   description: >-
-                    The acquirer's id for the terminal. Print it on a receipt, and match settlement by it.
+                    The acquirer's id for the terminal. Print it on a receipt, its last 4 characters alone on the customer's copy, and match settlement by it.
                 AcquirerMerchantIdentification:
                   type: [string, 'null']
                   x-sent-by: mw
                   description: >-
-                    The acquirer's id for the merchant. Print it on a receipt, and match settlement by it.
+                    The acquirer's id for the merchant. Print it on a receipt, its last 4 characters alone on the customer's copy, and match settlement by it.
                 RefundReference:
                   type: [string, 'null']
                   x-sent-by: mw
@@ -1933,7 +1953,7 @@ components:
     Actor:
       type: object
       required: [VendorIdentification, Scope, ServerIdentification]
-      description: Who made an object, read from the credential that made it. `ServerIdentification` is `null` for a key, and `Scope` `null` for a terminal's or a register's certificate.
+      description: Who made an object or revoked a certificate, read from the credential that did. `ServerIdentification` is `null` for a key, and `Scope` `null` for a terminal's or a register's certificate.
       properties:
         VendorIdentification:
           type: string
@@ -2174,6 +2194,16 @@ components:
           x-sent-by: mw
           description: >-
             When it is retired, in RFC 3339 and UTC, which may lie ahead, inside the overlap after a renewal. Absent if it is not retired.
+        RevokedAt:
+          type: [string, 'null']
+          x-sent-by: mw
+          description: When it was revoked, in RFC 3339 and UTC, at or after its `RetiredAt`. Absent if it is not revoked.
+        RevokedBy:
+          anyOf:
+            - $ref: '#/components/schemas/Actor'
+            - type: 'null'
+          x-sent-by: mw
+          description: Who revoked it, or `null` where the middleware holds no record of who did. Absent if it is not revoked.
         State:
           type: string
           enum: [unused, current, retired]
@@ -2394,7 +2424,7 @@ components:
         MerchantIdentification:
           type: string
           x-sent-by: mw
-          description: The store's `MerchantIdentification`, as the request named it.
+          description: The store's own `MerchantIdentification`, `mid_` then 8 characters, whatever alias the request named.
     RegisterTerminal:
       type: object
       required: [POIIdentification, State, Connected, Busy]

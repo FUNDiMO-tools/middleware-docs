@@ -59,10 +59,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-02345290.js";
+            window.path_to_searchindex_js = "../searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-3d95a7df.js"></script>
+        <script src="../toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,7 +199,7 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../../versions.html">all releases</a></p>
 
 <p>This guide is also a PDF, to print or keep: <a href="fundimo-middleware-integration-guide-fleet.pdf">fundimo-middleware-integration-guide-fleet.pdf</a>.</p>
 <div class="mw-guide">
@@ -824,6 +824,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <tr><td><code>401 certificate_expired</code> or <code>certificate_invalid</code>, or a TLS alert that names the certificate</td><td>Wait one hour. After three tries, one hour apart, tell the installer that the terminal needs a new pairing code. Continue to try each hour</td></tr>
 <tr><td><code>403 certificate_retired</code>, and it holds a newer certificate</td><td>Try again on the newer certificate</td></tr>
 <tr><td><code>403 certificate_retired</code> on its newest certificate</td><td>Stop. Keep any outcome. Tell a person: something else holds a newer certificate</td></tr>
+<tr><td><code>403 certificate_revoked</code>, on any certificate it holds</td><td>Stop. Keep any outcome. Tell a person: the certificate was revoked, with every live certificate of the terminal. Do not try another certificate it holds: each live one was revoked with it. The terminal needs a new pairing code (<a href="#s-reenrol">step 2.6</a>)</td></tr>
 <tr><td><code>403 not_permitted</code></td><td>Wait one hour. Keep the outcome. A removal or a re-pair gives this refusal</td></tr>
 <tr><td><code>429</code> or <code>503</code></td><td>The normal backoff</td></tr>
 </tbody>
@@ -862,6 +863,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <li>A terminal that was off for longer than its certificate's life.</li>
 <li>A terminal that was told, after three tries one hour apart, that it needs a new pairing code.</li>
 <li>A terminal that was re-paired.</li>
+<li>A terminal whose certificates were revoked.</li>
 </ul>
 <p>Your <code>admin</code> server gets a new pairing code from <code>POST /v1/terminals/{POIIdentification}/pairing-code</code>, with no body and with <code>Content-Length: 0</code>, and gives it to the installer. This call is in <code>openapi-admin.yaml</code>, your back office's file. FUNDiMO's operator can also issue it (<a href="#help">Get help</a>). FUNDiMO's onboarding team gives only first pairing codes, so it cannot give this one. The installer opens your app's enrolment screen from its menu or settings, behind your app's supervisor sign-in or PIN. The terminal stays as it is, and nothing is installed again. The installer types the pairing code. The app enrols as at the first time, with a new private key. A <code>201</code> cancels any wait that a refusal set. Connect immediately on the new certificate. The terminal keeps its <code>POIIdentification</code>, and its link to a register stays.</p>
 <h2 id="linking">3 Link</h2>

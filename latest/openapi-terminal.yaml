@@ -1,6 +1,6 @@
 openapi: '3.1.0'
 info:
-  title: 'Middleware v1.1.0: what a terminal calls'
+  title: 'Middleware v1.2.0: what a terminal calls'
   version: '1.0.0'
   summary: The relay between a point of sale, a payment terminal and FUNDiMO.
   description: |-
@@ -46,6 +46,8 @@ servers:
     description: The sandbox
   - url: https://mw.staging.fundimo.com.au
     description: Staging
+  - url: https://mw.fundimo.com.au
+    description: Production
 security:
   - mutualTLS: []
   - sandboxKey: []
@@ -174,8 +176,9 @@ paths:
             - `not_permitted`: it is not this terminal's certificate, nor in the sandbox a `pos` key
               of the terminal's vendor, or the terminal is not `paired`, which is what a removal or
               a re-pair reads as. Back off to one hour before the next connect.
-            - `certificate_retired`: the certificate presented is retired. Holding a newer one,
-              connect on it, and on the terminal's newest, stop and tell a person.
+            - `certificate_retired` or `certificate_revoked`: the certificate is retired, or
+              revoked with every live one of its identity. Retired, connect on a newer one if held;
+              on the newest, or revoked, stop, keep any outcome and tell a person.
           content:
             application/json:
               schema:
@@ -185,6 +188,8 @@ paths:
                   value: {"Error": {"Code": "not_permitted", "Message": "The caller is not permitted to do this.", "Fields": []}}
                 certificate_retired:
                   value: {"Error": {"Code": "certificate_retired", "Message": "The certificate presented is retired: a newer one of this identity is in use.", "Fields": []}}
+                certificate_revoked:
+                  value: {"Error": {"Code": "certificate_revoked", "Message": "The certificate presented is revoked: this identity needs a new code.", "Fields": []}}
         '426':
           description: >-
             `upgrade_required`: a `GET` with no WebSocket upgrade. Fix the client.
@@ -473,10 +478,11 @@ paths:
 
             - `not_permitted`: the principal is not `paired`, `active` or `enrolled`, or its vendor
               is not `active`, so a suspended vendor's certificate cannot renew.
-            - `certificate_retired`: the certificate presented is retired, or set to retire at the
-              end of an overlap, because a newer one of the identity is in use. Renew on the newer
-              one, or on the holder's newest, stop and tell a person: something else holds a newer
-              certificate of this identity.
+            - `certificate_retired` or `certificate_revoked`: the certificate presented is retired,
+              or set to retire at the end of an overlap, because a newer one of its identity is in
+              use, or revoked with every live one of its identity. Retired, renew on the newer one,
+              or on the holder's newest, stop and tell a person: something else holds a newer one;
+              revoked, stop, keep any outcome and tell a person.
             - `challenge_not_valid`: a device's renewal came when no challenge of this
               certificate's was live, with a chain or, in the sandbox and on a middleware set to
               mark, without one; or its chain was made with another. Ask a new challenge, and
@@ -493,6 +499,8 @@ paths:
                   value: {"Error": {"Code": "not_permitted", "Message": "The caller is not permitted to do this.", "Fields": []}}
                 certificate_retired:
                   value: {"Error": {"Code": "certificate_retired", "Message": "The certificate presented is retired: a newer one of this identity is in use.", "Fields": []}}
+                certificate_revoked:
+                  value: {"Error": {"Code": "certificate_revoked", "Message": "The certificate presented is revoked: this identity needs a new code.", "Fields": []}}
                 challenge_not_valid:
                   value: {"Error": {"Code": "challenge_not_valid", "Message": "The key was not made with a live challenge of this certificate's. Ask a new one.", "Fields": []}}
                 attestation_failed:
@@ -610,9 +618,10 @@ components:
           does not allow, or an act held back from `onboarding`: a terminal's removal, or a code for
           a device that is not `listed`, has held a certificate or holds a binding. One code answers
           every reason.
-        - `certificate_retired`: the client certificate presented is retired, because a newer one of
-          the identity is in use. Retry on the newer one, and on the holder's newest, stop and tell
-          a person: something else holds a newer certificate of this identity.
+        - `certificate_retired` or `certificate_revoked`: the certificate is retired, as a newer
+          one of its identity is in use, or revoked with every live one of its identity. Retired,
+          retry on the newer one, and on the holder's newest, stop and tell a person: something
+          else holds a newer one; revoked, stop, keep any outcome and tell a person.
       content:
         application/json:
           schema:
@@ -622,6 +631,8 @@ components:
               value: {"Error": {"Code": "not_permitted", "Message": "The caller is not permitted to do this.", "Fields": []}}
             certificate_retired:
               value: {"Error": {"Code": "certificate_retired", "Message": "The certificate presented is retired: a newer one of this identity is in use.", "Fields": []}}
+            certificate_revoked:
+              value: {"Error": {"Code": "certificate_revoked", "Message": "The certificate presented is revoked: this identity needs a new code.", "Fields": []}}
     OperatorNotFound:
       description: >-
         `not_found`: no row holds this id, or the caller may not see it. The two answer the same, so a caller learns nothing of another vendor's objects.
@@ -661,7 +672,7 @@ components:
             edge_not_trusted:
               value: {"Error": {"Code": "edge_not_trusted", "Message": "The request did not come through a trusted edge. Retry.", "Fields": []}}
     LogoImage:
-      description: The store's logo, its bytes as FUNDiMO set them, with its media type as `Content-Type`.
+      description: The store's logo, its bytes as set, with its media type as `Content-Type`.
       headers:
         ETag:
           description: The logo's tag, 66 characters, `"` then the lowercase hex of the image's SHA-256 then `"`, which the next read sends back in `If-None-Match`.

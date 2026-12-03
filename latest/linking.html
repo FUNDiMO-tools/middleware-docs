@@ -59,10 +59,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-02345290.js";
+            window.path_to_searchindex_js = "searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3d95a7df.js"></script>
+        <script src="toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-linking-a-register-to-a-terminal"><a class="header" href="#middleware-linking-a-register-to-a-terminal">Middleware: linking a register to a terminal</a></h1>
-<p>Last changed in v1.0.0.</p>
+<p>Last changed in v1.2.0.</p>
 <p>This is the walk for a POS vendor linking a register to a payment terminal at the counter, and
 for whoever writes the screen staff see while they do it. A register is one till of a POS: an
 app on a device, or a name a vendor’s server gives. Linking binds it to a terminal of the store
@@ -377,7 +377,7 @@ terminals and its unlink button all name it.</p>
 <p>A register may bind several terminals of one store, one request each, and a terminal binds one
 register. A register bound at one store cannot link at another until its bindings there end.</p>
 <h2 id="what-the-pos-shows-at-each-answer"><a class="header" href="#what-the-pos-shows-at-each-answer">What the POS shows at each answer</a></h2>
-<p>Changed in v0.5.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>The POS never shows a word, because it never has one. At each answer it tells the staff member
 what happened and what to do next, in its own words.</p>
 <div class="table-wrapper">
@@ -398,7 +398,7 @@ what happened and what to do next, in its own words.</p>
 <tr><td><code>409</code></td><td><code>register_in_other_store</code></td><td>The register is bound at another store, when it asked or since. At the word, the request has ended</td><td>That this register is linked at another store, and to unlink it there first: <code>DELETE /v1/links/{POIIdentification}</code> for each terminal <code>GET /v1/register/terminals</code> lists, then ask again</td></tr>
 <tr><td><code>404</code></td><td><code>not_found</code></td><td>The request is another register’s, or no request has that id</td><td>A bug of the POS: a word goes from the register that asked. Ask again from this register</td></tr>
 <tr><td><code>403</code></td><td><code>not_permitted</code></td><td>The register or its vendor is not <code>active</code>, or the store does not exist, is not <code>onboarding</code> or <code>live</code> with an <code>active</code> owner, or does not accept your vendor, when it asked or since. At the word, the request has ended</td><td>That this register cannot link at this store: check the store’s <code>MerchantIdentification</code>, and ask the store’s fleet owner whether it accepts registers of your POS</td></tr>
-<tr><td><code>401</code>, <code>403</code></td><td><code>certificate_required</code>, <code>certificate_invalid</code>, <code>certificate_expired</code>, <code>certificate_retired</code></td><td>The register’s credential is refused</td><td>A fault for whoever runs the register, not for the staff member. The holder’s table of <a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a> or <a href="onboarding-server.html"><code>docs/api/onboarding-server.md</code></a> says what to do</td></tr>
+<tr><td><code>401</code>, <code>403</code></td><td><code>certificate_required</code>, <code>certificate_invalid</code>, <code>certificate_expired</code>, <code>certificate_retired</code>, <code>certificate_revoked</code></td><td>The register’s credential is refused</td><td>A fault for whoever runs the register, not for the staff member. The holder’s table of <a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a> or <a href="onboarding-server.html"><code>docs/api/onboarding-server.md</code></a> says what to do</td></tr>
 <tr><td><code>503</code></td><td><code>store_unavailable</code></td><td>The middleware’s store did not answer. A request stands, or never existed</td><td>That linking is unavailable for now: try again in a minute. At the word, send the same word again</td></tr>
 </tbody>
 </table>
@@ -441,7 +441,7 @@ last binding ends it sits at no store, and may link at another.</p>
 <p>A terminal removed, or a register removed, ends its bindings as well. A re-pair ends none,
 because the device and its serial are the same.</p>
 <h2 id="what-a-stores-fleet-owner-can-do"><a class="header" href="#what-a-stores-fleet-owner-can-do">What a store’s fleet owner can do</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>The fleet owner that listed a store’s terminals sees each with the register and the vendor bound
 to it, at <code>GET /v1/merchant-stores/{StoreIdentification}/terminals</code>, read a page at a time until
 <code>NextPage</code> is <code>null</code>, so a binding it never made is visible. It acts on its <code>admin</code> server’s
@@ -456,7 +456,8 @@ The terminal’s owner may, and so may the operator:</p>
 <p>The answer is <code>204</code>, also where the terminal had no binding. It ends the binding as the
 register’s own unlink does.</p>
 <p><strong>Restrict which vendors’ registers the store accepts</strong>, with
-<code>PUT /v1/merchant-stores/{StoreIdentification}/accepted-vendors</code>, the store’s owner alone:</p>
+<code>PUT /v1/merchant-stores/{StoreIdentification}/accepted-vendors</code>, by the store’s owner, and
+by FUNDiMO:</p>
 <pre><code class="language-sh">curl -s -X PUT "$MW/v1/merchant-stores/mst_.../accepted-vendors" \
   --cert admin-chain.pem --key admin.key \
   -H 'Content-Type: application/json' \

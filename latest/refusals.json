@@ -105,7 +105,7 @@
     "Channel": "Error.Code",
     "Code": "not_found",
     "Meaning": "The path is unknown, or on the Operator API the id names nothing the caller may see, which answers the same as an id no row holds.",
-    "Next": "Start at GET /llms.txt, the index of what is served here, or POST /mcp, an MCP server over Streamable HTTP. A sandbox key: POST /sandbox/v1/keys, with no credential. Under /v1 only these paths are served: /v1/sales, /v1/sales/{TransactionReference}, /v1/sales/{TransactionReference}/abort, /v1/terminals/{POIIdentification}/connect, /v1/health, /v1/enrol, /v1/certificates/{one segment}, /v1/links and every path below it, and /v1/register/terminals. The routes of /docs/api/openapi-admin.yaml answer your world's admin server certificate alone: POST /sandbox/v1/codes with {\"Role\": \"admin\"} gives its code."
+    "Next": "Start at GET /llms.txt, the index of what is served here, or POST /mcp, an MCP server over Streamable HTTP. A sandbox key: POST /sandbox/v1/keys, with no credential. Under /v1 only these paths are served: /v1/sales, /v1/sales/{TransactionReference}, /v1/sales/{TransactionReference}/abort, /v1/terminals/{POIIdentification}/connect, /v1/terminals/{POIIdentification}/logo, /v1/health, /v1/enrol, /v1/certificates/{one segment}, /v1/links and every path below it, /v1/register/terminals, and /v1/register/logo. The routes of /docs/api/openapi-admin.yaml answer your world's admin server certificate alone: POST /sandbox/v1/codes with {\"Role\": \"admin\"} gives its code."
   },
   {
     "Channel": "Error.Code",
@@ -184,6 +184,12 @@
     "Code": "certificate_retired",
     "Meaning": "The client certificate is past its retired_at, on a principal in good state: a newer certificate of this identity was first used and the overlap after it has passed, or a newer CSR retired it before it was ever used. The middleware writes an ERROR line naming it and the row that took over.",
     "Next": "A holder holding a newer certificate than the one presented drops that connection and retries on the newer one, with the same idempotency key: that is ordinary, past an overlap. A holder refused on its newest certificate stops, keeps any outcome it holds, and tells a person: something else holds a newer certificate of this identity. It never deletes its key or its certificate."
+  },
+  {
+    "Channel": "Error.Code",
+    "Code": "certificate_revoked",
+    "Meaning": "The client certificate was revoked, by its vendor's own admin server or by FUNDiMO, and every live certificate of its identity with it. The middleware writes an ERROR line naming it when it is presented, at most one a second.",
+    "Next": "Stop sending on it, keep any outcome held, and tell a person: this identity needs a new code, and a new key, since a revoked key is never enrolled again. A device is re-paired by its owner or by FUNDiMO; a server is removed and a new one listed. It never deletes its key or its certificate."
   },
   {
     "Channel": "Error.Code",

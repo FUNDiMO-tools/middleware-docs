@@ -59,10 +59,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-02345290.js";
+            window.path_to_searchindex_js = "searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3d95a7df.js"></script>
+        <script src="toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,16 +199,17 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-a-poss-sales-refunds-and-codes"><a class="header" href="#middleware-a-poss-sales-refunds-and-codes">Middleware: a POS’s sales, refunds and codes</a></h1>
-<p>Last changed in v1.0.0.</p>
+<p>Last changed in v1.2.0.</p>
 <p>This page is for a POS vendor, and for whoever writes the screens a cashier sees: what the
 register shows and what the cashier does at each state of a sale or a refund, cancelling one,
 refunding, the store’s logo, and every code a POS meets, by route. Each route’s fields and answers
 are in <a href="openapi-pos.yaml"><code>/docs/api/openapi-pos.yaml</code></a>. Each code’s meaning, and what your code does next, are its row
 of <a href="refusals.json"><code>/docs/api/refusals.json</code></a>. An agent reads the same bytes through the sandbox’s MCP server as
-<code>mw://docs/pos.md</code>.</p>
+<code>mw://docs/pos.md</code>. A POS new to the middleware reads <a href="pos-start.html"><code>/docs/api/pos-start.md</code></a> first: the whole path
+in one page.</p>
 <p>The register uses its own words. The words in these tables are an example.</p>
 <p>A POS on its own server names the register each call is for in <code>Mw-Register</code>, on every sale,
 read, cancel and link: <a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, 6. Name the register. An app on a till
@@ -216,7 +217,7 @@ holds its register’s own certificate, and sends none, or one naming itself: on
 cancel or link, naming another register, or sending it twice, is <code>403 not_permitted</code> (An app on a
 till, below).</p>
 <h2 id="a-sales-states"><a class="header" href="#a-sales-states">A sale’s states</a></h2>
-<p>Changed in v0.5.0.</p>
+<p>Changed in v1.2.0.</p>
 <p><code>POST /v1/sales</code> answers <code>202</code> with the sale, <code>PDNG</code>, and its <code>TransactionReference</code>. Read it
 with <code>GET /v1/sales/{TransactionReference}?wait_seconds=25</code>, which holds the read up to 25
 seconds for a change, until it settles. Read a refund the same way, by its own
@@ -228,7 +229,7 @@ seconds for a change, until it settles. Read a refund the same way, by its own
 </thead>
 <tbody>
 <tr><td><code>PDNG</code></td><td>The terminal was sent the sale, and has not answered</td><td>Waiting for the customer at the terminal</td><td>Waits, while the register reads again</td></tr>
-<tr><td><code>ACSP</code></td><td>The terminal approved the whole <code>TotalAmount</code></td><td>Approved</td><td>Completes the sale, and prints any references <code>PaymentReference</code> holds</td></tr>
+<tr><td><code>ACSP</code></td><td>The terminal approved the whole <code>TotalAmount</code></td><td>Approved</td><td>Completes the sale. Prints each reference <code>PaymentReference</code> holds for a receipt, never <code>Card.RefundReference</code> or <code>NPP.TransactionIdentification</code>. Of the acquirer’s merchant id and terminal id, prints its last 4 characters alone on the customer’s copy, whole on the merchant’s</td></tr>
 <tr><td><code>RJCT</code> with <code>AG07</code></td><td>The card or the host declined</td><td>Not paid</td><td>Asks for another tender</td></tr>
 <tr><td><code>RJCT</code> with <code>AB11</code></td><td>No payment was taken, for another cause, such as: the terminal gave up, the sale was cancelled at the terminal, the terminal could not sign in for the store, or a person is signed in at the terminal</td><td>Not paid</td><td>Asks for another tender. After two in a row on one terminal, the register says a person may be signed in at it, or it cannot sign in, and the cashier checks the terminal</td></tr>
 <tr><td><code>RJCT</code> with <code>DS02</code></td><td>Your register cancelled the sale, and the terminal stopped it before it reached the host</td><td>Cancelled: nothing was taken</td><td>Asks for another tender, or starts the sale again</td></tr>
@@ -247,9 +248,10 @@ stated none, and <code>TotalAmount</code> is the amount.</li>
 sale stays <code>UNKN</code>. Until then, a payment may have been taken. The deadline is 120 seconds from
 the sale at the middleware’s default settings, and 30 in the sandbox, whose <code>mw://world</code> states
 its timers.</li>
-<li>The middleware keeps a sale 24 hours after it settles or goes <code>UNKN</code>, and 30 minutes in the
-sandbox. A read after that is <code>404 sale_not_found</code>: on an id the middleware gave you, the
-register shows Unknown, never that there was no sale.</li>
+<li>A POS reads a sale for 24 hours after it settles or goes <code>UNKN</code>, and 30 minutes in the sandbox;
+FUNDiMO keeps a copy for 120 days, which no POS reads. Once those 24 hours, or 30 minutes, have
+passed, a read is <code>404 sale_not_found</code>: on an id the middleware gave you, the register shows
+Unknown, never that there was no sale.</li>
 <li>How long to read an <code>UNKN</code> sale: until a read settles it or answers <code>404 sale_not_found</code>, each
 held read followed by the next, as after any answer. The cashier does not wait for it: the
 register shows Unknown at once, the cashier checks the terminal, and the register keeps
@@ -372,12 +374,13 @@ sale refundable from the POS, which does not know of it. Where a refund is made 
 terminal or another way, after <code>409 sale_not_refundable</code> among other times, record it in your POS
 by hand, so the sale is not refunded twice.</p>
 <h2 id="the-stores-logo"><a class="header" href="#the-stores-logo">The store’s logo</a></h2>
-<p>Added in v1.0.0.</p>
-<p>A store may hold one logo, which FUNDiMO sets for the store’s registers and terminals to show. A
-register reads it with <code>GET /v1/register/logo</code>, as it reads <code>GET /v1/register/terminals</code>: an app on
-a till on its own certificate, and a POS on its own server naming the register in <code>Mw-Register</code>.
-The logo is that of the store the register sits at, the store of the terminals it is linked to: a
-register linked to none sits at no store (<a href="linking.html"><code>/docs/api/linking.md</code></a>).</p>
+<p>Changed in v1.2.0.</p>
+<p>A store may hold one logo, which FUNDiMO, the store’s fleet, or a POS vendor at the store sets for
+the store’s registers and terminals to show. A register reads it with <code>GET /v1/register/logo</code>, as
+it reads <code>GET /v1/register/terminals</code>: an app on a till on its own certificate, and a POS on its
+own server naming the register in <code>Mw-Register</code>. The logo is that of the store the register sits
+at, the store of the terminals it is linked to: a register linked to none sits at no store
+(<a href="linking.html"><code>/docs/api/linking.md</code></a>).</p>
 <p>Read it when the register starts, and after a link binds, and never on a timer. Keep the image and
 its tag, the <code>ETag</code> of the answer that gave it, and send that tag in <code>If-None-Match</code>, so a logo that
 has not changed comes back <code>304</code> with no body:</p>
@@ -394,8 +397,9 @@ has not changed comes back <code>304</code> with no body:</p>
 </tbody>
 </table>
 </div>
-<p>The hosted sandbox answers the read <code>404</code> <code>not_found</code> for now (The codes a POS meets, by route,
-below).</p>
+<p>In the hosted sandbox, your world’s store holds a logo from the start, so the read answers <code>200</code>
+with it, and your world’s <code>admin</code> server may replace or clear it (<a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 2. Your
+world).</p>
 <h2 id="linking-and-moving-a-till"><a class="header" href="#linking-and-moving-a-till">Linking, and moving a till</a></h2>
 <p>Added in v0.4.0.</p>
 <p>A register takes sales on the terminals it is linked to. <a href="linking.html"><code>/docs/api/linking.md</code></a> walks linking at
@@ -415,7 +419,7 @@ and a world. A device may also run a payment terminal’s app: two apps, each on
 certificate, linked as any register and terminal are, the person reading the word in the
 terminal’s app and typing it into the POS app (<a href="linking.html"><code>/docs/api/linking.md</code></a>).</p>
 <h2 id="the-codes-a-pos-meets-by-route"><a class="header" href="#the-codes-a-pos-meets-by-route">The codes a POS meets, by route</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>A refusal’s body is <code>{ "Error": { "Code": "...", "Message": "...", "Fields": [] } }</code>; in the
 sandbox, its gate’s <code>404</code> and its <code>503 ca_unavailable</code> add <code>Next</code> beside <code>Error</code>. Ignore a key
 you do not know. Each code’s meaning, and what your code does next, are its row of
@@ -457,8 +461,8 @@ it. The five body codes are <code>400</code> <code>invalid_json</code>, <code>un
 </div>
 <p>Beside its own, every route but <code>GET /v1/health</code> and <code>POST /v1/enrol</code> answers <code>401</code>
 <code>certificate_required</code>, <code>certificate_invalid</code>, <code>certificate_expired</code>, <code>sandbox_key_invalid</code> and
-<code>sandbox_key_on_live</code>; <code>403</code> <code>not_permitted</code> and <code>certificate_retired</code>; and <code>503</code>
-<code>store_unavailable</code> and <code>edge_not_trusted</code>. A path the contract does not name is <code>404</code>
+<code>sandbox_key_on_live</code>; <code>403</code> <code>not_permitted</code>, <code>certificate_retired</code> and <code>certificate_revoked</code>; and
+<code>503</code> <code>store_unavailable</code> and <code>edge_not_trusted</code>. A path the contract does not name is <code>404</code>
 <code>not_found</code>, and a method it does not name for a path is <code>405</code> <code>method_not_allowed</code>. A route that
 is not a POS’s, such as one of the Operator API’s, answers a POS’s credential <code>403</code>
 <code>not_permitted</code> on a live middleware, and <code>404</code> <code>not_found</code> in the sandbox. In the
@@ -467,8 +471,7 @@ sandbox, a route may also answer <code>429</code> <code>sandbox_rate</code>, <co
 routes your <code>admin</code> server calls answer your world’s <code>admin</code> server’s certificate there as on
 staging, and also <code>409</code> <code>sandbox_read_only</code> and <code>sandbox_object_limit</code>, and <code>429</code> <code>sandbox_rate</code>,
 and every other caller <code>404</code> <code>not_found</code> (<a href="back-office.html"><code>/docs/api/back-office.md</code></a>, Trying it in the sandbox).
-The hosted sandbox answers <code>GET /v1/register/logo</code> <code>404</code> <code>not_found</code> until a later release: read it
-as no logo.</p>
+The hosted sandbox answers <code>GET /v1/register/logo</code> with your world’s logo.</p>
 <p>A request too malformed to be read as HTTP at all is answered by the HTTP server itself, with
 <code>400</code>, <code>414</code> or <code>431</code> and no <code>Error</code> body. A later version may add codes to these lists.</p>
 

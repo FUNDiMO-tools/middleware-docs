@@ -1336,7 +1336,7 @@
     "BadExample": null,
     "Refusal": null,
     "WhenMissing": null,
-    "Note": "ISO has no named element. Its meaning sits in POI/Identification: \"Identification of the POI (Point Of Interaction) for the acquirer or its agent.\" nexo: AcquirerPOIID. The acquirer's terminal id. On a receipt.",
+    "Note": "ISO has no named element. Its meaning sits in POI/Identification: \"Identification of the POI (Point Of Interaction) for the acquirer or its agent.\" nexo: AcquirerPOIID. The acquirer's terminal id. On a receipt, its last 4 characters alone on the customer's copy.",
     "Reference": {
       "Kind": "card",
       "SentWhen": "A card terminal, on an outcome its card host answered.",
@@ -1364,7 +1364,7 @@
     "BadExample": null,
     "Refusal": null,
     "WhenMissing": null,
-    "Note": "ISO has no named element. Closest is cain Acceptor/Identification: \"Identification of the acceptor.\" nexo: MerchantID. The acquirer's merchant id. On a receipt.",
+    "Note": "ISO has no named element. Closest is cain Acceptor/Identification: \"Identification of the acceptor.\" nexo: MerchantID. The acquirer's merchant id. On a receipt, its last 4 characters alone on the customer's copy.",
     "Reference": {
       "Kind": "card",
       "SentWhen": "A card terminal, on an outcome its card host answered.",
@@ -2997,7 +2997,7 @@
     "BadExample": "123456789",
     "Refusal": "dropped",
     "WhenMissing": null,
-    "Note": "ISO has no named element. Its meaning sits in POI/Identification: \"Identification of the POI (Point Of Interaction) for the acquirer or its agent.\" nexo: AcquirerPOIID. The acquirer's terminal id. On a receipt.",
+    "Note": "ISO has no named element. Its meaning sits in POI/Identification: \"Identification of the POI (Point Of Interaction) for the acquirer or its agent.\" nexo: AcquirerPOIID. The acquirer's terminal id. On a receipt, its last 4 characters alone on the customer's copy.",
     "Reference": {
       "Kind": "card",
       "SentWhen": "A card terminal, on an outcome its card host answered.",
@@ -3025,7 +3025,7 @@
     "BadExample": "MERCHANT-987654",
     "Refusal": "dropped",
     "WhenMissing": null,
-    "Note": "ISO has no named element. Closest is cain Acceptor/Identification: \"Identification of the acceptor.\" nexo: MerchantID. The acquirer's merchant id. On a receipt.",
+    "Note": "ISO has no named element. Closest is cain Acceptor/Identification: \"Identification of the acceptor.\" nexo: MerchantID. The acquirer's merchant id. On a receipt, its last 4 characters alone on the customer's copy.",
     "Reference": {
       "Kind": "card",
       "SentWhen": "A card terminal, on an outcome its card host answered.",
@@ -3479,6 +3479,7 @@
         "serial_taken",
         "certificate_expired",
         "certificate_retired",
+        "certificate_revoked",
         "edge_not_trusted",
         "code_not_valid",
         "attestation_failed",

@@ -59,10 +59,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-02345290.js";
+            window.path_to_searchindex_js = "searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3d95a7df.js"></script>
+        <script src="toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-onboarding-a-server"><a class="header" href="#middleware-onboarding-a-server">Middleware: onboarding a server</a></h1>
-<p>Last changed in v1.0.0.</p>
+<p>Last changed in v1.2.0.</p>
 <p>This is the walk for a vendor whose POS, or whose back office, runs on its own server and calls
 the middleware host to host. It goes from the listing that gives the server its code to a certificate
 the server renews by itself, with code to paste at each step. You can build the server’s side
@@ -546,14 +546,17 @@ use. Never change which key one client presents: a client keeps its connections 
 sessions, and a resumed session stands on the certificate of the handshake it resumes, so a new
 certificate goes with a new client (step 9).</p>
 <h2 id="6-name-the-register-mw-register"><a class="header" href="#6-name-the-register-mw-register">6. Name the register: <code>Mw-Register</code></a></h2>
+<p>Changed in v1.2.0.</p>
 <p>A <code>pos</code> server’s certificate names its vendor, not a register. So each call a <code>pos</code> server makes
 for a register names that register in the request header <code>Mw-Register</code>, by its
 <code>RegisterIdentification</code> (step 7), exactly once. The routes that need one are a register’s:</p>
 <ul>
-<li><code>POST /v1/sales</code> and <code>GET /v1/sales/{TransactionReference}</code>.</li>
+<li><code>POST /v1/sales</code>, <code>GET /v1/sales/{TransactionReference}</code> and
+<code>POST /v1/sales/{TransactionReference}/abort</code>.</li>
 <li><code>POST /v1/links</code>, <code>GET /v1/links/{LinkIdentification}</code>,
-<code>POST /v1/links/{LinkIdentification}/word</code>, <code>DELETE /v1/links/{POIIdentification}</code> and
-<code>GET /v1/register/terminals</code> (<a href="linking.html"><code>docs/api/linking.md</code></a>).</li>
+<code>POST /v1/links/{LinkIdentification}/word</code>, <code>DELETE /v1/links/{POIIdentification}</code>,
+<code>GET /v1/register/terminals</code> (<a href="linking.html"><code>docs/api/linking.md</code></a>), and <code>GET /v1/register/logo</code>
+(<a href="pos.html"><code>docs/api/pos.md</code></a>, The store’s logo).</li>
 </ul>
 <pre><code class="language-sh">curl -s "$MW/v1/register/terminals" \
   --cert chain.pem --key server.key \
@@ -681,7 +684,7 @@ fi
 <p>If the first call on the new certificate gets no answer, go on with the old one, which is good
 until then, and try the new one again later.</p>
 <h3 id="when-renewal-is-refused"><a class="header" href="#when-renewal-is-refused">When renewal is refused</a></h3>
-<p>Changed in v0.3.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>A refusal of a renewal leaves the current certificate as it was.</p>
 <p>Of <code>invalid_json</code>, <code>unknown_field</code>, <code>missing_field</code> and <code>invalid_field</code>, the first class that
 fails answers alone, with <code>Fields</code> naming every field of it, sorted.</p>
@@ -697,12 +700,14 @@ fails answers alone, with <code>Fields</code> naming every field of it, sorted.<
 <tr><td><code>429</code></td><td><code>renewal_rate</code></td><td>5 certificates for this identity in 24 hours</td><td>Back off, and try again tomorrow. A second renewer, or a copy of the key, is the likeliest cause: find it</td></tr>
 <tr><td><code>403</code></td><td><code>not_permitted</code></td><td>The server is removed, or its vendor is not <code>active</code></td><td>Back off to one hour. The certificate was good and the row refused it</td></tr>
 <tr><td><code>403</code></td><td><code>certificate_retired</code></td><td>The certificate presented is retired</td><td>Renew on the newer certificate if this instance holds one. On its newest, stop and tell a person: something else holds a newer certificate of this identity</td></tr>
+<tr><td><code>403</code></td><td><code>certificate_revoked</code></td><td>The certificate presented is revoked, with every live certificate of this identity</td><td>It cannot renew. Stop, keep any outcome, and tell a person: the server is removed and a new one listed, with a new code and a new key (A copied key, below)</td></tr>
 <tr><td><code>401</code></td><td><code>certificate_expired</code></td><td>The certificate is past its <code>NotAfter</code></td><td>It cannot renew: the server needs a new code, by a new listing (step 1)</td></tr>
 <tr><td><code>503</code></td><td><code>ca_unavailable</code>, <code>store_unavailable</code>, <code>edge_not_trusted</code></td><td>The middleware could not sign, its store did not answer, or the request did not come through a trusted edge</td><td>Back off and try again with the same body</td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="10-what-a-holder-of-a-dead-certificate-does"><a class="header" href="#10-what-a-holder-of-a-dead-certificate-does">10. What a holder of a dead certificate does</a></h2>
+<p>Changed in v1.2.0.</p>
 <p>A server holding a certificate is its holder, and so is each instance presenting it. A refusal
 at the TLS handshake, or of a call, is read by this table, which is <a href="terminal.html"><code>docs/api/terminal.md</code></a>’s for
 a server.</p>
@@ -718,7 +723,8 @@ a server.</p>
 <tr><td><code>401 certificate_required</code></td><td>A client’s own bug, or a route it has no certificate for: enrol first</td></tr>
 <tr><td><code>403 certificate_retired</code>, holding a newer certificate than the one presented</td><td>An instance the renewal reached late. Drop that connection and retry on the newer one, with the same idempotency key where the request carried one</td></tr>
 <tr><td><code>403 certificate_retired</code> on its newest certificate, with no newer one where the renewer puts it</td><td>Stop, keep any outcome, and tell a person: another holder of this identity holds a newer certificate, a second renewer or a copy of the key</td></tr>
-<tr><td><code>403 not_permitted</code></td><td>Back off to one hour, keeping any outcome. The certificate was good and the row refused it: the server was removed, its vendor suspended, or on a register’s route its <code>Mw-Register</code> names no register of the vendor’s own</td></tr>
+<tr><td><code>403 certificate_revoked</code></td><td>Stop, keep any outcome, and tell a person: the certificate was revoked, and every live certificate of this identity with it. This identity needs a new code and a new key: the server is removed and a new one listed (A copied key, below)</td></tr>
+<tr><td><code>403 not_permitted</code></td><td>Back off to one hour, keeping any outcome. The certificate was good and the row refused it: the server was removed, its vendor suspended, or on a register’s route its <code>Mw-Register</code> names no register of the vendor’s own. A sale or a link refused <code>403 not_permitted</code> while the server’s other calls pass is no verdict on the server and no reason to back off: the register shows it, as <a href="pos.html"><code>docs/api/pos.md</code></a> says.</td></tr>
 <tr><td><code>429</code>, <code>503</code>, <code>edge_not_trusted</code> among them</td><td>The normal backoff. <code>503 edge_not_trusted</code> is an edge fault, and the server’s certificate is not in question</td></tr>
 </tbody>
 </table>
@@ -731,15 +737,23 @@ cannot be recovered. A server holding a certificate makes a new key only to rene
 person brings a new code, and deletes an old key only once a call on the certificate that
 follows it has been answered. A server decides none of this by its own clock.</p>
 <h2 id="a-copied-key"><a class="header" href="#a-copied-key">A copied key</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>Three things say that someone else holds this identity’s key or spent its code:
 <code>403 certificate_retired</code> on a newest certificate, a <code>429 renewal_rate</code> no renewer of yours
 caused, and an <code>SpkiDigest</code> you do not know on any page of
-<code>GET /v1/vendors/{VendorIdentification}/servers</code>. Only one holder can stay. The operator, or the
-vendor’s own <code>admin</code>, removes the server with
-<code>DELETE /v1/vendors/{VendorIdentification}/servers/{ServerIdentification}</code>, which retires every
-certificate of it, the copy’s with yours. Then list a new server (step 1), enrol it with a new
-key, and find how the key left your custody before the new one takes its place.</p>
+<code>GET /v1/vendors/{VendorIdentification}/servers</code>. Only one holder can stay.</p>
+<p>The operator, or the vendor’s own <code>admin</code>, revokes the copied certificate with
+<code>DELETE /v1/vendors/{VendorIdentification}/certificates/{CertificateIdentification}</code>, naming it as
+<code>GET /v1/vendors/{VendorIdentification}/certificates</code> lists it. That revokes every live
+certificate of the server, the copy’s with yours, and each is then refused
+<code>403 certificate_revoked</code>. Then remove the server with
+<code>DELETE /v1/vendors/{VendorIdentification}/servers/{ServerIdentification}</code>, list a new one
+(step 1), and enrol it with a new key, since a revoked key is never enrolled again. Find how the
+key left your custody before the new one takes its place.</p>
+<p>Last, find what the revoked server made. List your vendor’s servers, registers, terminals and app
+identities, and remove each whose <code>CreatedBy</code> names the revoked server and that you did not make.
+A revocation clears no pairing code, so a server the copy listed can still be enrolled on its code
+inside the code’s 15 minutes. <a href="back-office.html"><code>/docs/api/back-office.md</code></a>, Revoking a certificate, says more.</p>
 
                     </main>
 

@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>The two environments - FUNDiMO middleware API</title>
+        <title>The three environments - FUNDiMO middleware API</title>
 
 
         <!-- Custom HTML head -->
@@ -59,10 +59,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-02345290.js";
+            window.path_to_searchindex_js = "searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3d95a7df.js"></script>
+        <script src="toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,65 +199,71 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
-<h1 id="middleware-the-two-environments"><a class="header" href="#middleware-the-two-environments">Middleware: the two environments</a></h1>
-<p>Last changed in v1.0.0.</p>
-<p>An integration meets the middleware in two environments open to it today: the sandbox, where it
-is built and tested alone, and staging, where it runs with real terminals and registers. This
-page names each one’s base URL, what differs between them, and what moving from the sandbox to
-staging takes. Of the pages the sandbox serves, it is the one that names either address. An
-agent reads the same bytes through the sandbox’s MCP server as <code>mw://environments</code>, and over HTTP
-as <a href="environments.html"><code>/docs/api/environments.md</code></a>.</p>
+<h1 id="middleware-the-three-environments"><a class="header" href="#middleware-the-three-environments">Middleware: the three environments</a></h1>
+<p>Last changed in v1.2.0.</p>
+<p>An integration meets the middleware in three environments. The sandbox is self-help: an
+integration is built and tested there alone. Staging is enrolment, and needs your own terminal
+fleet: real terminals and real registers, on test cards only. Production is the same enrolment,
+with your terminal fleet, at its own address, for real merchants. This page names each one’s
+base URL, what differs between them, and what moving from the sandbox to staging, then to
+production, takes. Of the pages the sandbox serves, it is the one that names any of the
+addresses. An agent reads the same bytes through the sandbox’s MCP server as
+<code>mw://environments</code>, and over HTTP as <a href="environments.html"><code>/docs/api/environments.md</code></a>.</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th></th><th>The sandbox</th><th>Staging</th></tr>
+<tr><th></th><th>The sandbox</th><th>Staging</th><th>Production</th></tr>
 </thead>
 <tbody>
-<tr><td>Base URL</td><td><code>https://mw.sandbox.fundimo.com.au</code></td><td><code>https://mw.staging.fundimo.com.au</code></td></tr>
-<tr><td>Mode</td><td><code>sandbox</code></td><td><code>live</code></td></tr>
-<tr><td>Version</td><td>The release the sandbox runs: <code>Version</code> in the answer to <code>GET /v1/health</code> at this base URL</td><td>The release staging runs: <code>Version</code> in the answer to <code>GET /v1/health</code> at this base URL</td></tr>
-<tr><td>For</td><td>Building and testing alone: a world of your own, simulated terminals, a conformance run and its signed report. A world lasts 30 days, and nothing in it is a record</td><td>Real terminals and real registers, on test cards only, never a real card</td></tr>
-<tr><td>Credential</td><td>A sandbox key, <code>sbx_...</code>, or a certificate the sandbox issued</td><td>A certificate staging issued, alone. A sandbox key is <code>401 sandbox_key_on_live</code></td></tr>
-<tr><td>How you start</td><td><code>POST /sandbox/v1/keys</code>, with no credential. For your back office’s server, <code>POST /sandbox/v1/codes</code> with <code>{"Role":"admin"}</code> under your key gives its code</td><td>FUNDiMO lists your first server and gives you its pairing code once. Ask for an <code>admin</code> one if your own back office will list your registers, devices and other servers. <a href="back-office.html"><code>/docs/api/back-office.md</code></a> walks your back office from that server</td></tr>
-<tr><td>Your app on a device</td><td>You register it: <code>POST /sandbox/v1/app-identities</code></td><td>The operator or your <code>admin</code> server registers it</td></tr>
-<tr><td>Attestation</td><td>Not required</td><td>Checked. A device that fails is refused or marked as <a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the middleware admits, says. The operator’s allowed list of device models starts empty: ask for yours</td></tr>
-<tr><td>Registers and terminals</td><td>One register and nine terminals of your world, linked from the start. The register is a server’s, or with <code>{"Register":"device"}</code> your app’s on a device; seven terminals are simulated, <code>-manual</code> is driven through the MCP server’s tools, and <code>-yours</code> is your own. Your <code>admin</code> server may list more, each linked as on staging</td><td>A register for each till and a terminal by its serial, each listed, and each linked at the counter</td></tr>
-<tr><td>These pages, the MCP server, conformance</td><td>Served at its base URL: <code>/llms.txt</code> and <code>/mcp</code></td><td>None: read them at the sandbox</td></tr>
+<tr><td>Base URL</td><td><code>https://mw.sandbox.fundimo.com.au</code></td><td><code>https://mw.staging.fundimo.com.au</code></td><td><code>https://mw.fundimo.com.au</code></td></tr>
+<tr><td>Mode</td><td><code>sandbox</code></td><td><code>live</code></td><td><code>live</code></td></tr>
+<tr><td>Version</td><td>The release the sandbox runs: <code>Version</code> in the answer to <code>GET /v1/health</code> at this base URL</td><td>The release staging runs: <code>Version</code> in the answer to <code>GET /v1/health</code> at this base URL</td><td>The release production runs: <code>Version</code> in the answer to <code>GET /v1/health</code> at this base URL</td></tr>
+<tr><td>For</td><td>Building and testing alone: a world of your own, simulated terminals, a conformance run and its signed report. A world lasts 30 days, and nothing in it is a record</td><td>Real terminals and real registers, on test cards only, never a real card</td><td>Real merchants, real terminals and real cards: staging’s enrolment, at this address, with your fleet’s terminals</td></tr>
+<tr><td>Credential</td><td>A sandbox key, <code>sbx_...</code>, or a certificate the sandbox issued</td><td>A certificate staging issued, alone. A sandbox key is <code>401 sandbox_key_on_live</code></td><td>A certificate production issued, alone. A sandbox key is <code>401 sandbox_key_on_live</code>, and a certificate staging or the sandbox issued is <code>401 certificate_invalid</code></td></tr>
+<tr><td>How you start</td><td><code>POST /sandbox/v1/keys</code>, with no credential. For your back office’s server, <code>POST /sandbox/v1/codes</code> with <code>{"Role":"admin"}</code> under your key gives its code</td><td>FUNDiMO lists your first server and gives you its pairing code once. Ask for an <code>admin</code> one if your own back office will list your registers, devices and other servers. <a href="back-office.html"><code>/docs/api/back-office.md</code></a> walks your back office from that server</td><td>As on staging, with production’s own code: FUNDiMO lists your first server and gives you its pairing code once</td></tr>
+<tr><td>Your app on a device</td><td>You register it: <code>POST /sandbox/v1/app-identities</code></td><td>The operator or your <code>admin</code> server registers it</td><td>The operator or your <code>admin</code> server registers it</td></tr>
+<tr><td>Attestation</td><td>Not required</td><td>Checked. A device that fails is refused or marked as <a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the middleware admits, says. The operator’s allowed list of device models starts empty: ask for yours</td><td>Checked, and a device that fails is refused: production marks nothing</td></tr>
+<tr><td>Registers and terminals</td><td>One register and nine terminals of your world, linked from the start. The register is a server’s, or with <code>{"Register":"device"}</code> your app’s on a device; seven terminals are simulated, <code>-manual</code> is driven through the MCP server’s tools, and <code>-yours</code> is your own. Your <code>admin</code> server may list more, each linked as on staging</td><td>A register for each till and a terminal by its serial, each listed, and each linked at the counter</td><td>As on staging</td></tr>
+<tr><td>These pages, the MCP server, conformance</td><td>Served at its base URL: <code>/llms.txt</code> and <code>/mcp</code></td><td>None: read them at the sandbox</td><td>None: read them at the sandbox</td></tr>
 </tbody>
 </table>
 </div>
-<p>Each refuses the other’s credentials: a <code>live</code> middleware refuses every sandbox key and every
-sandbox certificate, and the sandbox refuses every live credential. The messages are the same in
-both: a sale, its reads, a terminal’s frames. What changes is the base URL, the credential and
-onboarding. The sandbox serves its own routes under <code>/sandbox/v1/</code>. It passes the Operator API
-routes of <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a> to your world’s own <code>admin</code> server, and answers every
-other caller <code>404</code> at them (<a href="back-office.html"><code>/docs/api/back-office.md</code></a>, Trying it in the sandbox). Your world’s own
+<p>Each refuses every other’s credentials: a <code>live</code> middleware refuses every sandbox key and every
+sandbox certificate, the sandbox refuses every live credential, and staging and production each
+refuse a certificate the other issued. The messages are the same in all three: a sale, its
+reads, a terminal’s frames. What changes is the base URL, the credential and onboarding. The
+sandbox serves its own routes under <code>/sandbox/v1/</code>. It passes the Operator API routes of
+<a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a> to your world’s own <code>admin</code> server, and answers every other
+caller <code>404</code> at them (<a href="back-office.html"><code>/docs/api/back-office.md</code></a>, Trying it in the sandbox). Your world’s own
 terminal enrols there under the serial <code>&lt;tester&gt;-yours</code> and its register on a device under
-<code>&lt;tester&gt;-register</code>, each on staging under its own. Each walk’s In the sandbox section gives the
-rest: <a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, <a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a> and
+<code>&lt;tester&gt;-register</code>, each on staging and production under its own. Each walk’s In the sandbox
+section gives the rest: <a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, <a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a> and
 <a href="linking.html"><code>/docs/api/linking.md</code></a>.</p>
-<p>Neither environment is promised to be serving at every hour. <code>GET /v1/health</code> at a base URL
-answers <code>200</code> when it is.</p>
+<p>No environment is promised to be serving at every hour. <code>GET /v1/health</code> at a base URL answers
+<code>200</code> when it is.</p>
 <p><code>Version</code> in the answer to <code>GET /v1/health</code> is the release of the middleware that environment
-runs. The sandbox’s and staging’s releases may differ for a time: a deploy moves staging first
-and the sandbox after, and may stop between the two. The sandbox’s MCP server states its own
-release and reads no other: it never calls staging. A conformance report’s <code>SandboxVersion</code>
-names the sandbox’s release, the one that ran the run. Before you move to staging, compare
-staging’s release with your report’s <code>SandboxVersion</code>.</p>
+runs. The environments’ releases may differ for a time: a deploy moves staging first and the
+sandbox after, and may stop between the two. A deploy reaches production only with a release
+staging runs, so production’s release may lag staging’s. The sandbox’s MCP server states its
+own release and reads no other: it never calls staging or production. A conformance report’s
+<code>SandboxVersion</code> names the sandbox’s release, the one that ran the run. Before you move to
+staging, compare staging’s release with your report’s <code>SandboxVersion</code>, and before you move to
+production, compare production’s release with staging’s.</p>
 <h2 id="the-base-url-is-a-setting"><a class="header" href="#the-base-url-is-a-setting">The base URL is a setting</a></h2>
+<p>Changed in v1.2.0.</p>
 <p>Keep the base URL in one setting from the first line of code, and build every address from it:
 each REST call, and a terminal’s WebSocket, whose scheme is the base URL’s made WebSocket’s
-(<a href="terminal.html"><code>/docs/api/terminal.md</code></a>, Address). Never write either address into code. A server reads the
+(<a href="terminal.html"><code>/docs/api/terminal.md</code></a>, Address). Never write any address into code. A server reads the
 base URL from its configuration, as the walks’ code reads <code>MW</code>, and keeps one key and
 certificate for each environment it calls.</p>
 <p>An app on a device chooses its base URL once, before its first enrolment, from a list it holds
-apart from its code, today these two, and never takes an address an installer types. One build
-then serves both environments. The app keeps the base URL it chose in its data, beside its
+apart from its code, today these three, and never takes an address an installer types. One build
+then serves every environment. The app keeps the base URL it chose in its data, beside its
 identities (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 7).</p>
 <p>A credential belongs to the environment that issued it, so enrol in each with that
-environment’s own code, never with a copied key. To move a device to the other environment, a
+environment’s own code, never with a copied key. To move a device to another environment, a
 person clears the app’s data, where it keeps the chosen base URL and its identities, and enrols
 the device there. That is a deliberate move, and never what a holder does after a refusal, when
 it keeps its key (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, What a holder of a dead certificate does).</p>
@@ -317,6 +323,61 @@ register to it at the counter (<a href="linking.html"><code>/docs/api/linking.md
 <p>A device that also runs a payment terminal’s app walks both lists, the terminal’s and this one:
 two apps registered, two listings, two codes, two keys and two certificates, and its model
 allowed for each vendor or for every vendor (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 1).</p>
+<h2 id="from-staging-to-production"><a class="header" href="#from-staging-to-production">From staging to production</a></h2>
+<p>Added in v1.2.0.</p>
+<p>Each side walks its list again, its steps in order, with production’s own codes and a new key,
+never staging’s: a certificate staging issued is <code>401 certificate_invalid</code> at production. Each
+step names the walk that holds its detail.</p>
+<p><strong>A POS vendor’s server</strong></p>
+<ol>
+<li>Set the server’s base URL to production’s (<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, What you need).</li>
+<li>FUNDiMO lists your first server at production and gives you its code once
+(<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, step 1).</li>
+<li>Make a new key, never staging’s, and enrol at production (<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>,
+steps 2 to 4).</li>
+<li>Your <code>admin</code> server at production lists a register for each till
+(<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, step 7), and each call for a till names its register in
+<code>Mw-Register</code> (step 6).</li>
+<li>Have a terminal paired at a store at production that accepts your vendor, and that store’s
+<code>MerchantIdentification</code>, which its fleet owner gives the merchant (<a href="linking.html"><code>/docs/api/linking.md</code></a>,
+Before you start).</li>
+<li>Staff link each till to its terminal at the counter (<a href="linking.html"><code>/docs/api/linking.md</code></a>).</li>
+</ol>
+<p><strong>A terminal’s app</strong></p>
+<ol>
+<li>Have your app registered at production for the build the device runs, never a debug build
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 1).</li>
+<li>Ask the operator to put your device models on production’s allowed list
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the middleware admits).</li>
+<li>The device is listed at its store at production by its serial, and production’s code is
+given to the installer (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 2).</li>
+<li>Choose production in the app before its first enrolment, or clear the app’s data on a device
+that was on staging, then the installer types or scans the code
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 2).</li>
+<li>The app makes a new key, never staging’s, with its attestation and enrols at production
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, steps 3 to 6), where a device that fails attestation is
+refused, even one staging admitted with a mark (Which devices the middleware admits).</li>
+<li>The terminal connects on its new certificate (<a href="terminal.html"><code>/docs/api/terminal.md</code></a>, Connect).</li>
+</ol>
+<p><strong>A POS app on a device</strong></p>
+<ol>
+<li>Have your app registered at production for the build the device runs, never a debug build,
+with <code>Role</code> <code>register</code> (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 1).</li>
+<li>Ask the operator to put your device models on production’s allowed list for your vendor
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the middleware admits).</li>
+<li>A register is listed for the device at production by its serial, <code>POST /v1/registers</code> with
+<code>SerialNumber</code>, by your <code>admin</code> server or by FUNDiMO, and production’s code is given to the
+installer (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 2).</li>
+<li>Choose production in the app before its first enrolment, or clear the app’s data on a device
+that was on staging, then the installer types or scans the code
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 2).</li>
+<li>The app makes a new key, never staging’s, with its attestation and enrols at production
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, steps 3 to 6), where a device that fails attestation is
+refused, even one staging admitted with a mark (Which devices the middleware admits).</li>
+<li>Have a terminal paired at a store at production that accepts your vendor, and that store’s
+<code>MerchantIdentification</code> (<a href="linking.html"><code>/docs/api/linking.md</code></a>, Before you start), then staff link the
+register to it at the counter (<a href="linking.html"><code>/docs/api/linking.md</code></a>). The app sends no <code>Mw-Register</code>.</li>
+</ol>
 
                     </main>
 

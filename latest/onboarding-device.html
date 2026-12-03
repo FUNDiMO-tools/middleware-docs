@@ -59,10 +59,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-02345290.js";
+            window.path_to_searchindex_js = "searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3d95a7df.js"></script>
+        <script src="toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,13 +199,17 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-onboarding-a-device"><a class="header" href="#middleware-onboarding-a-device">Middleware: onboarding a device</a></h1>
-<p>Last changed in v1.0.0.</p>
+<p>Last changed in v1.2.0.</p>
 <p>This is the walk for a vendor writing an Android app for a SUNMI device: a payment terminal,
 or a register, which is a POS app on a device. It is written for that maker’s devices today;
 other makers’ devices are intended, each with a walk of its own.
+Production admits a device only on an Android attestation its checks pass (step 3, Which devices
+the middleware admits), so a POS app on a till that is not such a device sells as a register of its
+vendor’s own server, which holds the certificate and names the till’s register in <code>Mw-Register</code>
+(<a href="onboarding-server.html"><code>docs/api/onboarding-server.md</code></a>).
 It goes from registering the app with the middleware
 to a certificate the app renews by itself, with Kotlin to paste at each step on the device,
 and says what the app’s enrolment screen must be and how a person reaches it (The enrolment
@@ -414,7 +418,7 @@ fun bytesOfHex(text: String): ByteArray? {
 }
 </code></pre>
 <h2 id="1-register-the-app-identity"><a class="header" href="#1-register-the-app-identity">1. Register the app identity</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>A device enrols only if the app holding its key is one its vendor registered. The middleware learns
 which app holds the key from the attestation, which states the app’s Android package and the
 SHA-256 of each certificate the app is signed with, so nothing secret is put in the app.
@@ -462,7 +466,7 @@ address:</p>
 <tr><td><code>Role</code></td><td><code>terminal</code> or <code>register</code></td></tr>
 <tr><td><code>AppPackage</code></td><td>The app’s Android package, as the attestation names it: two or more segments joined by <code>.</code>, each a letter then letters, digits and <code>_</code>, at most 128 characters and 8 digits</td></tr>
 <tr><td><code>SigningDigest</code></td><td>The SHA-256 of a certificate the app is signed with, 64 lowercase hex characters</td></tr>
-<tr><td><code>Debug</code></td><td><code>true</code> for a debug build, which a sandbox takes and a <code>live</code> middleware refuses, unless it is set to mark (step 3, Which devices the middleware admits). The sandbox’s route registers every app as a debug build, whatever this says</td></tr>
+<tr><td><code>Debug</code></td><td><code>true</code> for a debug build, which a sandbox takes and a <code>live</code> middleware refuses <code>403 not_permitted</code>, whether or not it is set to mark. The sandbox’s route registers every app as a debug build, whatever this says</td></tr>
 </tbody>
 </table>
 </div>
@@ -780,7 +784,7 @@ it, “because TLS/SSL stacks typically generate the necessary digest(s) themsel
 no brand and no model, so only an allowed-list row naming the firmware’s <code>VerifiedBootKey</code>
 alone can admit the device: tell the operator which of your devices this is.</p>
 <h3 id="which-devices-the-middleware-admits"><a class="header" href="#which-devices-the-middleware-admits">Which devices the middleware admits</a></h3>
-<p>Changed in v0.6.1.</p>
+<p>Changed in v1.2.0.</p>
 <p>On <code>live</code> every enrolment and renewal of a device is attested, and the middleware refuses a chain
 unless: it chains to one of Google’s two attestation roots, and no certificate in it is
 revoked or suspended; the key is the CSR’s, P-256, made in the keystore’s trusted environment
@@ -814,9 +818,8 @@ it. Set so, at enrolment and at renewal, it admits a device whose chain fails on
 that are the device’s and its maker’s: a chain not ending at one of Google’s roots or not one
 the middleware can follow, a certificate in it out of its dates or on Google’s status list, a
 key not in the trusted environment or StrongBox, a bootloader not locked or a boot not verified,
-and a device the allowed list does not hold. It also admits one whose app is registered as a
-debug build alone, and one that sends no chain, whose renewal still needs the challenge it
-asked (step 10). It issues the certificate and records on it
+and a device the allowed list does not hold. It also admits one that sends no chain, whose
+renewal still needs the challenge it asked (step 10). It issues the certificate and records on it
 which checks failed, which the device’s listings show, and the device then works as any other.
 It refuses as written above everything else: a chain that does not parse, an attestation
 extension not on the key’s own certificate alone, a key not the CSR’s, a challenge not the
@@ -1424,7 +1427,7 @@ the sign of an identity copied.
 So renew only while no next certificate waits for its first use, and send a renewal that waits
 for a verdict again as it was, never a new one in its place.</p>
 <h3 id="when-renewal-is-refused"><a class="header" href="#when-renewal-is-refused">When renewal is refused</a></h3>
-<p>Changed in v0.6.1.</p>
+<p>Changed in v1.2.0.</p>
 <p>A refusal of a renewal leaves the current certificate as it was.</p>
 <p>Of <code>invalid_json</code>, <code>unknown_field</code>, <code>missing_field</code> and <code>invalid_field</code>, the first class that
 fails answers alone, with <code>Fields</code> naming every field of it, sorted.</p>
@@ -1441,13 +1444,14 @@ fails answers alone, with <code>Fields</code> naming every field of it, sorted.<
 <tr><td><code>429</code></td><td><code>renewal_rate</code></td><td>5 certificates for this identity in 24 hours</td><td>Back off, and try again tomorrow</td></tr>
 <tr><td><code>403</code></td><td><code>not_permitted</code></td><td>The device or its vendor is not in good standing: removed, suspended or re-paired</td><td>Back off to one hour. The certificate was good and the row refused it</td></tr>
 <tr><td><code>403</code></td><td><code>certificate_retired</code></td><td>The certificate presented is retired</td><td>Move to the newer certificate if the device holds one, by its first use (step 10). On its newest, stop and tell a person: something else holds a newer certificate of this identity</td></tr>
+<tr><td><code>403</code></td><td><code>certificate_revoked</code></td><td>The certificate presented is revoked, with every live certificate of this identity</td><td>It cannot renew. Stop, keep any outcome, and tell a person: the device needs a new code, which re-pairs it, and a new key (step 11)</td></tr>
 <tr><td><code>401</code></td><td><code>certificate_expired</code></td><td>The certificate is past its <code>NotAfter</code></td><td>Re-enrol with a new code (step 11)</td></tr>
 <tr><td><code>503</code></td><td><code>ca_unavailable</code>, <code>attestation_status_unavailable</code>, <code>store_unavailable</code></td><td>The middleware could not sign, holds no fresh status list, or its store did not answer</td><td>Back off and send the same body again, at the next daily check if not before, never a new challenge in its place: a <code>store_unavailable</code> may follow a certificate issued, which the same body is answered <code>200</code> with, and where none was, the body is refused <code>403 challenge_not_valid</code> once the challenge’s 10 minutes have passed and the fault has cleared, unless a row above refuses it first</td></tr>
 </tbody>
 </table>
 </div>
 <h2 id="what-a-holder-of-a-dead-certificate-does"><a class="header" href="#what-a-holder-of-a-dead-certificate-does">What a holder of a dead certificate does</a></h2>
-<p>Changed in v0.5.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>A device holding a certificate is its holder. A refusal at the TLS handshake, or of a call, is
 read by this table, which is <a href="terminal.html"><code>docs/api/terminal.md</code></a>’s.</p>
 <div class="table-wrapper">
@@ -1462,6 +1466,7 @@ read by this table, which is <a href="terminal.html"><code>docs/api/terminal.md<
 <tr><td><code>401 certificate_required</code></td><td>A client’s own bug, or a route it has no certificate for: enrol first</td></tr>
 <tr><td><code>403 certificate_retired</code>, holding a newer certificate than the one presented</td><td>Drop that connection and retry on the newer one, with the same idempotency key where the request carried one</td></tr>
 <tr><td><code>403 certificate_retired</code> on its newest certificate</td><td>Stop, keep any outcome, and tell a person: something else holds a newer certificate of this identity</td></tr>
+<tr><td><code>403 certificate_revoked</code></td><td>Stop, keep any outcome, and tell a person: the certificate was revoked, and every live certificate of this identity with it. The device needs a new code, which re-pairs it, and a new key (step 11)</td></tr>
 <tr><td><code>403 not_permitted</code></td><td>Back off to one hour, keeping any outcome. The certificate was good and the row refused it, which is what a removal or a re-pair reads as. A register’s call on a <code>pos</code> route, a sale, read, cancel, link or its list of terminals, is refused so for causes of its own too, its <code>Mw-Register</code> among them: one naming another register, sent twice or of no register’s shape, which no wait and no new code mends (<a href="pos.html"><code>/docs/api/pos.md</code></a>, An app on a till)</td></tr>
 <tr><td><code>403 challenge_not_valid</code></td><td>Ask a new challenge, with a new key</td></tr>
 <tr><td><code>429</code>, <code>503</code>, <code>edge_not_trusted</code> among them</td><td>The normal backoff. <code>503 edge_not_trusted</code> is an edge fault, and the device’s certificate is not in question</td></tr>
@@ -1486,11 +1491,11 @@ renewal’s body until a <code>201</code> or a <code>200</code> of it is kept, o
 that key, which may be deleted then: a body the middleware cannot read was never issued for; one
 it reads is answered <code>200</code> before any rule that refuses, if its key is that of the newest
 certificate not yet used and not retired; and the gate, which refuses before a renewal is read,
-sends none of them. Any other answer says nothing of the key, <code>403 not_permitted</code>, <code>403 certificate_retired</code> and <code>401 certificate_expired</code> among them, and so do a <code>5xx</code>, a <code>429</code> with no
-<code>Error</code>, no answer and a code no table names: keep the key and the body, and send the body again
-at the next daily check (step 10). An enrolment’s key is kept until a <code>201</code> or a <code>200</code> of it is
-kept, or a new code is typed: past its code’s 15 minutes no answer can bring its certificate, and
-the new code retires any the old one issued (step 11).</p>
+sends none of them. Any other answer says nothing of the key, <code>403 not_permitted</code>, <code>403 certificate_retired</code>, <code>403 certificate_revoked</code> and <code>401 certificate_expired</code> among them, and so do
+a <code>5xx</code>, a <code>429</code> with no <code>Error</code>, no answer and a code no table names: keep the key and the body,
+and send the body again at the next daily check (step 10). An enrolment’s key is kept until a
+<code>201</code> or a <code>200</code> of it is kept, or a new code is typed: past its code’s 15 minutes no answer can
+bring its certificate, and the new code retires any the old one issued (step 11).</p>
 <h2 id="11-re-enrol-with-a-new-code"><a class="header" href="#11-re-enrol-with-a-new-code">11. Re-enrol with a new code</a></h2>
 <p>A device off longer than its certificate, past its <code>NotAfter</code>, re-enrols with a new code. So
 does a device told after three hourly tries that it needs one, and a device its listing party
@@ -1572,7 +1577,7 @@ take, would enrol a device in service as something else. So the screen of a devi
 certificate takes a code only behind what the store’s staff hold (SCREEN-6), and never moves the
 device to another environment (SCREEN-13).</p>
 <h3 id="what-it-shows-and-takes"><a class="header" href="#what-it-shows-and-takes">What it shows and takes</a></h3>
-<p>Changed in v0.4.0.</p>
+<p>Changed in v1.2.0.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -1584,7 +1589,7 @@ device to another environment (SCREEN-13).</p>
 <tr><td>SCREEN-9</td><td>The five words, as the app read them, are shown before the person taps to enrol, and the enrolment is sent on that tap alone, never on a scan or on the fifth word typed</td><td>Must</td><td>Type or scan a code, and see that nothing is sent until you tap</td></tr>
 <tr><td>SCREEN-10</td><td>Where the serial to send is the device’s own, as it is outside the sandbox, and the device reports it (step 5), the screen shows that serial, read each time the screen opens, not typed and not editable. A serial kept from an earlier enrolment is never shown in its place</td><td>Must</td><td>Outside the sandbox, compare the serial on the screen with the one printed on the device</td></tr>
 <tr><td>SCREEN-11</td><td>Where the serial to send is not one the device reports, the screen takes it typed, in a field that is empty each time the screen opens and never filled from an earlier enrolment, and says which serial it asks for. In the sandbox a world names its own, <code>&lt;tester&gt;-yours</code> for a terminal’s app, or in a world of a register on a device <code>&lt;tester&gt;-register</code> for the register’s app, the <code>SerialNumber</code> that <code>POST /sandbox/v1/codes</code> answered beside the code, and the screen asks for that one. On a device whose SDK gives no serial (step 5), it asks for the one printed on the device</td><td>Must</td><td>Enrol in the sandbox, open the screen again, and see the serial’s field empty</td></tr>
-<tr><td>SCREEN-12</td><td>The environment it will enrol into, by the name <a href="environments.html"><code>docs/api/environments.md</code></a> gives it, the sandbox or staging, and its base URL’s host, taken from the list the app holds and never from an address typed (What you need)</td><td>Must</td><td>Read the environment on the screen before you tap to enrol</td></tr>
+<tr><td>SCREEN-12</td><td>The environment it will enrol into, by the name <a href="environments.html"><code>docs/api/environments.md</code></a> gives it, the sandbox, staging or production, and its base URL’s host, taken from the list the app holds and never from an address typed (What you need)</td><td>Must</td><td>Read the environment on the screen before you tap to enrol</td></tr>
 <tr><td>SCREEN-13</td><td>On a device that holds a certificate, the screen offers no other environment. Moving a device to another environment is clearing the app’s data, a deliberate act, as <a href="environments.html"><code>docs/api/environments.md</code></a> says, and never a choice on this screen, so no code from another environment, a sandbox code anyone can take among them, moves a device in service</td><td>Must</td><td>On a device enrolled, open the screen, and find no way to choose another environment</td></tr>
 <tr><td>SCREEN-14</td><td>The state the device is in: not enrolled; or enrolled, as which terminal by its <code>POIIdentification</code>, or which register by its <code>RegisterIdentification</code>, in which environment, and its certificate’s dates, <code>NotAfter</code> and <code>RenewFrom</code>, as the last <code>201</code> or daily check answered them</td><td>Must</td><td>Read the state on a device not enrolled, and on one enrolled</td></tr>
 <tr><td>SCREEN-15</td><td>The store the device is enrolled at, by the name its staff know, where the app has it from its fleet’s own records. The middleware’s answers name the terminal, not its store</td><td>Should</td><td>Read the store’s name on a device enrolled</td></tr>

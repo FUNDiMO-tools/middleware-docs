@@ -59,10 +59,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-02345290.js";
+            window.path_to_searchindex_js = "searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3d95a7df.js"></script>
+        <script src="toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-the-sandbox"><a class="header" href="#middleware-the-sandbox">Middleware: the sandbox</a></h1>
-<p>Last changed in v1.0.0.</p>
+<p>Last changed in v1.2.0.</p>
 <p>The sandbox is a middleware of its own for testing a point of sale (POS) or a payment terminal
 against the middleware’s one schema, with no one from FUNDiMO in the room. It runs the same relay as
 <code>live</code>, beside simulated terminals, an MCP server for an agent, and conformance runs whose
@@ -218,17 +218,20 @@ The middleware cannot detect one in a string you choose, and every message that 
 logged, with the ids that tie it to one sale. A key, a pairing code and a header value never
 reach a line.</p>
 <h2 id="in-short"><a class="header" href="#in-short">In short</a></h2>
-<p>Changed in v0.6.0.</p>
+<p>Changed in v1.2.0.</p>
+<p>Building a POS? <a href="pos-start.html"><code>/docs/api/pos-start.md</code></a>, also <code>mw://docs/pos-start.md</code>, is the whole path in one
+page: read it first.</p>
 <ol>
 <li>Built against an earlier release? Read <code>mw://changes</code>, also served as
 <code>/docs/api/changes.md</code>: what changed in each release, newest first. Each page’s first line
 names the release of its last change, and each section changed since v0.2.0 names the
 release that changed it.</li>
 <li>Read <code>/llms.txt</code>, also served at <code>/</code>: the index of the middleware’s contracts, walks, field
-catalogue and conformance scenarios, which lists this page first.</li>
-<li>Read <code>mw://environments</code>, also served as <a href="environments.html"><code>/docs/api/environments.md</code></a>: the two environments,
-the sandbox and staging, and each one’s base URL. Keep the base URL a setting from your first
-line of code.</li>
+catalogue and conformance scenarios, which lists, for a POS, <a href="pos-start.html"><code>/docs/api/pos-start.md</code></a> first, and
+this page next.</li>
+<li>Read <code>mw://environments</code>, also served as <a href="environments.html"><code>/docs/api/environments.md</code></a>: the three
+environments, the sandbox, staging and production, and each one’s base URL. Keep the base URL
+a setting from your first line of code.</li>
 <li>Take a key with <code>POST /sandbox/v1/keys</code>. It opens a world of your own (step 1).</li>
 <li>Add the sandbox’s MCP server with that key, then start a new session, or call it with
 <code>curl</code> in the session you are in (step 3).</li>
@@ -254,7 +257,7 @@ enrolment, the edge in front of the sandbox, where it runs behind one, may also 
 the normal backoff, wait 1 second, double the wait after each failure up to 30 seconds, and add
 a little randomness.</p>
 <h2 id="1-a-key-and-a-world"><a class="header" href="#1-a-key-and-a-world">1. A key and a world</a></h2>
-<p>Changed in v0.5.0.</p>
+<p>Changed in v1.2.0.</p>
 <pre><code class="language-sh">curl -s -X POST "$SANDBOX/sandbox/v1/keys"
 </code></pre>
 <p>No credential and no body are needed, and no contact detail is asked for or kept. The answer is
@@ -283,7 +286,10 @@ it as spent, and take a new key for a new world.</li>
 named after it.</li>
 <li><code>ExpiryDateTime</code> is when the key and the world end, 30 days on. After it the key is refused,
 and a new key is a new world.</li>
-<li><code>MerchantIdentification</code> is your world’s one store: every sale of yours names it.</li>
+<li><code>MerchantIdentification</code> is your world’s one store: every sale of yours names it. It is an
+alias your world’s vendor holds for the store, whose own id, <code>mid_</code> then 8 characters, a link’s
+<code>200</code> names (<a href="linking.html"><code>/docs/api/linking.md</code></a>, 5. The middleware binds), and a sale may name either. On
+staging and production, keep the id the merchant gives you.</li>
 <li><code>RegisterIdentification</code> is your world’s one register, which your key acts for. In a world
 of a server’s register, a server’s certificate names it in <code>Mw-Register</code>; in a world of a
 register on a device, your app enrols as it.</li>
@@ -333,7 +339,7 @@ no handshake carries a certificate, and a sandbox with no CA issues none (step 6
 contract’s table for a refused connection reads by it (<a href="terminal.html"><code>/docs/api/terminal.md</code></a>, What a holder of
 a dead certificate does).</p>
 <h2 id="2-your-world"><a class="header" href="#2-your-world">2. Your world</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>Each terminal’s id is your <code>TesterIdentification</code>, a <code>-</code>, and a suffix. All nine terminals
 exist from the moment the key is issued, each is bound to your register, and your key may send
 a sale to any of them while your register is <code>active</code>, and read its sales whatever the
@@ -437,19 +443,48 @@ certificate reaches the routes of <a href="openapi-admin.yaml"><code>/docs/api/o
 <a href="back-office.html"><code>/docs/api/back-office.md</code></a>, Trying it in the sandbox, walks a back office’s first steps there. Your
 world’s vendor is a fleet and a POS vendor at once. What your world came with, its store, its nine
 terminals, its register and its sign-in stand-in, is read-only there: a write to one of them is
-<code>409 sandbox_read_only</code>. Make your own: a store, a terminal, a register, and a sign-in credential
-with <code>POST /v1/vendors/{VendorIdentification}/signin-credentials</code>. Your world’s vendor holds at
-most 60 of each kind of object, what your world came with and removed ones counted: a create past
-that is <code>409 sandbox_object_limit</code> (7. Codes the sandbox adds). Your back office sends at most 240
-writes an hour: one past that is <code>429 sandbox_rate</code>. A vendor a body names must be your own:
-another is <code>403 not_permitted</code>. Your back office’s log lines are kept apart from your world’s
-others, so a back office that polls takes nothing from a run’s lines. A sandbox whose TLS mode is
-<code>off</code> takes no certificate, so a world there has no back office.</p>
+<code>409 sandbox_read_only</code>. One write is taken there: your store’s logo, below. Make your own: a
+store, a terminal, a register, and a sign-in credential with
+<code>POST /v1/vendors/{VendorIdentification}/signin-credentials</code>. Your world’s vendor holds at most 60
+of each kind of object, what your world came with and removed ones counted: a create past that is
+<code>409 sandbox_object_limit</code> (7. Codes the sandbox adds). Your back office sends at most 240 writes an
+hour: one past that is <code>429 sandbox_rate</code>. A vendor a body names must be your own: another is
+<code>403 not_permitted</code>. Your back office’s log lines are kept apart from your world’s others, so a back
+office that polls takes nothing from a run’s lines. A sandbox whose TLS mode is <code>off</code> takes no
+certificate, so a world there has no back office.</p>
+<p><strong>Revoking a certificate in your world.</strong> Your world’s <code>admin</code> server may revoke a certificate of a
+server of your world’s vendor, or of a terminal or a register on a device that your back office
+listed, as <a href="back-office.html"><code>/docs/api/back-office.md</code></a>, Revoking a certificate, says. A revocation at one of your
+nine terminals or at your register is <code>409 sandbox_read_only</code>, and revokes nothing. Each
+revocation counts among your back office’s 240 writes an hour, and none is undone. Remove a revoked
+server with <code>DELETE /v1/vendors/{VendorIdentification}/servers/{ServerIdentification}</code>, and a code
+lists a new one, or re-pair a terminal or a register with <code>POST .../pairing-code</code>, then enrol each
+with a new key: a revoked key is <code>400 invalid_field</code> at <code>POST /v1/enrol</code>, and counts as a wrong
+attempt on the code. A world of a register on a device takes no code for a <code>pos</code> server: there your
+back office lists the new one with <code>POST /v1/vendors/{VendorIdentification}/servers</code>, one of the 60
+servers your world’s vendor may hold. Where the revoked server is your only <code>admin</code> server, a code
+with <code>{"Role":"admin"}</code> lists a second: enrol it, then remove the first with it. A conformance run
+judges the newest live certificate of its side, so enrol the new one before the next run (6.
+Conformance). Your world holds at most two <code>admin</code> servers not removed. Leave both with no live
+certificate, revoked or past its <code>NotAfter</code>, and no <code>admin</code> server is left to remove either: a code
+with <code>{"Role":"admin"}</code> is then <code>409 too_many_keys</code>, and only a new key, which opens a new world,
+gives you a back office again.</p>
 <p>The simulators connect on your world’s first request, which waits up to 2 seconds for them. A
 world with no call for 30 minutes has them closed, and the next request connects them again,
 keeping nothing: asked about a sale made before, they send nothing.</p>
+<p><strong>Your store holds a logo.</strong> From the moment the key is issued, your world’s store holds the
+sandbox’s own logo, a PNG of 64 by 64 pixels. <code>mw://world</code>’s <code>Logo</code> states its <code>Tag</code> and
+<code>MediaType</code>, or <code>null</code> while your store holds none. So <code>&lt;tester&gt;-yours</code>’s <code>101</code> carries
+<code>Mw-Logo-Tag</code>, and both reads of the logo answer with it, your terminal’s and your register’s, as
+<a href="terminal.html"><code>/docs/api/terminal.md</code></a> and <a href="pos.html"><code>/docs/api/pos.md</code></a> say, each in The store’s logo. Your world’s <code>admin</code>
+server may set it, replace it and clear it with
+<code>PUT /v1/merchant-stores/{StoreIdentification}/logo</code> (<a href="back-office.html"><code>/docs/api/back-office.md</code></a>, A fleet’s back
+office, in order, step 12). That is the one write to what your world came with that is not
+<code>409 sandbox_read_only</code>, and it counts among your back office’s 240 writes an hour. A world opened
+before the sandbox gave each world its logo holds none, until its <code>admin</code> server sets one, and a
+new key opens a world that does.</p>
 <h2 id="3-the-mcp-server"><a class="header" href="#3-the-mcp-server">3. The MCP server</a></h2>
-<p>Changed in v0.5.0.</p>
+<p>Changed in v1.2.0.</p>
 <pre><code class="language-sh">claude mcp add --transport http mw-sandbox "$SANDBOX/mcp" --header "Authorization: Bearer sbx_..."
 </code></pre>
 <p>The command keeps the key in that client’s configuration. Then start a new session: a client reads
@@ -486,10 +521,10 @@ with the same <code>Next</code>.</li>
 <p><strong>The release the sandbox runs.</strong> The answer to <code>initialize</code> names the release of the
 middleware this sandbox runs, in <code>serverInfo.version</code> and in the first sentence of
 <code>instructions</code>. <code>GET /v1/health</code> names it too, in <code>Version</code>, and needs no key. The MCP server
-states its own release and reads no other: it never calls staging. Staging’s own
-<code>GET /v1/health</code> names the release staging runs, at the base URL <code>mw://environments</code> gives.</p>
+states its own release and reads no other: it never calls staging or production. Each one’s
+own <code>GET /v1/health</code> names the release it runs, at the base URL <code>mw://environments</code> gives.</p>
 <h3 id="resources"><a class="header" href="#resources">Resources</a></h3>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -497,7 +532,7 @@ states its own release and reads no other: it never calls staging. Staging’s o
 </thead>
 <tbody>
 <tr><td><code>mw://start</code></td><td><code>text/markdown</code></td><td>No</td><td>This document</td></tr>
-<tr><td><code>mw://environments</code></td><td><code>text/markdown</code></td><td>No</td><td>The two environments, the sandbox and staging, and each one’s base URL</td></tr>
+<tr><td><code>mw://environments</code></td><td><code>text/markdown</code></td><td>No</td><td>The three environments, the sandbox, staging and production, and each one’s base URL</td></tr>
 <tr><td><code>mw://changes</code></td><td><code>text/markdown</code></td><td>No</td><td>What changed in each release, newest first, for a POS, a terminal and a back office. Also served as <code>/docs/api/changes.md</code></td></tr>
 <tr><td><code>mw://fields</code></td><td><code>application/json</code></td><td>No</td><td>The field catalogue: one row for each field of each message</td></tr>
 <tr><td><code>mw://fields/{Message}/{Path}</code></td><td><code>application/json</code></td><td>No</td><td>One row, such as <code>mw://fields/Sale/TransactionDetails.TotalAmount</code>. A resource template</td></tr>
@@ -505,6 +540,7 @@ states its own release and reads no other: it never calls staging. Staging’s o
 <tr><td><code>mw://conformance</code></td><td><code>application/json</code></td><td>No</td><td>The conformance scenarios, and the assertions each is judged by</td></tr>
 <tr><td><code>mw://docs/openapi-pos.yaml</code></td><td><code>application/yaml</code></td><td>No</td><td>The OpenAPI document for a POS: the routes a POS calls, the five its own <code>admin</code> server calls on its registers among them</td></tr>
 <tr><td><code>mw://docs/openapi-terminal.yaml</code></td><td><code>application/yaml</code></td><td>No</td><td>The OpenAPI document for a terminal: the routes a terminal calls over HTTP, and the schemas of the frames on its WebSocket</td></tr>
+<tr><td><code>mw://docs/pos-start.md</code></td><td><code>text/markdown</code></td><td>No</td><td>For a POS, read first: the path from a sandbox key to a conformance run, in one page</td></tr>
 <tr><td><code>mw://docs/pos.md</code></td><td><code>text/markdown</code></td><td>No</td><td>For a POS: what the register shows at each state, cancelling, refunding, and every code by route</td></tr>
 <tr><td><code>mw://docs/terminal.md</code></td><td><code>text/markdown</code></td><td>No</td><td>The terminal contract</td></tr>
 <tr><td><code>mw://docs/openapi-admin.yaml</code></td><td><code>application/yaml</code></td><td>No</td><td>The OpenAPI document for a back office: the routes your own admin server calls. This sandbox passes its Operator API routes to your world’s own admin server</td></tr>
@@ -515,7 +551,7 @@ states its own release and reads no other: it never calls staging. Staging’s o
 <tr><td><code>mw://onboarding/server</code></td><td><code>text/markdown</code></td><td>No</td><td>Enrolling a server for its certificate</td></tr>
 <tr><td><code>mw://onboarding/linking</code></td><td><code>text/markdown</code></td><td>No</td><td>Linking a register to a terminal at the counter</td></tr>
 <tr><td><code>mw://report-key</code></td><td><code>application/json</code></td><td>No</td><td>The public key a report’s signature verifies with</td></tr>
-<tr><td><code>mw://world</code></td><td><code>application/json</code></td><td>Yes</td><td>Your world’s ids and its kind, <code>Register</code>, its expiry, how each terminal takes a refund and answers a <code>StatusRequest</code> and an <code>Abort</code>, the timers in force, the TLS mode, in <code>SignIn</code> the sign-in credential your store holds, with the published secret it signs with, and your world’s fleet’s sign-in profile it signs under, and in <code>BackOffice</code> your vendor’s and your store’s ids, a back office’s bounds and how to start one</td></tr>
+<tr><td><code>mw://world</code></td><td><code>application/json</code></td><td>Yes</td><td>Your world’s ids and its kind, <code>Register</code>, its expiry, how each terminal takes a refund and answers a <code>StatusRequest</code> and an <code>Abort</code>, the timers in force, the TLS mode, in <code>SignIn</code> the sign-in credential your store holds, with the published secret it signs with, and your world’s fleet’s sign-in profile it signs under, in <code>Logo</code> the logo your store holds, by its tag and type, and in <code>BackOffice</code> your vendor’s and your store’s ids, a back office’s bounds and how to start one</td></tr>
 </tbody>
 </table>
 </div>
@@ -525,12 +561,13 @@ is no reference. A URI no resource has is JSON-RPC <code>-32602</code>, <code>Re
 <p>The same files are served over plain HTTP, for a reader with no MCP client: <code>/llms.txt</code>, also
 at <code>/</code>, <a href="sandbox.html"><code>/docs/api/sandbox.md</code></a> (this document), <a href="environments.html"><code>/docs/api/environments.md</code></a>, <code>/docs/api/changes.md</code>,
 <a href="openapi-pos.yaml"><code>/docs/api/openapi-pos.yaml</code></a>, <a href="openapi-terminal.yaml"><code>/docs/api/openapi-terminal.yaml</code></a>, <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a>,
-<a href="back-office.html"><code>/docs/api/back-office.md</code></a>, <a href="pos.html"><code>/docs/api/pos.md</code></a>, <a href="terminal.html"><code>/docs/api/terminal.md</code></a>, <a href="fields.json"><code>/docs/api/fields.json</code></a>,
-<a href="conformance.json"><code>/docs/api/conformance.json</code></a>, <a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, <a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>,
-<a href="linking.html"><code>/docs/api/linking.md</code></a> and <a href="words.txt"><code>/docs/api/words.txt</code></a>. <code>mw://refusals</code>’s rows are served at
-<a href="refusals.json"><code>/docs/api/refusals.json</code></a>, with this sandbox’s own address in each <code>Next</code> that names one.</p>
+<a href="back-office.html"><code>/docs/api/back-office.md</code></a>, <a href="pos-start.html"><code>/docs/api/pos-start.md</code></a>, <a href="pos.html"><code>/docs/api/pos.md</code></a>, <a href="terminal.html"><code>/docs/api/terminal.md</code></a>,
+<a href="fields.json"><code>/docs/api/fields.json</code></a>, <a href="conformance.json"><code>/docs/api/conformance.json</code></a>, <a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>,
+<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, <a href="linking.html"><code>/docs/api/linking.md</code></a> and <a href="words.txt"><code>/docs/api/words.txt</code></a>.
+<code>mw://refusals</code>’s rows are served at <a href="refusals.json"><code>/docs/api/refusals.json</code></a>, with this sandbox’s own address
+in each <code>Next</code> that names one.</p>
 <h3 id="tools"><a class="header" href="#tools">Tools</a></h3>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -540,7 +577,7 @@ at <code>/</code>, <a href="sandbox.html"><code>/docs/api/sandbox.md</code></a> 
 <tr><td><code>describe_field</code></td><td>No</td><td><code>Path</code>, optional <code>Message</code></td><td>The catalogue’s rows for a field</td></tr>
 <tr><td><code>validate_message</code></td><td>No</td><td><code>Kind</code>, <code>Sale</code> or <code>Outcome</code>, and <code>Message</code></td><td>Checks a message as the relay checks it: <code>Accepted</code>, the <code>Refusal</code> with its code and fields, what would be <code>Dropped</code>, and <code>Next</code>. It keeps nothing. A <code>LoginNeeded</code> given as an <code>Outcome</code> is refused as one, and <code>Next</code> names it the frame a terminal sends once it declares <code>SASQ</code>, and says whether its key has its shape. A <code>LoginResponse</code> is refused as one too, and <code>Next</code> names it the report a terminal sends once it declares <code>SASQ</code>, and says whether such a connection takes it or refuses it <code>missing_field</code>, <code>invalid_result</code> or <code>invalid_reference</code>, naming the fields</td></tr>
 <tr><td><code>explain_refusal</code></td><td>No</td><td><code>Code</code></td><td>What a code means, what to do next, and which side gives it</td></tr>
-<tr><td><code>send_sale</code></td><td>Yes</td><td><code>Message</code>, optional <code>WaitSeconds</code> from 0 to 25</td><td>Sends a sale as your world’s POS, and optionally waits for its result</td></tr>
+<tr><td><code>send_sale</code></td><td>Yes</td><td><code>Message</code>, optional <code>WaitSeconds</code> from 0 to 25, below the route’s 0 to 30, so 25 suits both</td><td>Sends a sale as your world’s POS, and optionally waits for its result</td></tr>
 <tr><td><code>read_sale</code></td><td>Yes</td><td><code>TransactionReference</code>, optional <code>WaitSeconds</code></td><td>Reads one of your sales, optionally waiting for it to change</td></tr>
 <tr><td><code>terminal_next_instruction</code></td><td>Yes</td><td>Optional <code>WaitSeconds</code></td><td>The next instruction, <code>StatusRequest</code> or <code>Abort</code> sent to your <code>-manual</code> terminal, under the key <code>Instruction</code> whichever it is: its <code>MessageType</code> says which</td></tr>
 <tr><td><code>terminal_send_outcome</code></td><td>Yes</td><td><code>Outcome</code></td><td>Sends an outcome frame as your <code>-manual</code> terminal, and says whether it was <code>Sent</code>, any <code>Refusal</code>, and what was <code>Dropped</code></td></tr>
@@ -558,7 +595,7 @@ in a text block. An argument absent, or of the wrong type, is <code>invalid_argu
 argument and never its value. A message <code>validate_message</code> refuses is not a failure:
 <code>Accepted: false</code> is its answer. A tool’s arguments are never logged.</p>
 <h2 id="4-the-pos-journey"><a class="header" href="#4-the-pos-journey">4. The POS journey</a></h2>
-<p>Changed in v0.6.1.</p>
+<p>Changed in v1.2.0.</p>
 <p>For any POS: a cloud POS on its own server, or an app on a till. A POS sends nothing for a
 terminal’s sign-in, which the terminal journey walks, and a sale to a terminal that signs in
 reads as any sale.</p>
@@ -666,8 +703,11 @@ renewal retires the unused one before it, and on an identity enrolled once that 
 refused. <code>Due</code> is <code>true</code> or <code>false</code>, for a code of any role your world takes. A code for
 <code>-yours</code> or your register re-pairs the same identity, so its earlier certificates that day count
 toward the 5. A server’s world holds two servers, each enrolled once, and past them a server code
-is <code>409 too_many_keys</code>: take a new key for a new world. A <code>live</code> middleware has no
-<code>/sandbox/v1/codes</code>, so there a certificate is due from its day 15 alone.</p>
+is <code>409 too_many_keys</code>: remove one with your world’s own <code>admin</code> server
+(<code>DELETE /v1/vendors/{VendorIdentification}/servers/{ServerIdentification}</code>,
+<a href="back-office.html"><code>/docs/api/back-office.md</code></a>, Your servers), and a server code lists a new one, or take a new key
+for a new world. A <code>live</code> middleware has no <code>/sandbox/v1/codes</code>, so there a certificate is due
+from its day 15 alone.</p>
 <p><strong>One device, two apps.</strong> A device that runs a payment terminal’s app and a POS app is
 supported: two apps, each registered for its own role, each with its own key, code and
 certificate, as <code>-yours</code> and as your world’s register. In a world of a register on a device,
@@ -679,7 +719,7 @@ person reads them there and types them into the POS app, which sends them
 (<a href="linking.html"><code>/docs/api/linking.md</code></a>). The two apps pass the word to each other by no other path.</p>
 <p>A conformance run of a working POS takes under 3 minutes.</p>
 <h2 id="5-the-terminal-journey"><a class="header" href="#5-the-terminal-journey">5. The terminal journey</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>For any terminal. Steps 1 to 4 of the POS journey come first, then:</p>
 <div class="table-wrapper">
 <table>
@@ -775,8 +815,8 @@ fleet’s payment system with <code>PUT /v1/merchant-stores/{StoreIdentification
 <code>PUT /v1/vendors/{VendorIdentification}/signin-profile</code>, and <code>UserName</code> on the store’s
 attachment with <code>PUT /v1/merchant-stores/{StoreIdentification}/signin-credential</code>, which
 attaches a credential, or <code>PUT /v1/merchant-stores/{StoreIdentification}/signin-key</code>, which
-sets the store’s own key pair. Your world’s store is read-only, so the three of them that name a
-store are <code>409 sandbox_read_only</code> at it, and the group at <code>-yours</code> never holds
+sets the store’s own key pair. Your world’s store is read-only but for its logo, so the three of
+them that name a store are <code>409 sandbox_read_only</code> at it, and the group at <code>-yours</code> never holds
 <code>AcceptorIdentification</code> or <code>UserName</code>. Your world’s fleet’s sign-in profile is your back
 office’s to set: once it holds an <code>ApplicationIdentification</code>, so does the group at <code>-yours</code>. A
 store your back office makes takes all three, and a terminal that signs in there is sent each one
@@ -804,7 +844,7 @@ connection, never that screen.</p>
 <p>A conformance run of a working terminal takes under 3 minutes, or 4 where your terminal declares
 <code>LoginCheck</code>, whose step waits out the sign-in interval.</p>
 <h2 id="6-conformance"><a class="header" href="#6-conformance">6. Conformance</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>A run walks its side’s scenarios in order, ten for a POS, thirteen for a terminal, five for a
 fleet’s back office and four for a POS vendor’s, one step at a time, and judges each from the log
 alone. Each step has 300 seconds. A step that fails does not end the run: the next step opens as
@@ -937,6 +977,9 @@ seconds longer for each step your terminal meets.</p>
 </tbody>
 </table>
 </div>
+<p>A step may ask for what your POS never sends in service, such as <code>duplicate_key</code>’s third create
+under one key with another body. Send it from a test harness that drives your own integration on
+your certificate: that is expected, and its lines count as your integration’s.</p>
 <p>On the terminal side no card host is simulated: your terminal and its own host decide each
 outcome. Whoever drives the terminal presents the test card, cancels, or holds the payment with
 no card presented, as the step’s <code>Instruction</code> asks, and your terminal sends what it and its host
@@ -1116,7 +1159,7 @@ every run. A run gone any of these ways is <code>run_not_found</code>. Keep each
 <code>conformance_report</code> once its run ends.</p>
 <p><code>ReportVersion</code> counts the report’s own shape, not the release.</p>
 <h3 id="what-a-green-run-does-not-check"><a class="header" href="#what-a-green-run-does-not-check">What a green run does not check</a></h3>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>A green run proves your integration did what each step asked, once. It cannot see what your
 code would do on a day no step stages, so each rule below binds you and no scenario checks it.
 Each is stated where the link says.</p>
@@ -1137,6 +1180,9 @@ invoice reference among them (the top of this page, and <code>/llms.txt</code>).
 <li><strong>The people who use your POS are your responsibility.</strong> The middleware takes it that a user of
 your POS was authenticated to make each sale and refund, and judges nothing about that user
 (<a href="openapi-pos.yaml"><code>/docs/api/openapi-pos.yaml</code></a>, <code>info</code>).</li>
+<li><strong>A register reads the store’s logo when it starts and after a link binds, never on a timer,
+and shows it</strong> (<a href="pos.html"><code>/docs/api/pos.md</code></a>, The store’s logo). A run reads no logo, so whether yours
+does is not checked.</li>
 </ul>
 <p>For a terminal:</p>
 <ul>
@@ -1182,6 +1228,9 @@ certificate under a root of its own, which you add to your trust store; one behi
 balancer presents a public certificate. Whoever started a local sandbox has its root
 certificate and gives it to you; the sandbox does not serve it, since a root fetched over the
 connection it vouches for proves nothing.</li>
+<li><strong>A terminal reads the store’s logo once a change, when a <code>101</code> names a tag it does not hold,
+and shows it</strong> (<a href="terminal.html"><code>/docs/api/terminal.md</code></a>, The store’s logo). A run reads no logo, so whether yours
+does is not checked.</li>
 </ul>
 <p>For a back office:</p>
 <ul>
@@ -1208,7 +1257,7 @@ within its 14 days. A world is one vendor, so no other vendor proposes one there
 stages one (<a href="back-office.html"><code>/docs/api/back-office.md</code></a>, A POS vendor’s back office, in order, step 5).</li>
 </ul>
 <h2 id="7-codes-the-sandbox-adds"><a class="header" href="#7-codes-the-sandbox-adds">7. Codes the sandbox adds</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.2.0.</p>
 <p>The middleware’s own codes are in <a href="openapi-pos.yaml"><code>/docs/api/openapi-pos.yaml</code></a>, <a href="openapi-terminal.yaml"><code>/docs/api/openapi-terminal.yaml</code></a>
 and the terminal contract, and a code the Operator API answers a vendor’s own <code>admin</code> server
 is in <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a>. The table holds the codes only the sandbox answers, and
@@ -1244,9 +1293,9 @@ body is the edge’s own.</p>
 <tr><td><code>sandbox_restarting</code></td><td><code>503</code> at <code>/v1/*</code></td><td>A conformance step’s outage, for you alone</td><td>Retry with the normal backoff: a restart keeps the sale</td></tr>
 <tr><td><code>sandbox_key_rate</code></td><td><code>429</code> at the key route</td><td>Past the keys the sandbox issues an hour</td><td>Try again in an hour</td></tr>
 <tr><td><code>sandbox_full</code></td><td><code>503</code> at the key route</td><td>The sandbox holds as many testers as it may</td><td>Try again in an hour</td></tr>
-<tr><td><code>sandbox_read_only</code></td><td><code>409</code> at a route of <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a></td><td>A write, any method but <code>GET</code>, to an object your world came with: its store, its nine terminals, its register or its sign-in stand-in, or an attach of the stand-in to a store of your own. Nothing reaches the relay</td><td>Make your own: <code>POST /v1/merchant-stores</code> for a store, then its terminals; <code>POST /v1/registers</code> for a register. For a code for your <code>-yours</code> terminal, or in a world of a register on a device for that register, <code>POST /sandbox/v1/codes</code></td></tr>
+<tr><td><code>sandbox_read_only</code></td><td><code>409</code> at a route of <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a></td><td>A write, any method but <code>GET</code>, to an object your world came with: its store, its nine terminals, its register or its sign-in stand-in, or an attach of the stand-in to a store of your own. Nothing reaches the relay. Its store’s logo is the one exception: a write to it reaches the relay (2. Your world)</td><td>Make your own: <code>POST /v1/merchant-stores</code> for a store, then its terminals; <code>POST /v1/registers</code> for a register. For a code for your <code>-yours</code> terminal, or in a world of a register on a device for that register, <code>POST /sandbox/v1/codes</code></td></tr>
 <tr><td><code>sandbox_object_limit</code></td><td><code>409</code> at a route of <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a></td><td>A write, not a create sent again under an <code>IdempotencyKey</code> already held: a create when your world’s vendor holds 60 objects of that kind, removed ones counted, so nothing is made; or one that gives a code when it holds 300 certificates not past their <code>NotAfter</code>, so none is given</td><td>Take a new key for a new world</td></tr>
-<tr><td><code>not_found</code></td><td><code>404</code> at any path the sandbox does not serve</td><td>A path off the sandbox’s routes, <code>/v1</code> routes of the middleware’s that a sandbox does not serve among them</td><td>Start at <code>GET /llms.txt</code> or <code>POST /mcp</code>, and take a key with <code>POST /sandbox/v1/keys</code>. Under <code>/v1</code> only sales, the connect route, health, enrolment, a holder’s own certificate, the link routes and <code>/v1/register/terminals</code> are served here, and the routes of <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a> to your world’s <code>admin</code> server certificate alone: <code>POST /sandbox/v1/codes</code> with <code>{"Role":"admin"}</code> gives its code. The gate’s answer for a path off its routes says so in <code>Next</code>; a <code>404</code> the relay gives on a path the gate passes, such as one deep under <code>/v1/links/</code>, has no <code>Next</code></td></tr>
+<tr><td><code>not_found</code></td><td><code>404</code> at any path the sandbox does not serve</td><td>A path off the sandbox’s routes, <code>/v1</code> routes of the middleware’s that a sandbox does not serve among them</td><td>Start at <code>GET /llms.txt</code> or <code>POST /mcp</code>, and take a key with <code>POST /sandbox/v1/keys</code>. Under <code>/v1</code> only sales, the connect route, health, enrolment, a holder’s own certificate, the link routes, <code>/v1/register/terminals</code> and the two reads of a store’s logo, <code>/v1/terminals/{POIIdentification}/logo</code> and <code>/v1/register/logo</code>, are served here, and the routes of <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a> to your world’s <code>admin</code> server certificate alone: <code>POST /sandbox/v1/codes</code> with <code>{"Role":"admin"}</code> gives its code. The gate’s answer for a path off its routes says so in <code>Next</code>; a <code>404</code> the relay gives on a path the gate passes, such as one deep under <code>/v1/links/</code>, has no <code>Next</code></td></tr>
 <tr><td><code>terminal_offline</code></td><td><code>409</code> at <code>/v1/sales</code> and at <code>/v1/sales/{TransactionReference}/abort</code>, and <code>send_sale</code></td><td>Nothing holds the terminal the sale names, or its queue of frames is full</td><td>If it is <code>&lt;tester&gt;-yours</code>, your terminal is not connected to it: connect it, as the terminal contract says. A simulated terminal connects again by itself. Then send the same sale with the same <code>IdempotencyKey</code>: it is unspent. On an abort, the terminal was sent nothing: abort again once it is connected, or have the cashier cancel at the terminal</td></tr>
 <tr><td><code>code_not_valid</code></td><td><code>403</code> at <code>/v1/enrol</code></td><td>The pairing code is wrong, unknown, expired or spent, or the serial is not the one it names</td><td>Check the code and send again inside its 15 minutes. Past that, <code>POST /sandbox/v1/codes</code> with <code>{"Role":"server"}</code>, <code>{"Role":"terminal"}</code>, <code>{"Role":"admin"}</code> or, in a world of a register on a device, <code>{"Role":"register"}</code> under your key gives a fresh one. In live, ask whoever listed the principal</td></tr>
 <tr><td><code>ca_unavailable</code></td><td><code>503</code> at <code>/v1/enrol</code></td><td>This sandbox has no CA, so it issues no certificate, or its CA could not sign this once</td><td>With no CA, the answer’s <code>Next</code> says so: no certificate is issued and no conformance run can start here, and a sandbox in <code>direct</code> or <code>forwarded</code> with a CA issues one. Otherwise retry on the normal backoff with the same code and the same key: the code is not spent</td></tr>

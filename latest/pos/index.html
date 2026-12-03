@@ -59,10 +59,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-02345290.js";
+            window.path_to_searchindex_js = "../searchindex-182cdef5.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-3d95a7df.js"></script>
+        <script src="../toc-569a1823.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -199,9 +199,11 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.1.0, 28-Nov-2026 · <a href="../../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../../versions.html">all releases</a></p>
 
 <h1 id="building-a-pos"><a class="header" href="#building-a-pos">Building a POS</a></h1>
+<p>Read <a href="../pos-start.html">A POS in one page</a> first: the whole path, with the commands. This page
+maps the same path to the sections that hold its detail.</p>
 <p>From a sandbox key to registers that take payments for real merchants, in order. Each step
 names the page and section that hold its detail. The <a href="reference.html">API reference for a POS</a>
 holds every route a POS calls, each field and each answer.</p>
@@ -220,7 +222,7 @@ holds every route a POS calls, each field and each answer.</p>
 <tr><td>7</td><td><strong>Managing your registers</strong>: your own <code>admin</code> server lists a register for each till, and each call for a till names its register in <code>Mw-Register</code>.</td><td>Onboarding a server: <a href="../onboarding-server.html#6-name-the-register-mw-register">6. Name the register</a>, <a href="../onboarding-server.html#7-list-a-servers-register-post-v1registers">7. List a server’s register</a>. Reference: <a href="reference.html">the <code>registers</code> routes</a></td></tr>
 <tr><td>8</td><td><strong>The refusals a POS meets</strong>, and what to do after each.</td><td><a href="../pos.html#the-codes-a-pos-meets-by-route">The codes a POS meets</a>, each with its row in <a href="../refusals.json">refusals.json</a>; each route’s answers in the <a href="reference.html">reference</a>; <a href="../sandbox.html#7-codes-the-sandbox-adds">7. Codes the sandbox adds</a>; <code>mw://refusals</code> on the MCP server</td></tr>
 <tr><td>9</td><td><strong>Prove it</strong>: enrol your POS as your world’s server, then run the POS conformance scenarios and keep the signed report.</td><td><a href="../sandbox.html#4-the-pos-journey">4. The POS journey</a>, step 8; <a href="../sandbox.html#6-conformance">6. Conformance</a></td></tr>
-<tr><td>10</td><td><strong>From the sandbox to a live middleware.</strong> A new key and a certificate in place of the sandbox key, then registers and links at real stores.</td><td><a href="../environments.html#from-the-sandbox-to-staging">From the sandbox to staging</a>; <a href="../onboarding-server.html">Onboarding a server</a>; a POS app on a device: <a href="../onboarding-device.html">Onboarding a device</a></td></tr>
+<tr><td>10</td><td><strong>From the sandbox to a live middleware.</strong> A new key and a certificate in place of the sandbox key, then registers and links at real stores.</td><td><a href="../environments.html#from-the-sandbox-to-staging">From the sandbox to staging</a>; <a href="../environments.html#from-staging-to-production">From staging to production</a>; <a href="../onboarding-server.html">Onboarding a server</a>; a POS app on a device: <a href="../onboarding-device.html">Onboarding a device</a></td></tr>
 </tbody>
 </table>
 </div>
@@ -236,7 +238,7 @@ sandbox key to registers that take payments for real merchants. It is also a
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="../index.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                            <a rel="prev" href="../pos-start.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
@@ -250,7 +252,7 @@ sandbox key to registers that take payments for real merchants. It is also a
             </div>
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="../index.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                    <a rel="prev" href="../pos-start.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
