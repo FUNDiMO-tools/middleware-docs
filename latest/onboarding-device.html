@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/site-acfedb15.css">
+        <link rel="stylesheet" href="theme/site-97f5ba44.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-182cdef5.js";
+            window.path_to_searchindex_js = "searchindex-2a52bcb0.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,13 +199,14 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.2.0, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.3.0, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-onboarding-a-device"><a class="header" href="#middleware-onboarding-a-device">Middleware: onboarding a device</a></h1>
-<p>Last changed in v1.2.0.</p>
+<p>Last changed in v1.3.0.</p>
 <p>This is the walk for a vendor writing an Android app for a SUNMI device: a payment terminal,
-or a register, which is a POS app on a device. It is written for that maker’s devices today;
-other makers’ devices are intended, each with a walk of its own.
+or a register, which is a POS app on a device. It is written for SUNMI devices. Before you build
+for a model, ask FUNDiMO to put it on the allowed list (step 3), which starts empty; for a device of
+another maker, ask FUNDiMO.
 Production admits a device only on an Android attestation its checks pass (step 3, Which devices
 the middleware admits), so a POS app on a till that is not such a device sells as a register of its
 vendor’s own server, which holds the certificate and names the till’s register in <code>Mw-Register</code>
@@ -232,32 +233,6 @@ the two that list a register and give it a code. The three routes that register 
 list a terminal and give it a code are in <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a>, a back office’s file,
 which <a href="back-office.html"><code>/docs/api/back-office.md</code></a> walks. The middleware publishes no Android library: the code
 here is for you to paste and own.</p>
-<h2 id="what-is-proven-on-a-device-and-what-is-not-yet"><a class="header" href="#what-is-proven-on-a-device-and-what-is-not-yet">What is proven on a device, and what is not yet</a></h2>
-<p>Every step here was written from documents. Two runs have since tried parts of it on one SUNMI
-P2 Lite SE, Android 11 (API 30), whose keystore is software: AOSP’s software keymaster keeps its
-keys, and no trusted environment was found behind Android’s keystore. FUNDiMO’s bench, run
-from 12-Nov-2026, ran on the device alone, with no network and no middleware. A terminal
-vendor’s trial on 13-Nov-2026 enrolled in the sandbox on its first attempt and connected on its
-certificate. The sandbox requires no attestation, so neither run proves a live enrolment. Each
-step that rests on something only a device can confirm says so, by the bench item it rests on:
-proven on a device, and on which, or not yet proven on a device. Each item not yet proven is
-checked on a SUNMI device before the first live enrolment, and this walk is not final until
-BENCH-2 is.</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>Item</th><th>What is assumed</th><th>The step</th><th>What the runs showed</th></tr>
-</thead>
-<tbody>
-<tr><td>BENCH-1</td><td>SUNMI’s models chain to Google’s attestation root</td><td>3, the key</td><td>Not on that unit: its chain ends at Android’s software attestation root</td></tr>
-<tr><td>BENCH-2</td><td>An app can read its device’s serial through SUNMI’s SDK</td><td>5, the serial</td><td>The serial read from SUNMI’s system property <code>ro.sunmi.serial</code>, not yet compared with a listing’s</td></tr>
-<tr><td>BENCH-3</td><td>The attestation holds <code>attestationIdModel</code> on API 31 and later, and <code>verifiedBootKey</code> names SUNMI’s firmware signer on older releases</td><td>3, the key</td><td>Not on that unit: on API 30 it attests no model, and its software keymaster attests a boot key of 32 zero bytes, which names no signer</td></tr>
-<tr><td>BENCH-4</td><td>A keystore key can drive client TLS through OkHttp and an <code>X509ExtendedKeyManager</code>, on a WebSocket as on REST</td><td>8, the key manager</td><td>Proven on that unit, by both runs</td></tr>
-<tr><td>BENCH-5</td><td>A SUNMI device’s clock is near enough to validate a public server certificate</td><td>6, enrolment</td><td>Not measured. The device’s calls over HTTPS to the sandbox in the trial succeeded</td></tr>
-<tr><td>BENCH-6</td><td>A real attestation chain parses as the middleware parses one</td><td>3, the key</td><td>That unit’s software chain parses</td></tr>
-</tbody>
-</table>
-</div>
 <h2 id="in-short"><a class="header" href="#in-short">In short</a></h2>
 <p>Changed in v0.5.0.</p>
 <ol>
@@ -283,7 +258,7 @@ menu or settings opens, with the device alone, and again after the first enrolme
 enrolment screen).</li>
 </ol>
 <h2 id="in-the-sandbox"><a class="header" href="#in-the-sandbox">In the sandbox</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.3.0.</p>
 <p>The same file is served in the sandbox, where five things differ.</p>
 <ul>
 <li>The sandbox passes the Operator API routes of <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a> to your world’s
@@ -300,8 +275,8 @@ listed with the serial <code>&lt;tester&gt;-register</code>, as every world’s 
 <li>No attestation is required, so an emulator or a debug build can enrol. A chain sent is
 checked all the same, for its key, its challenge and its app, against app identities where
 a debug build counts, so you can prove your package and signing digest before you have a
-device. The first live enrolment is where the rest is proven. A renewal needs its challenge
-here whether or not it sends a chain (step 10): one sent with no challenge of the
+device. Staging and production check the rest at enrolment (step 3). A renewal needs its
+challenge here whether or not it sends a chain (step 10): one sent with no challenge of the
 certificate’s live is <code>403 challenge_not_valid</code>.</li>
 <li>Enrolment needs a sandbox with an issuing certificate. A sandbox run without one answers
 <code>POST /v1/enrol</code> with <code>503 ca_unavailable</code>.</li>
@@ -784,7 +759,7 @@ it, “because TLS/SSL stacks typically generate the necessary digest(s) themsel
 no brand and no model, so only an allowed-list row naming the firmware’s <code>VerifiedBootKey</code>
 alone can admit the device: tell the operator which of your devices this is.</p>
 <h3 id="which-devices-the-middleware-admits"><a class="header" href="#which-devices-the-middleware-admits">Which devices the middleware admits</a></h3>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.3.0.</p>
 <p>On <code>live</code> every enrolment and renewal of a device is attested, and the middleware refuses a chain
 unless: it chains to one of Google’s two attestation roots, and no certificate in it is
 revoked or suspended; the key is the CSR’s, P-256, made in the keystore’s trusted environment
@@ -794,23 +769,16 @@ list, by its attested brand and model, its firmware’s boot key, or both. The a
 starts empty, so ask the operator to allow your models before the first live enrolment. A
 middleware set to mark is the one exception, below.</p>
 <ul>
-<li><strong>BENCH-1, not yet proven on a device.</strong> That SUNMI’s models chain to Google’s attestation
-root. A device certified for Google’s apps should. A device that is not may use its maker’s
-own root, which the middleware does not take, and such a model is refused at enrolment until the
-operator decides what a device of it may do. On the unit of the runs above, the chain ended at
-Android’s software attestation root, which a live middleware refuses.</li>
-<li><strong>BENCH-3, not yet proven on a device.</strong> That the attestation holds <code>attestationIdModel</code> on
-API 31 and later, and that <code>verifiedBootKey</code> names SUNMI’s firmware signer on older
-releases. The allowed list cannot tell a model with neither from any other, and treats it
-as a model with no attestation. On the unit of the runs above, on API 30, the attestation
-named no model, and its root of trust was the software keymaster’s: a boot key of 32 zero
-bytes, <code>Unverified</code> and unlocked, which AOSP’s software keymaster on Android 11 attests
-whatever the boot properties say, though the device’s own properties read verified boot
-<code>green</code> and a locked bootloader. A live middleware refuses a root of trust the keystore’s secure hardware did not
-attest.</li>
-<li><strong>BENCH-6, not yet proven on a device.</strong> That a real attestation chain parses as the middleware
-parses one, on each firmware. The software chain of the unit of the runs above did; no
-device run has yet tried a chain from secure hardware, a trusted environment or StrongBox.</li>
+<li><strong>The root.</strong> A chain must end at one of Google’s attestation roots. A device not certified for
+Google’s apps may use its maker’s own root, which the middleware does not take, and such a model
+is refused at enrolment until the operator decides what a device of it may do. A chain ending at
+Android’s software attestation root is refused too.</li>
+<li><strong>The model.</strong> The allowed list admits a device by the model it attests, <code>attestationIdModel</code>,
+which the attestation holds on API 31 and later where the device includes its properties
+(above), or by its firmware’s <code>verifiedBootKey</code>. It cannot tell a model with neither from any
+other, and treats it as a model with no attestation. A root of trust the keystore’s secure
+hardware did not attest is refused, such as a software keymaster’s, whatever the device’s own
+boot properties say.</li>
 </ul>
 <p>FUNDiMO’s staging middleware alone can be set to mark a device whose attestation fails rather
 than refuse it, so that everything but the attestation can be tried on a device that cannot pass
@@ -824,11 +792,10 @@ which checks failed, which the device’s listings show, and the device then wor
 It refuses as written above everything else: a chain that does not parse, an attestation
 extension not on the key’s own certificate alone, a key not the CSR’s, a challenge not the
 call’s, a serial attested in secure hardware that is not the listed one, and an app its vendor
-has not registered. A SUNMI terminal as FUNDiMO’s bench measured one, its attestation at
-software level under AOSP’s software attestation root, not Google’s, every tag in
-<code>softwareEnforced</code>, a boot key of 32 zero bytes and its boot <code>Unverified</code>, is admitted there,
-marked as failing the root, the hardware, the boot and the model. Production refuses as
-written, and the sandbox requires no attestation, so it marks nothing. Build the app for the
+has not registered. A device whose attestation is at software level, under AOSP’s software
+attestation root, not Google’s, every tag in <code>softwareEnforced</code>, a boot key of 32 zero bytes and
+its boot <code>Unverified</code>, is admitted there, marked as failing the root, the hardware, the boot and
+the model. Production refuses as written, and the sandbox requires no attestation, so it marks nothing. Build the app for the
 rules above: a device staging marks, a middleware that does not mark refuses.</p>
 <h3 id="the-challenge-worked"><a class="header" href="#the-challenge-worked">The challenge, worked</a></h3>
 <p>Changed in v0.3.0.</p>
@@ -921,18 +888,18 @@ fun csrFor(alias: String): String {
 <p>A CSR whose signature does not verify, or whose key is not P-256, is refused
 <code>400 invalid_field</code>, with <code>Fields</code> naming <code>CertificateSigningRequest</code>.</p>
 <h2 id="5-the-serial-through-sunmis-sdk"><a class="header" href="#5-the-serial-through-sunmis-sdk">5. The serial, through SUNMI’s SDK</a></h2>
+<p>Changed in v1.3.0.</p>
 <p>The middleware compares the serial the device sends with the one its listing holds, and the
 enrolment challenge is computed over it, so the app needs the serial as printed on the
 device. On Android 10 and later the platform’s own <code>Build.getSerial()</code> needs
 <code>READ_PRIVILEGED_PHONE_STATE</code>, which a third-party app cannot hold, so the serial comes from
 SUNMI’s SDK.</p>
 <ul>
-<li><strong>BENCH-2, not yet proven on a device.</strong> That an app can read its serial through SUNMI’s
-SDK. SUNMI’s pages read on 07-Nov-2026 name no such call, and a third party’s wrapper
-suggests a system parameter named <code>SN</code>. On the unit of the runs above, an app holding
-<code>READ_PHONE_STATE</code> read the serial from SUNMI’s system property <code>ro.sunmi.serial</code> on FUNDiMO’s
-bench, not yet compared with the serial a listing holds. The code below is the
-shape: put that read, or the SDK’s own call, in it once the bench confirms one.</li>
+<li><strong>Reading the serial.</strong> Read it through SUNMI’s SDK where the SDK gives it, or from SUNMI’s
+system property <code>ro.sunmi.serial</code>, which needs <code>READ_PHONE_STATE</code>. On each of your models, check
+that what the app reads is the serial printed on the device, the one its listing holds, before
+you list devices: enrolment compares the two, and refuses a serial that differs. The code below
+takes that read as a function: put yours in it.</li>
 </ul>
 <pre><code class="language-kotlin">/** A serial as the middleware holds one: `^[A-Za-z0-9._-]{1,64}$`. */
 val SERIAL = Regex("^[A-Za-z0-9._-]{1,64}$")
@@ -951,7 +918,7 @@ it exactly as the listing holds it. One that differs is refused with the same
 <code>POST /sandbox/v1/codes</code> answered. The enrolment screen says how the serial is shown, and when
 it is typed (SCREEN-10 and SCREEN-11).</p>
 <h2 id="6-enrol-post-v1enrol"><a class="header" href="#6-enrol-post-v1enrol">6. Enrol: <code>POST /v1/enrol</code></a></h2>
-<p>Changed in v0.5.0.</p>
+<p>Changed in v1.3.0.</p>
 <p>With the code, the serial, the key and its CSR, the app enrols. The call carries no
 credential, because the code is the credential, so the client presents no certificate.</p>
 <div class="table-wrapper">
@@ -1024,9 +991,7 @@ already issued. The same code with another key is <code>403 code_not_valid</code
 key to repeat a call that got no answer: keep the <code>Enrolment</code> until it is answered, and send it
 again.</p>
 <ul>
-<li><strong>BENCH-5, not yet proven on a device.</strong> That a SUNMI device’s clock is near enough to
-validate the middleware’s public server certificate. Enrolment is the device’s first call over
-HTTPS. A clock far enough out fails the handshake on the server’s certificate before the middleware
+<li><strong>The device’s clock.</strong> Enrolment is the device’s first call over HTTPS. A clock far enough out fails the handshake on the server’s certificate before the middleware
 sees the call, as it would for any HTTPS client: set the device’s date and time, and try
 again. Nothing the middleware decides rests on the device’s clock.</li>
 </ul>
@@ -1156,6 +1121,7 @@ refused, and the middleware takes the new certificate at once.</p>
 would hold a chain whose key is not there. A certificate’s key is kept nowhere but the
 keystore.</p>
 <h2 id="8-give-okhttp-the-key-an-x509extendedkeymanager"><a class="header" href="#8-give-okhttp-the-key-an-x509extendedkeymanager">8. Give OkHttp the key: an <code>X509ExtendedKeyManager</code></a></h2>
+<p>Changed in v1.3.0.</p>
 <p>Every call after enrolment presents the certificate at the TLS handshake. The key stays in the
 keystore, so OkHttp is given a key manager that names the keystore alias, hands over the kept
 chain, and gives the TLS stack the keystore’s handle to the key, which signs inside the
@@ -1246,13 +1212,6 @@ goes with a new client (step 10). Send no <code>Authorization</code> header on a
 certificate: the two together are refused <code>401 certificate_invalid</code>. The client’s
 <code>pingInterval</code> is what keeps the terminal’s WebSocket to the contract’s Hold
 (<a href="terminal.html"><code>docs/api/terminal.md</code></a>, Hold), since OkHttp shows the app none of the middleware’s Pings.</p>
-<ul>
-<li><strong>BENCH-4, proven on a SUNMI P2 Lite SE</strong>, Android 11, the unit of the runs above, on its
-software keystore. A keystore key drove client TLS through OkHttp and an
-<code>X509ExtendedKeyManager</code>, TLS 1.3 and 1.2, on REST and on a WebSocket, on FUNDiMO’s bench of
-12-Nov-2026, and a terminal vendor’s app connected to the sandbox on its certificate this way
-on 13-Nov-2026. A key in secure hardware is not yet tried.</li>
-</ul>
 <h2 id="9-the-daily-check-get-v1certificatesself"><a class="header" href="#9-the-daily-check-get-v1certificatesself">9. The daily check: <code>GET /v1/certificates/self</code></a></h2>
 <p>Changed in v0.5.0.</p>
 <p>Once a day the device sends <code>GET /v1/certificates/self</code>, on its own certificate. The middleware
@@ -1451,7 +1410,7 @@ fails answers alone, with <code>Fields</code> naming every field of it, sorted.<
 </table>
 </div>
 <h2 id="what-a-holder-of-a-dead-certificate-does"><a class="header" href="#what-a-holder-of-a-dead-certificate-does">What a holder of a dead certificate does</a></h2>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.3.0.</p>
 <p>A device holding a certificate is its holder. A refusal at the TLS handshake, or of a call, is
 read by this table, which is <a href="terminal.html"><code>docs/api/terminal.md</code></a>’s.</p>
 <div class="table-wrapper">
@@ -1473,11 +1432,8 @@ read by this table, which is <a href="terminal.html"><code>docs/api/terminal.md<
 </tbody>
 </table>
 </div>
-<p>OkHttp reports a TLS alert as an <code>SSLException</code>. On the unit of the runs above, a
-<code>certificate_unknown</code> alert came as an <code>SSLProtocolException</code> whose message names
-<code>SSLV3_ALERT_CERTIFICATE_UNKNOWN</code>; how a SUNMI device words the other alerts is not yet proven
-on a device. Behind the middleware’s load balancer no handshake fails on a client certificate,
-and the refusal comes as a <code>401</code> or a <code>403</code> instead.</p>
+<p>OkHttp reports a TLS alert as an <code>SSLException</code>. Behind the middleware’s load balancer no
+handshake fails on a client certificate, and the refusal comes as a <code>401</code> or a <code>403</code> instead.</p>
 <p><strong>A device never deletes its key or its certificate on a refusal, any of those above.</strong> Its key
 is that of a certificate it keeps, the current or the next. A device can recover from a mistake
 of the middleware’s by a fix on the middleware’s side, and a key deleted cannot be recovered. A

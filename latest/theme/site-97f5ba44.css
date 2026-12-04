@@ -632,7 +632,7 @@ pre > .buttons button {
     color: var(--mw-head-fg);
 }
 
-/* Each column at least wide enough for a short key, BENCH-1, so none breaks at its hyphen. */
+/* Each column at least wide enough for a short key, SCREEN-1, so none breaks at its hyphen. */
 .content table td {
     min-width: 4.5em;
     padding: 12px 14px;
