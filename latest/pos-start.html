@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-c28334f8.js";
+            window.path_to_searchindex_js = "searchindex-b8a1f959.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.3.1, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.4.0, 05-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-a-pos-in-one-page"><a class="header" href="#middleware-a-pos-in-one-page">Middleware: a POS in one page</a></h1>
-<p>Last changed in v1.2.0.</p>
+<p>Last changed in v1.4.0.</p>
 <p>Read this page first if you build a point of sale (POS): a cloud POS on its own server, or a POS
 app on a till. It takes one register from a sandbox key to a signed conformance report, in order,
 and each step names the page that holds its detail. The sandbox needs no credential and no one from
@@ -377,7 +377,7 @@ which you keep with its <code>ETag</code> and show. <code>304</code>: keep and s
 none. Any other answer: keep what you hold, and read again at the next start or link
 (<a href="pos.html"><code>/docs/api/pos.md</code></a>, The store’s logo, which also says what the sandbox answers).</p>
 <h2 id="10-a-certificate-in-place-of-the-key"><a class="header" href="#10-a-certificate-in-place-of-the-key">10. A certificate in place of the key</a></h2>
-<p>Added in v1.2.0.</p>
+<p>Changed in v1.4.0.</p>
 <p>Staging and production take no sandbox key: a register’s calls carry a client certificate the
 middleware issued, and the routes, bodies and answers of steps 2 to 9 stay the same. Enrol here
 first, since a conformance run counts only calls made on it (step 11).</p>
@@ -392,10 +392,11 @@ key.</li>
 <li><strong>A POS app on a till that is its own register</strong>, in a world of a register on a device: it
 enrols with a five-word code and a key in the device’s keystore, presents its own certificate,
 and sends no <code>Mw-Register</code> (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>). It sends the same JSON as above
-through the client of that page’s step 8. Production admits a device only on an Android
-attestation its checks pass (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the middleware
-admits), so a POS app on a till that is not such a device sells as a register of your own
-server, which holds the certificate and names the till’s register in <code>Mw-Register</code>.</li>
+through the client of that page’s step 8. Production admits a register on a device by an
+Android attestation its checks pass (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the
+middleware admits), never by a maker’s proof, which is a payment terminal’s alone. So a POS app
+on a till with no such attestation sells as a register of your own server, which holds the
+certificate and names the till’s register in <code>Mw-Register</code>.</li>
 </ul>
 <h2 id="11-run-conformance-and-keep-the-report"><a class="header" href="#11-run-conformance-and-keep-the-report">11. Run conformance, and keep the report</a></h2>
 <p>Added in v1.2.0.</p>

@@ -3485,6 +3485,7 @@
         "attestation_failed",
         "app_identity_unknown",
         "model_not_allowed",
+        "device_key_changed",
         "attestation_status_unavailable",
         "ca_unavailable",
         "challenge_not_valid",

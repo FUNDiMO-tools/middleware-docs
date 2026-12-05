@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-c28334f8.js";
+            window.path_to_searchindex_js = "searchindex-b8a1f959.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.3.1, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.4.0, 05-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-a-poss-sales-refunds-and-codes"><a class="header" href="#middleware-a-poss-sales-refunds-and-codes">Middleware: a POS’s sales, refunds and codes</a></h1>
-<p>Last changed in v1.2.0.</p>
+<p>Last changed in v1.4.0.</p>
 <p>This page is for a POS vendor, and for whoever writes the screens a cashier sees: what the
 register shows and what the cashier does at each state of a sale or a refund, cancelling one,
 refunding, the store’s logo, and every code a POS meets, by route. Each route’s fields and answers
@@ -419,7 +419,7 @@ and a world. A device may also run a payment terminal’s app: two apps, each on
 certificate, linked as any register and terminal are, the person reading the word in the
 terminal’s app and typing it into the POS app (<a href="linking.html"><code>/docs/api/linking.md</code></a>).</p>
 <h2 id="the-codes-a-pos-meets-by-route"><a class="header" href="#the-codes-a-pos-meets-by-route">The codes a POS meets, by route</a></h2>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.4.0.</p>
 <p>A refusal’s body is <code>{ "Error": { "Code": "...", "Message": "...", "Fields": [] } }</code>; in the
 sandbox, its gate’s <code>404</code> and its <code>503 ca_unavailable</code> add <code>Next</code> beside <code>Error</code>. Ignore a key
 you do not know. Each code’s meaning, and what your code does next, are its row of
@@ -446,10 +446,10 @@ it. The five body codes are <code>400</code> <code>invalid_json</code>, <code>un
 <tr><td><code>DELETE /v1/links/{Identification}</code></td><td><code>404</code> <code>not_found</code></td></tr>
 <tr><td><code>GET /v1/register/terminals</code></td><td>none</td></tr>
 <tr><td><code>GET /v1/register/logo</code></td><td><code>404</code> <code>not_found</code></td></tr>
-<tr><td><code>POST /v1/enrol</code></td><td>the five body codes; <code>403</code> <code>code_not_valid</code>, <code>attestation_failed</code>, <code>app_identity_unknown</code>, <code>model_not_allowed</code>; <code>413</code> <code>body_too_large</code>; <code>429</code>, the edge’s, with no <code>Error</code>; <code>503</code> <code>ca_unavailable</code>, <code>attestation_status_unavailable</code>, <code>store_unavailable</code></td></tr>
+<tr><td><code>POST /v1/enrol</code></td><td>the five body codes; <code>403</code> <code>code_not_valid</code>, <code>attestation_failed</code>, <code>app_identity_unknown</code>, <code>model_not_allowed</code>, <code>device_key_changed</code>; <code>413</code> <code>body_too_large</code>; <code>429</code>, the edge’s, with no <code>Error</code>; <code>503</code> <code>ca_unavailable</code>, <code>attestation_status_unavailable</code>, <code>store_unavailable</code></td></tr>
 <tr><td><code>GET /v1/certificates/self</code></td><td>none</td></tr>
 <tr><td><code>POST /v1/certificates/challenge</code></td><td><code>411</code>, the edge’s, with no <code>Error</code></td></tr>
-<tr><td><code>POST /v1/certificates/renew</code></td><td>the five body codes; <code>403</code> <code>challenge_not_valid</code>, <code>attestation_failed</code>, <code>app_identity_unknown</code>, <code>model_not_allowed</code>; <code>409</code> <code>renewal_not_due</code>; <code>413</code> <code>body_too_large</code>; <code>429</code> <code>renewal_rate</code>; <code>503</code> <code>ca_unavailable</code>, <code>attestation_status_unavailable</code></td></tr>
+<tr><td><code>POST /v1/certificates/renew</code></td><td>the five body codes; <code>403</code> <code>challenge_not_valid</code>, <code>attestation_failed</code>, <code>app_identity_unknown</code>, <code>model_not_allowed</code>, <code>device_key_changed</code>; <code>409</code> <code>renewal_not_due</code>; <code>413</code> <code>body_too_large</code>; <code>429</code> <code>renewal_rate</code>; <code>503</code> <code>ca_unavailable</code>, <code>attestation_status_unavailable</code></td></tr>
 <tr><td><code>GET /v1/health</code></td><td>none: it answers <code>200</code> alone</td></tr>
 <tr><td><code>POST /v1/registers</code>, from your <code>admin</code> server</td><td>the five body codes; <code>409</code> <code>idempotency_conflict</code>; <code>413</code> <code>body_too_large</code>; <code>429</code> <code>write_rate</code></td></tr>
 <tr><td><code>GET /v1/registers</code>, from your <code>admin</code> server</td><td>none</td></tr>

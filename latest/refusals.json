@@ -223,6 +223,12 @@
   },
   {
     "Channel": "Error.Code",
+    "Code": "device_key_changed",
+    "Meaning": "This terminal has a device key on record, and the device certificate sent is of another key: the device's secure processor was replaced, or its certificate was reissued under a new key.",
+    "Next": "Stop: the device is a new terminal. Its fleet removes the terminal and adds it again, and the device enrols under the new listing with a new code; a new code for the same listing does not help. At renewal, keep the current certificate until its NotAfter."
+  },
+  {
+    "Channel": "Error.Code",
     "Code": "attestation_status_unavailable",
     "Meaning": "The middleware holds no attestation status list, or one past MW_ATTESTATION_STATUS_MAX_AGE_HOURS, so it cannot check a device's chain for revocation. No attempt is counted, a code stays live and a challenge stays good.",
     "Next": "Retry on the normal backoff. Sales are untouched, and a certificate has 15 days to renew in."

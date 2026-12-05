@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-c28334f8.js";
+            window.path_to_searchindex_js = "searchindex-b8a1f959.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.3.1, 04-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.4.0, 05-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-the-terminal-contract"><a class="header" href="#middleware-the-terminal-contract">Middleware: the terminal contract</a></h1>
-<p>Last changed in v1.2.0. Its frames are at version 5, the last of this page’s own count, which
+<p>Last changed in v1.4.0. Its frames are at version 5, the last of this page’s own count, which
 numbers the frames of this page alone and ends at 5. From now on, the frames change with a
 release of the middleware, and that release is not this count. Read the release in
 <code>serverInfo.version</code> from the sandbox’s MCP server, or in <code>SandboxVersion</code> in a conformance
@@ -303,7 +303,7 @@ boot, may choose one instead. A listed terminal may connect once it is <code>pai
 sandbox, a seed pairs it. It must not be a card or account number: the middleware cannot detect one
 in it, and the id is logged.</p>
 <h2 id="connect"><a class="header" href="#connect">Connect</a></h2>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.4.0.</p>
 <p><code>GET /v1/terminals/{POIIdentification}/connect</code> with a WebSocket upgrade (RFC 6455):
 <code>Connection: Upgrade</code>, <code>Upgrade: websocket</code>, <code>Sec-WebSocket-Version: 13</code> and a
 <code>Sec-WebSocket-Key</code>. Every message either way is a text frame holding one JSON object in
@@ -313,7 +313,8 @@ Close.</p>
 the upgrade, with the issuing certificate beside it, as <code>CertificateChain</code> gave them, and
 sends no <code>Authorization</code> header. The middleware’s own CA issues it when the terminal enrols:
 <code>POST /v1/enrol</code> with the <code>PairingCode</code> its listing showed, a CSR for a P-256 key the
-terminal made in its keystore, its <code>SerialNumber</code>, and its Android Key Attestation chain.
+terminal made in its keystore, its <code>SerialNumber</code>, and its Android Key Attestation chain or
+its maker’s proof (<a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a>, step 6).
 A terminal’s code is five words of <a href="words.txt"><code>docs/api/words.txt</code></a>, such as
 <code>bronze.farm.loop.prism.tempo</code>, and <a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a> walks how an app reads
 them. The certificate names the terminal’s <code>POIIdentification</code>, which must be <code>paired</code>, and lasts

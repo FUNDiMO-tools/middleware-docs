@@ -1,6 +1,6 @@
 openapi: '3.1.0'
 info:
-  title: 'Middleware v1.3.1: what a POS calls'
+  title: 'Middleware v1.4.0: what a POS calls'
   version: '1.0.0'
   summary: The relay between a point of sale, a payment terminal and FUNDiMO.
   description: |-
@@ -675,14 +675,14 @@ paths:
 
             - `invalid_json`: the body is not a JSON object.
             - `unknown_field`: the body holds a field this operation does not name, or a server's
-              enrolment sends `AttestationChain`.
+              enrolment sends `AttestationChain`, `DeviceCertificate` or `DeviceSignature`.
             - `missing_field`: a required field is absent. A device's five words sent with no
               `SerialNumber`, or with it `null`, are this, naming `SerialNumber`.
-            - `invalid_field`: a field breaks its rule, or, behind a good code, the CSR's signature
-              does not verify or its key is not P-256, which counts an attempt. A `SerialNumber`
-              sent reads the code as a device's five words, so a server's code sent with a
-              `SerialNumber` is this, naming `PairingCode`, before any row is read and with no
-              attempt counted.
+            - `invalid_field`: a field breaks its rule, the device proof's fields named alone where
+              either breaks one, or, behind a good code, the CSR's signature does not verify or its
+              key is not P-256, which counts an attempt. A `SerialNumber` sent reads the code as a
+              device's five words, so a server's code sent with a `SerialNumber` is this, naming
+              `PairingCode`, before any row is read and with no attempt counted.
             - `body_unreadable`: the body could not be read to its end.
           content:
             application/json:
@@ -716,6 +716,8 @@ paths:
             - `app_identity_unknown`: the app the chain names is not registered for the vendor and
               the principal's role, or more than one app shares the key.
             - `model_not_allowed`: no row of the allowed list admits what the device attests.
+            - `device_key_changed`: the device's key is not the one on record: it is a new terminal,
+              which its fleet removes and adds again. A new code alone does not help.
           content:
             application/json:
               schema:
@@ -729,6 +731,8 @@ paths:
                   value: {"Error": {"Code": "app_identity_unknown", "Message": "The app holding the key is not one registered for this device.", "Fields": []}}
                 model_not_allowed:
                   value: {"Error": {"Code": "model_not_allowed", "Message": "The device is not of a model the allowed list admits.", "Fields": []}}
+                device_key_changed:
+                  value: {"Error": {"Code": "device_key_changed", "Message": "The device's key is not the one on record for this terminal.", "Fields": []}}
         '413':
           $ref: '#/components/responses/OperatorBodyTooLarge'
         '429':
@@ -835,10 +839,11 @@ paths:
 
             - `invalid_json`: the body is not a JSON object.
             - `unknown_field`: the body holds a field this operation does not name, or a server's
-              renewal sends `AttestationChain`.
+              renewal sends `AttestationChain`, `DeviceCertificate` or `DeviceSignature`.
             - `missing_field`: a required field is absent.
-            - `invalid_field`: a field breaks its rule, the CSR's signature does not verify or its
-              key is not P-256, or its key is one the principal has used before.
+            - `invalid_field`: a field breaks its rule, the device proof's fields named alone where
+              either breaks one, the CSR's signature does not verify or its key is not P-256, or its
+              key is one the principal has used before.
             - `body_unreadable`: the body could not be read to its end.
           content:
             application/json:
@@ -875,6 +880,8 @@ paths:
             - `attestation_failed`, `app_identity_unknown` and `model_not_allowed`: the device's
               chain is refused as at enrolment. The current certificate stays good until its
               `NotAfter`, and the middleware writes a `WARNING` naming the device.
+            - `device_key_changed`: as at enrolment. Keep the current certificate until its
+              `NotAfter`, and stop renewing.
           content:
             application/json:
               schema:
@@ -894,6 +901,8 @@ paths:
                   value: {"Error": {"Code": "app_identity_unknown", "Message": "The app holding the key is not one registered for this device.", "Fields": []}}
                 model_not_allowed:
                   value: {"Error": {"Code": "model_not_allowed", "Message": "The device is not of a model the allowed list admits.", "Fields": []}}
+                device_key_changed:
+                  value: {"Error": {"Code": "device_key_changed", "Message": "The device's key is not the one on record for this terminal.", "Fields": []}}
         '409':
           description: >-
             `renewal_not_due`: the certificate is before its `RenewFrom`, and nothing is issued. Keep using it, and renew once the daily check answers `RenewNow` `true`.
@@ -2243,8 +2252,30 @@ components:
       type: object
       additionalProperties: false
       required: [PairingCode, CertificateSigningRequest]
-      description: >-
-        What `POST /v1/enrol` takes. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, and a server sends neither.
+      dependentSchemas:
+        DeviceCertificate:
+          anyOf:
+            - properties:
+                DeviceCertificate:
+                  type: 'null'
+            - required: [DeviceSignature]
+              properties:
+                DeviceSignature:
+                  type: string
+                AttestationChain:
+                  type: 'null'
+        DeviceSignature:
+          anyOf:
+            - properties:
+                DeviceSignature:
+                  type: 'null'
+            - required: [DeviceCertificate]
+              properties:
+                DeviceCertificate:
+                  type: string
+                AttestationChain:
+                  type: 'null'
+      description: What `POST /v1/enrol` takes, a field sent as `null` read as absent. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, or a terminal its `DeviceCertificate` and `DeviceSignature` together in the chain's place, and a server sends none of them.
       properties:
         PairingCode:
           type: string
@@ -2269,12 +2300,50 @@ components:
           maxLength: 49152
           x-sent-by: vendor
           description: >-
-            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required of a device on a `live` middleware, and checked when a sandbox is offered one.
+            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required of a device on a `live` middleware that sends no device proof, and checked when a sandbox is offered one.
+        DeviceCertificate:
+          type: [string, 'null']
+          maxLength: 8192
+          pattern: '^-----BEGIN CERTIFICATE-----\r?\n([A-Za-z0-9+/]+\r?\n)*([A-Za-z0-9+/]+=*|=+)\r?\n-----END CERTIFICATE-----(\r?\n)?$'
+          x-sent-by: vendor
+          description: A terminal's device certificate from its device maker's device authority, in PEM of at most 8,192 characters, a `-----BEGIN CERTIFICATE-----` line, base64 lines of any length with `=` only at the end of the last, and a `-----END CERTIFICATE-----` line, each ended by LF or CRLF, with nothing before and at most one line end after. Sent with `DeviceSignature` and never logged, and a fault in either is named alone among the invalid fields.
+        DeviceSignature:
+          type: [string, 'null']
+          minLength: 344
+          maxLength: 1368
+          allOf:
+            - pattern: '^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{2}[AEIMQUYcgkosw048]=|[A-Za-z0-9+/][AQgw]==)$'
+            - pattern: '^.{0,1364}$|==$'
+          x-sent-by: vendor
+          description: The device key's signature over the device proof's message, in base64 with `=` padding, no line break and each unused bit of its last character zero, 344 to 1,368 characters and 256 to 1,024 bytes once decoded, so 1,368 characters only with `==`. Sent with `DeviceCertificate` and never logged.
     Renewal:
       type: object
       additionalProperties: false
       required: [CertificateSigningRequest]
-      description: What renewal takes. A device on `live` sends `AttestationChain`; a server none.
+      dependentSchemas:
+        DeviceCertificate:
+          anyOf:
+            - properties:
+                DeviceCertificate:
+                  type: 'null'
+            - required: [DeviceSignature]
+              properties:
+                DeviceSignature:
+                  type: string
+                AttestationChain:
+                  type: 'null'
+        DeviceSignature:
+          anyOf:
+            - properties:
+                DeviceSignature:
+                  type: 'null'
+            - required: [DeviceCertificate]
+              properties:
+                DeviceCertificate:
+                  type: string
+                AttestationChain:
+                  type: 'null'
+      description: What renewal takes, a field sent as `null` read as absent. A device on `live` sends `AttestationChain`, or a terminal `DeviceCertificate` and `DeviceSignature` together in its place, and a server none.
       properties:
         CertificateSigningRequest:
           type: string
@@ -2288,6 +2357,21 @@ components:
           x-sent-by: vendor
           description: >-
             A device's Android Key Attestation chain for the new key, made with the challenge of `POST /v1/certificates/challenge`, in PEM, leaf first.
+        DeviceCertificate:
+          type: [string, 'null']
+          maxLength: 8192
+          pattern: '^-----BEGIN CERTIFICATE-----\r?\n([A-Za-z0-9+/]+\r?\n)*([A-Za-z0-9+/]+=*|=+)\r?\n-----END CERTIFICATE-----(\r?\n)?$'
+          x-sent-by: vendor
+          description: The terminal's device certificate, as at enrolment. Sent with `DeviceSignature` and never logged.
+        DeviceSignature:
+          type: [string, 'null']
+          minLength: 344
+          maxLength: 1368
+          allOf:
+            - pattern: '^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{2}[AEIMQUYcgkosw048]=|[A-Za-z0-9+/][AQgw]==)$'
+            - pattern: '^.{0,1364}$|==$'
+          x-sent-by: vendor
+          description: The device key's signature over the device proof's message for the new key, made with the challenge of `POST /v1/certificates/challenge`, in base64 as at enrolment, 344 to 1,368 characters and 256 to 1,024 bytes once decoded. Sent with `DeviceCertificate` and never logged.
     LinkRequest:
       type: object
       additionalProperties: false
