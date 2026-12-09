@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-b8a1f959.js";
+            window.path_to_searchindex_js = "searchindex-c3080612.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.4.0, 05-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.5.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-the-terminal-contract"><a class="header" href="#middleware-the-terminal-contract">Middleware: the terminal contract</a></h1>
-<p>Last changed in v1.4.0. Its frames are at version 5, the last of this page’s own count, which
+<p>Last changed in v1.5.0. Its frames are at version 5, the last of this page’s own count, which
 numbers the frames of this page alone and ends at 5. From now on, the frames change with a
 release of the middleware, and that release is not this count. Read the release in
 <code>serverInfo.version</code> from the sandbox’s MCP server, or in <code>SandboxVersion</code> in a conformance
@@ -1026,7 +1026,7 @@ system refuses the session, or a <code>LoginCheck</code> comes (The check, below
 back <code>Challenge</code>, <code>Signature</code> or the fresh private key, and never log the session. Then report
 what that system answered (The report, below).</p>
 <h3 id="the-report-loginresponse"><a class="header" href="#the-report-loginresponse">The report: <code>LoginResponse</code></a></h3>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.5.0.</p>
 <p>The terminal to the middleware, on the connection that asked, once it has tried its fleet’s
 payment system with an opened answer: one <code>LoginResponse</code> naming the group’s <code>LoginReference</code>,
 before its next frame of sign-in. Send <code>SUCC</code> if that system opened a session with what it was
@@ -1074,20 +1074,20 @@ answer had. A report naming no such answer changes nothing: its <code>in</code> 
 line for any key it may not hold, are the only lines it gets. A <code>Refusal</code> of a report is a bug in
 the terminal, apart from two: after <code>terminal_not_permitted</code>, close the connection and reconnect
 with the backoff Reconnect, above, gives; after <code>sign_in_unavailable</code>, go on as the report’s
-<code>Response</code> says, without sending the report again, and ask again no sooner than 60 seconds
+<code>Response</code> says, without sending the report again, and ask again no sooner than 10 seconds
 later. A report holding two faults is refused for the first of <code>missing_field</code>,
 <code>invalid_result</code> and <code>invalid_reference</code>, in that order. None of these refusals closes the
 connection (Refusal, below).</p>
 <p><strong>After the report.</strong> After a <code>FAIL</code> <code>not_accepted</code> or <code>no_answer</code> that follows a <code>SUCC</code>, or is
 the terminal’s first, ask again at once, once: the middleware answers that one ask inside its
 interval. If that ask is refused <code>sign_in_limited</code>, the middleware counted a failure the
-terminal did not see, so wait 60 seconds. After any other <code>FAIL</code>, ask again no sooner than 60
+terminal did not see, so wait 10 seconds. After any other <code>FAIL</code>, ask again no sooner than 10
 seconds later. After <code>not_covered</code>, <code>key_unknown</code>, <code>signature_refused</code> or <code>application_unknown</code>,
 also tell someone: the store’s credential, its key pair or its set-up at the fleet’s system must
 change first, and asking again does not change that. After the report of a check’s sign-in, do
 not ask again at once: the answer a first <code>not_accepted</code> or <code>no_answer</code> opened stands for the
 next ask, a check’s or the terminal’s own. These waits are for the terminal’s own asks, and a
-<code>LoginCheck</code> that comes inside the 60 seconds is answered all the same (The check, below).</p>
+<code>LoginCheck</code> that comes inside the 10 seconds is answered all the same (The check, below).</p>
 <h3 id="the-check-logincheck"><a class="header" href="#the-check-logincheck">The check: <code>LoginCheck</code></a></h3>
 <p>Added in v1.0.0.</p>
 <p>The middleware to the terminal, only on a connection whose upgrade declared <code>LoginCheck</code> beside
@@ -1137,7 +1137,7 @@ comes meanwhile it answers once the check’s sign-in has ended, as it answers a
 it then holds, with none as the sign-in path says, and where a person is signed in or partway, as
 at any other time.</p>
 <h3 id="the-two-cases-and-the-other-refusals"><a class="header" href="#the-two-cases-and-the-other-refusals">The two cases, and the other refusals</a></h3>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.5.0.</p>
 <p><strong>No credential at the store.</strong> The ask is refused <code>sign_in_not_available</code>, and a terminal signed
 out is normal: answer the sale <code>RJCT</code> with <code>AB11</code>, unless a person signs in at the terminal by its
 fleet’s own means, and ask no more on that connection unless a <code>LoginCheck</code> comes.</p>
@@ -1149,12 +1149,12 @@ that does not open:</p>
 <ul>
 <li><code>recipient_key_invalid</code>: a bug in the terminal, in its key or its signature, so alert someone.</li>
 <li>After <code>sign_in_limited</code> or <code>sign_in_unavailable</code>, or no answer in 20 seconds, answer the sale
-<code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 60 seconds later.</li>
+<code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 10 seconds later.</li>
 <li>After <code>terminal_not_permitted</code> on an ask, close the connection, reconnect with the backoff
 Reconnect, above, gives, and ask again once a connection is accepted.</li>
 <li>A <code>LoginRequest</code> that does not open, or that names a suite the terminal does not take, is
 treated as <code>sign_in_unavailable</code>: answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again no sooner
-than 60 seconds later. Nothing is reported for it: no group was opened, so there is no
+than 10 seconds later. Nothing is reported for it: no group was opened, so there is no
 <code>LoginReference</code> to name.</li>
 </ul>
 <p>At the day’s cap of <code>sign_in_limited</code>, <code>MW_SIGNIN_PER_DAY</code> answers, the middleware writes an
@@ -1528,7 +1528,7 @@ holding one is refused whole as <code>unparseable_frame</code>, and its outcome 
 Never send them: cut a string between whole characters, never inside a surrogate pair.</li>
 </ul>
 <h2 id="refusal"><a class="header" href="#refusal">Refusal</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.5.0.</p>
 <p>The middleware to the terminal: the middleware could not take a frame. A dropped field is not refused, so
 it gets no frame: read the log, in Testing below.</p>
 <pre><code class="language-json">{ "MessageType": "Refusal", "ResponseReason": "invalid_result" }
@@ -1573,8 +1573,8 @@ connection, and one still waiting when the connection closes.</p>
 <tr><td><code>terminal_not_permitted</code></td><td>A well-formed outcome on a connection that may no longer hold its terminal: the terminal is not <code>paired</code>, or the credential it connected with is retired. The middleware did not take it, and its log keeps what the terminal said. A <code>LoginNeeded</code>, or a well-formed <code>LoginResponse</code>, on such a connection gets it too, and nothing is counted or written</td><td>Keep the outcome, close the connection, reconnect, and send it again. After a <code>LoginNeeded</code> or a <code>LoginResponse</code>, close the connection and reconnect with the backoff all the same (Reconnect, above), and after an ask, ask again once a connection is accepted</td></tr>
 <tr><td><code>recipient_key_invalid</code></td><td>A <code>LoginNeeded</code>’s <code>RecipientKey</code> cannot be used: it is absent or not an object, its <code>PublicKey</code> is not 65 bytes in base64url of a point on P-256, <code>0x04</code> first, or on a connection made with a certificate its <code>Signature</code> is absent, malformed or does not verify under the key of the certificate the connection presented. Nothing was counted (Signing in, above)</td><td>A bug: alert someone. Answer the sale <code>RJCT</code> with <code>AB11</code></td></tr>
 <tr><td><code>sign_in_not_available</code></td><td>The middleware holds no sign-in credential it can use for the terminal’s store: none is attached, the credential is removed, the store or its owner is not in a state to act, or sign-in is off on this middleware. A terminal signed out is normal. Nothing was counted</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, unless a person signs in at the terminal by its fleet’s own means, and ask no more on this connection unless a <code>LoginCheck</code> comes</td></tr>
-<tr><td><code>sign_in_limited</code></td><td>The terminal was answered a sign-in less than <code>MW_SIGNIN_INTERVAL_SECS</code> ago, 60 seconds at the middleware’s default settings, or has been answered <code>MW_SIGNIN_PER_DAY</code> times, 24 by default, in the day counted from that day’s first answer. Nothing was counted</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 60 seconds later</td></tr>
-<tr><td><code>sign_in_unavailable</code></td><td>The middleware could not answer the ask: its store did not answer or did not read as it should, the key service did not open the credential’s secret, or the answer could not be signed or sealed. Nothing was sent in clear. An ask whose secret could not be opened still counts toward the terminal’s limit. On a well-formed <code>LoginResponse</code>, its store did not answer or did not read as it should, and nothing of the report was written</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 60 seconds later. After a <code>LoginResponse</code>, go on as its <code>Response</code> says, without sending it again, and ask again no sooner than 60 seconds later</td></tr>
+<tr><td><code>sign_in_limited</code></td><td>The terminal was answered a sign-in less than <code>MW_SIGNIN_INTERVAL_SECS</code> ago, 10 seconds at the middleware’s default settings, or has been answered <code>MW_SIGNIN_PER_DAY</code> times, 50 by default, in the day counted from that day’s first answer. Nothing was counted</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 10 seconds later</td></tr>
+<tr><td><code>sign_in_unavailable</code></td><td>The middleware could not answer the ask: its store did not answer or did not read as it should, the key service did not open the credential’s secret, or the answer could not be signed or sealed. Nothing was sent in clear. An ask whose secret could not be opened still counts toward the terminal’s limit. On a well-formed <code>LoginResponse</code>, its store did not answer or did not read as it should, and nothing of the report was written</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 10 seconds later. After a <code>LoginResponse</code>, go on as its <code>Response</code> says, without sending it again, and ask again no sooner than 10 seconds later</td></tr>
 </tbody>
 </table>
 </div>

@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-b8a1f959.js";
+            window.path_to_searchindex_js = "searchindex-c3080612.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.4.0, 05-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.5.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-the-sandbox"><a class="header" href="#middleware-the-sandbox">Middleware: the sandbox</a></h1>
-<p>Last changed in v1.2.0.</p>
+<p>Last changed in v1.5.0.</p>
 <p>The sandbox is a middleware of its own for testing a point of sale (POS) or a payment terminal
 against the middleware’s one schema, with no one from FUNDiMO in the room. It runs the same relay as
 <code>live</code>, beside simulated terminals, an MCP server for an agent, and conformance runs whose
@@ -719,7 +719,7 @@ person reads them there and types them into the POS app, which sends them
 (<a href="linking.html"><code>/docs/api/linking.md</code></a>). The two apps pass the word to each other by no other path.</p>
 <p>A conformance run of a working POS takes under 3 minutes.</p>
 <h2 id="5-the-terminal-journey"><a class="header" href="#5-the-terminal-journey">5. The terminal journey</a></h2>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.5.0.</p>
 <p>For any terminal. Steps 1 to 4 of the POS journey come first, then:</p>
 <div class="table-wrapper">
 <table>
@@ -728,7 +728,7 @@ person reads them there and types them into the POS app, which sends them
 </thead>
 <tbody>
 <tr><td>5</td><td>Connect</td><td><code>$SANDBOX</code> with its scheme made WebSocket’s, <code>ws://</code> for <code>http://</code> and <code>wss://</code> for <code>https://</code>, then <code>/v1/terminals/&lt;tester&gt;-yours/connect</code>, with <code>Authorization: Bearer sbx_...</code> on the upgrade</td><td><code>401 certificate_required</code> with no credential or <code>sandbox_key_invalid</code> on a wrong key, <code>403 not_permitted</code> for an id outside your world, <code>426 upgrade_required</code> for a plain <code>GET</code></td></tr>
-<tr><td>6</td><td>Sign in</td><td>With <code>SASQ</code> in <code>Mw-Message-Functions</code> on the upgrade, send a <code>LoginNeeded</code> holding a fresh P-256 key, then open the <code>LoginRequest</code>, verify its group and report it in a <code>LoginResponse</code>, as Step 6, below, walks</td><td><code>unknown_frame_type</code>: the upgrade did not declare <code>SASQ</code>. <code>recipient_key_invalid</code>: the fresh key, or on a certificate its signature. <code>sign_in_limited</code>: asked again within 60 seconds of an answer, or after the day’s 1440 answers. On the report, <code>missing_field</code>, <code>invalid_result</code> or <code>invalid_reference</code>: a key of it, as Step 6 writes them</td></tr>
+<tr><td>6</td><td>Sign in</td><td>With <code>SASQ</code> in <code>Mw-Message-Functions</code> on the upgrade, send a <code>LoginNeeded</code> holding a fresh P-256 key, then open the <code>LoginRequest</code>, verify its group and report it in a <code>LoginResponse</code>, as Step 6, below, walks</td><td><code>unknown_frame_type</code>: the upgrade did not declare <code>SASQ</code>. <code>recipient_key_invalid</code>: the fresh key, or on a certificate its signature. <code>sign_in_limited</code>: asked again within 10 seconds of an answer, or after the day’s 1440 answers. On the report, <code>missing_field</code>, <code>invalid_result</code> or <code>invalid_reference</code>: a key of it, as Step 6 writes them</td></tr>
 <tr><td>7</td><td>Take an instruction</td><td><code>send_sale</code> naming <code>&lt;tester&gt;-yours</code>: the sandbox is the POS</td><td><code>409 terminal_offline</code>: your terminal is not connected to <code>&lt;tester&gt;-yours</code></td></tr>
 <tr><td>8</td><td>Return an outcome</td><td>From your own code</td><td>A <code>Refusal</code> frame with its code. <code>explain_refusal</code> gives its meaning and <code>Next</code></td></tr>
 <tr><td>9</td><td>See both sides</td><td><code>read_log</code></td><td>A <code>fields_dropped</code> line names anything your terminal should not send. The sale’s <code>SignInLines</code> hold each ask your terminal made while the sale held it, with the code of any refused</td></tr>
@@ -844,7 +844,7 @@ connection, never that screen.</p>
 <p>A conformance run of a working terminal takes under 3 minutes, or 4 where your terminal declares
 <code>LoginCheck</code>, whose step waits out the sign-in interval.</p>
 <h2 id="6-conformance"><a class="header" href="#6-conformance">6. Conformance</a></h2>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.5.0.</p>
 <p>A run walks its side’s scenarios in order, ten for a POS, thirteen for a terminal, five for a
 fleet’s back office and four for a POS vendor’s, one step at a time, and judges each from the log
 alone. Each step has 300 seconds. A step that fails does not end the run: the next step opens as
@@ -1036,16 +1036,16 @@ says to restart holds until your terminal connects, or its whole <code>WaitSecon
 seconds. So at these two steps read with a <code>WaitSeconds</code> of a second or two, or none, and
 restart as soon as the <code>Note</code> says to. On <code>sign_in</code>, the <code>Note</code> that says to have your terminal
 asleep is a change, and a held read answers with it.</p>
-<p>Inside 60 seconds of an answer to your terminal, the interval at the middleware’s default
+<p>Inside 10 seconds of an answer to your terminal, the interval at the middleware’s default
 settings, an ask your store holds no credential for is refused <code>sign_in_not_available</code>, not
 <code>sign_in_limited</code>: the middleware looks for the store’s credential before it counts the ask, and
 counts no ask it refuses. So <code>sign_in_none</code>’s ask is refused <code>sign_in_not_available</code> however soon
-it follows <code>sign_in</code>’s answer. An ask that finds a credential inside those 60 seconds is refused
+it follows <code>sign_in</code>’s answer. An ask that finds a credential inside those 10 seconds is refused
 <code>sign_in_limited</code>, unless your terminal reported its last answer <code>FAIL</code> and that report opened
-one more ask, as the contract’s After the report says; so start a run again no sooner than 60
+one more ask, as the contract’s After the report says; so start a run again no sooner than 10
 seconds after its last sign-in step was answered.</p>
 <p><code>sign_in_check</code> sells nothing and asks for no restart. It waits until your terminal’s sign-in
-limit leaves it an answer, 60 seconds after your terminal was last answered at the default
+limit leaves it an answer, 10 seconds after your terminal was last answered at the default
 settings, and the step’s <code>Note</code> says so while it waits. Then the sandbox sends your terminal
 one <code>LoginCheck</code> and no sale, and the <code>Note</code> says it went. Where no <code>LoginCheck</code> could go by the
 step’s deadline, for your terminal’s limit, a sale still claiming it, your terminal not

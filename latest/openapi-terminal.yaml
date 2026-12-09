@@ -1,6 +1,6 @@
 openapi: '3.1.0'
 info:
-  title: 'Middleware v1.4.0: what a terminal calls'
+  title: 'Middleware v1.5.0: what a terminal calls'
   version: '1.0.0'
   summary: The relay between a point of sale, a payment terminal and FUNDiMO.
   description: |-
@@ -1227,16 +1227,16 @@ components:
               with `AB11`, unless a person signs in at the terminal by its fleet's own means, and
               ask no more on this connection unless a `LoginCheck` comes.
             - `sign_in_limited`: the terminal was answered a sign-in less than
-              `MW_SIGNIN_INTERVAL_SECS` ago, 60 seconds at the middleware's default settings, or has
-              been answered `MW_SIGNIN_PER_DAY` times, 24 by default, in the day counted from that
+              `MW_SIGNIN_INTERVAL_SECS` ago, 10 seconds at the middleware's default settings, or has
+              been answered `MW_SIGNIN_PER_DAY` times, 50 by default, in the day counted from that
               day's first answer. Answer the sale `RJCT` with `AB11`, and ask again no sooner than
-              60 seconds later.
+              10 seconds later.
             - `sign_in_unavailable`: the middleware could not answer the ask, as its store did not
               answer or did not read as it should, the key service did not open the credential's
               secret, or the answer could not be signed or sealed, or its store could not take a
               well-formed `LoginResponse`. Answer the sale `RJCT` with `AB11`, or after a
               `LoginResponse` go on as its `Response` says, without sending it again, and ask again
-              no sooner than 60 seconds later.
+              no sooner than 10 seconds later.
         TransactionReference:
           type: [string, 'null']
           pattern: '^sal_[0-9a-f]{32}$'

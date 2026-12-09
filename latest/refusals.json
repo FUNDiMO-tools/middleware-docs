@@ -404,14 +404,14 @@
   {
     "Channel": "ResponseReason",
     "Code": "sign_in_limited",
-    "Meaning": "The terminal was answered a sign-in less than MW_SIGNIN_INTERVAL_SECS ago, 60 seconds at the middleware's default settings, or has been answered MW_SIGNIN_PER_DAY times, 24 by default, in the day counted from that day's first answer. At the day's cap the middleware writes an ERROR line. Nothing was counted.",
-    "Next": "Answer the sale RJCT with AB11, and ask again no sooner than 60 seconds later."
+    "Meaning": "The terminal was answered a sign-in less than MW_SIGNIN_INTERVAL_SECS ago, 10 seconds at the middleware's default settings, or has been answered MW_SIGNIN_PER_DAY times, 50 by default, in the day counted from that day's first answer. At the day's cap the middleware writes an ERROR line. Nothing was counted.",
+    "Next": "Answer the sale RJCT with AB11, and ask again no sooner than 10 seconds later."
   },
   {
     "Channel": "ResponseReason",
     "Code": "sign_in_unavailable",
     "Meaning": "The middleware could not answer the ask: its store did not answer or did not read as it should, the key service did not open the credential's secret, or the answer could not be signed or sealed. Nothing was sent in clear. An ask whose secret could not be opened still counts toward the terminal's limit. On a well-formed LoginResponse, its store did not answer or did not read as it should, and nothing of the report was written.",
-    "Next": "Answer the sale RJCT with AB11, and ask again no sooner than 60 seconds later. After a LoginResponse, go on as its Response says, without sending it again, and ask again no sooner than 60 seconds later."
+    "Next": "Answer the sale RJCT with AB11, and ask again no sooner than 10 seconds later. After a LoginResponse, go on as its Response says, without sending it again, and ask again no sooner than 10 seconds later."
   },
   {
     "Channel": "Error.Code",

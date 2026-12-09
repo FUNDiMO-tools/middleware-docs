@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-b8a1f959.js";
+            window.path_to_searchindex_js = "searchindex-c3080612.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,9 +199,22 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.4.0, 05-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.5.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="what-changed"><a class="header" href="#what-changed">What changed</a></h1>
+<h2 id="v150-10-dec-2026"><a class="header" href="#v150-10-dec-2026">v1.5.0 (10-Dec-2026)</a></h2>
+<p>The operator can hold production’s relay during a restore of its store. A POS, a terminal or a back
+office meets <code>503 store_unavailable</code> meanwhile, which it already retries. A terminal is answered
+more sign-ins a day, and sooner after its last.</p>
+<h3 id="changed"><a class="header" href="#changed">Changed</a></h3>
+<ul>
+<li><strong>Terminal, Operator</strong>: A terminal can be answered 50 sign-ins a day, up from 24. It is the new
+default of <code>MW_SIGNIN_PER_DAY</code>. Staging and the sandbox allow 1440.</li>
+<li><strong>Terminal, Admin, Operator</strong>: A terminal can ask to sign in again 10 seconds after an answer,
+down from 60. It is the new default of <code>MW_SIGNIN_INTERVAL_SECS</code>. After <code>sign_in_limited</code> or
+<code>sign_in_unavailable</code>, a terminal waits 10 seconds before it asks again. A terminal that waits
+60 seconds still works.</li>
+</ul>
 <h2 id="v140-05-dec-2026"><a class="header" href="#v140-05-dec-2026">v1.4.0 (05-Dec-2026)</a></h2>
 <p>A terminal can enrol and renew with a proof made by its own device key, which its maker certified.
 A POS vendor reads the stores a fleet set up for it.</p>
@@ -219,7 +232,7 @@ ids, its state, its logo’s tag, the terminals your registers are linked to the
 its terminals are free to link. A fleet’s accepted vendors and aliases now show its store to the
 vendors they name.</li>
 </ul>
-<h3 id="changed"><a class="header" href="#changed">Changed</a></h3>
+<h3 id="changed-1"><a class="header" href="#changed-1">Changed</a></h3>
 <ul>
 <li><strong>Admin, Operator</strong>: The allowed list takes a row of kind <code>maker</code>, the key of a device maker’s
 device authority. The operator loads it with <code>POST /v1/allowed-models</code>, its <code>Anchor</code> a PEM public
@@ -230,7 +243,7 @@ device. A later version may add a kind: ignore a row of a kind you do not know.<
 <p>Nothing changes for a POS, a terminal or a back office.</p>
 <h2 id="v130-04-dec-2026"><a class="header" href="#v130-04-dec-2026">v1.3.0 (04-Dec-2026)</a></h2>
 <p>The device walk says what to do before you build for a device.</p>
-<h3 id="changed-1"><a class="header" href="#changed-1">Changed</a></h3>
+<h3 id="changed-2"><a class="header" href="#changed-2">Changed</a></h3>
 <ul>
 <li><strong>POS, Terminal</strong>: The device walk, <code>mw://onboarding/device</code>, says what to do before you build
 for a device. Ask FUNDiMO to put your models on the allowed list before you build for them, and
@@ -261,7 +274,7 @@ by which credential, <code>RevokedBy</code>.</li>
 sandbox key to a conformance run, read first. <code>/llms.txt</code> and the MCP server’s instructions lead
 a POS to it.</li>
 </ul>
-<h3 id="changed-2"><a class="header" href="#changed-2">Changed</a></h3>
+<h3 id="changed-3"><a class="header" href="#changed-3">Changed</a></h3>
 <ul>
 <li><strong>POS</strong>: A customer’s receipt shows only the last 4 characters of the acquirer’s merchant id and
 terminal id.</li>
@@ -346,7 +359,7 @@ now asks again at once only after <code>not_accepted</code> or <code>no_answer</
 <code>Mw-Logo-Tag</code>, and a register with <code>GET /v1/register/logo</code>; <code>If-None-Match</code> gives <code>304</code> for an
 unchanged logo. The hosted sandbox answers both reads <code>404 not_found</code> for now.</li>
 </ul>
-<h3 id="changed-3"><a class="header" href="#changed-3">Changed</a></h3>
+<h3 id="changed-4"><a class="header" href="#changed-4">Changed</a></h3>
 <ul>
 <li><strong>POS</strong>: <code>idempotency_conflict</code>’s <code>Message</code> on <code>POST /v1/sales</code> now reads “The idempotency key
 names a different request.” Its code and status are unchanged.</li>
@@ -395,7 +408,7 @@ terminal scenario it names, and each terminal step’s <code>Instruction</code> 
 stay out, and lets <code>Claude-User</code>, an assistant fetching on a person’s request, read <code>/</code>,
 <code>/llms.txt</code> and <code>/docs/api/</code>.</li>
 </ul>
-<h3 id="changed-4"><a class="header" href="#changed-4">Changed</a></h3>
+<h3 id="changed-5"><a class="header" href="#changed-5">Changed</a></h3>
 <ul>
 <li><strong>POS, Terminal</strong>: Each page the sandbox serves opens with the release of its last change, and
 each of its sections changed since v0.2.0 names the release that changed it (23-Nov-2026). The
@@ -428,7 +441,7 @@ sale whose <code>SaleReferenceIdentification</code> has that shape is read by it
 <li><strong>POS, Terminal</strong>: <code>mw://world</code> read under a key unknown or expired answers with <code>data</code>
 naming <code>key_not_recognised</code> and how to get a new key (23-Nov-2026).</li>
 </ul>
-<h3 id="changed-5"><a class="header" href="#changed-5">Changed</a></h3>
+<h3 id="changed-6"><a class="header" href="#changed-6">Changed</a></h3>
 <ul>
 <li><strong>POS</strong>: Linking says to store a request’s <code>LinkIdentification</code> and go back to it after a
 restart, and <code>link_in_progress</code> covers the register’s own open request (22-Nov-2026). Its
@@ -496,7 +509,7 @@ to the nine terminals, with no <code>pos</code> server. <code>POST /sandbox/v1/c
 gives that register’s five-word code and re-pairs it, so it takes no sale until the app enrols.
 A <code>Side: pos</code> conformance run in that world judges the register’s own newest certificate.</li>
 </ul>
-<h3 id="changed-6"><a class="header" href="#changed-6">Changed</a></h3>
+<h3 id="changed-7"><a class="header" href="#changed-7">Changed</a></h3>
 <ul>
 <li><strong>POS</strong>: The key route’s <code>201</code> and <code>mw://world</code> name the world’s kind (22-Nov-2026). Both carry
 <code>Register</code>, <code>server</code> or <code>device</code>, and a device world’s <code>mw://world</code> its
@@ -509,7 +522,7 @@ a JSON object still gives a server’s world. <code>code_not_valid</code>’s <c
 <p>The published docs site’s build now gives the site the look of FUNDiMO’s main site, in a light
 theme and a dark one. The device walk now says which maker’s devices it is written for. No route,
 body, setting, job or migration changed.</p>
-<h3 id="changed-7"><a class="header" href="#changed-7">Changed</a></h3>
+<h3 id="changed-8"><a class="header" href="#changed-8">Changed</a></h3>
 <ul>
 <li><strong>POS, Terminal</strong>: The device walk, <code>mw://onboarding/device</code>, now says it is written for one
 maker’s devices (21-Nov-2026). The sandbox serves the new text, also at
@@ -540,7 +553,7 @@ middleware checks its shape and sends it on in the <code>Instruction</code>. A t
 passes it on, or ignores it, and one that checks frames against the published field list takes
 the new list.</li>
 </ul>
-<h3 id="changed-8"><a class="header" href="#changed-8">Changed</a></h3>
+<h3 id="changed-9"><a class="header" href="#changed-9">Changed</a></h3>
 <ul>
 <li><strong>POS</strong>: A POS’s rules stay in the OpenAPI document, each said once, on the operation, answer
 or field it governs (19-Nov-2026). ISO 20022’s definitions are in <a href="fields.json"><code>/docs/api/fields.json</code></a> and
@@ -704,7 +717,7 @@ was opened, so there is no <code>LoginReference</code> to name.</li>
 terminal spends one answer, and so does each restart of it. <code>sign_in_limited</code> still answers an
 ask within 60 seconds of the last answer.</li>
 </ul>
-<h3 id="changed-9"><a class="header" href="#changed-9">Changed</a></h3>
+<h3 id="changed-10"><a class="header" href="#changed-10">Changed</a></h3>
 <ul>
 <li><strong>Terminal</strong>: A terminal that does not know whether a payment was taken must find out
 (16-Nov-2026). It asks its host for the payment by the reference it stored, or reverses it and
@@ -828,7 +841,7 @@ screen.</li>
 in <code>serverInfo.version</code> and the first sentence of its <code>instructions</code>. Each host states it in
 <code>GET /v1/health</code>, as <code>Version</code>, and a report in <code>SandboxVersion</code>.</li>
 </ul>
-<h3 id="changed-10"><a class="header" href="#changed-10">Changed</a></h3>
+<h3 id="changed-11"><a class="header" href="#changed-11">Changed</a></h3>
 <ul>
 <li><strong>POS</strong>: A sale outlives a restart of the middleware (08-Nov-2026). The same <code>IdempotencyKey</code>
 after a restart answers the sale as it stands. <code>503 at_capacity</code> is gone, and

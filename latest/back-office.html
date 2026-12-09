@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-b8a1f959.js";
+            window.path_to_searchindex_js = "searchindex-c3080612.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.4.0, 05-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.5.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-your-back-office"><a class="header" href="#middleware-your-back-office">Middleware: your back office</a></h1>
-<p>Last changed in v1.4.0.</p>
+<p>Last changed in v1.5.0.</p>
 <p>This page is for the developer of a fleet’s or a POS vendor’s own <code>admin</code> server, and for the
 coding assistant beside them: how your back office lists and manages what the middleware trusts
 for your vendor. Your vendor’s own roles and state; your servers and your apps; for a fleet, its
@@ -848,7 +848,7 @@ POS vendor’s back office, in order, step 7), while the store accepts that vend
 accepted alias, so to stop it showing the store there, restrict the store’s accepted vendors to
 leave that vendor out (step 7).</p>
 <h3 id="9-take-the-store-live"><a class="header" href="#9-take-the-store-live">9. Take the store live</a></h3>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.5.0.</p>
 <p>A store takes sales only when it is <code>live</code>:</p>
 <pre><code class="language-sh">curl -s -X PUT "$MW/v1/merchant-stores/mst_.../state" \
   --cert admin-chain.pem --key admin.key \
@@ -927,7 +927,7 @@ that holds:</p>
 <tr><td><code>terminal_busy</code></td><td>A sale or a refund holds it</td><td>Send the check again once that ends</td></tr>
 <tr><td><code>terminal_offline</code></td><td>It is not connected to the instance that answered, or that instance has no room to queue it a frame</td><td>Look at the terminal, and send the check again</td></tr>
 <tr><td><code>not_ready</code></td><td>One of <code>sign_in_on</code>, <code>store_live</code>, <code>profile_set</code>, <code>key_attached</code> and <code>key_opens</code> is not <code>true</code></td><td>Read <code>Checks</code></td></tr>
-<tr><td><code>sign_in_limited</code></td><td>It has no answer left now, by the limits <code>sign_in_limited</code> tells in <a href="terminal.html"><code>/docs/api/terminal.md</code></a></td><td>Wait: 60 seconds at the middleware’s default settings, or the day</td></tr>
+<tr><td><code>sign_in_limited</code></td><td>It has no answer left now, by the limits <code>sign_in_limited</code> tells in <a href="terminal.html"><code>/docs/api/terminal.md</code></a></td><td>Wait: 10 seconds at the middleware’s default settings, or the day</td></tr>
 </tbody>
 </table>
 </div>
