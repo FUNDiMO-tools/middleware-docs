@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-c3080612.js";
+            window.path_to_searchindex_js = "searchindex-a200f707.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.5.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.6.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-the-terminal-contract"><a class="header" href="#middleware-the-terminal-contract">Middleware: the terminal contract</a></h1>
-<p>Last changed in v1.5.0. Its frames are at version 5, the last of this page’s own count, which
+<p>Last changed in v1.6.0. Its frames are at version 5, the last of this page’s own count, which
 numbers the frames of this page alone and ends at 5. From now on, the frames change with a
 release of the middleware, and that release is not this count. Read the release in
 <code>serverInfo.version</code> from the sandbox’s MCP server, or in <code>SandboxVersion</code> in a conformance
@@ -303,7 +303,7 @@ boot, may choose one instead. A listed terminal may connect once it is <code>pai
 sandbox, a seed pairs it. It must not be a card or account number: the middleware cannot detect one
 in it, and the id is logged.</p>
 <h2 id="connect"><a class="header" href="#connect">Connect</a></h2>
-<p>Changed in v1.4.0.</p>
+<p>Changed in v1.6.0.</p>
 <p><code>GET /v1/terminals/{POIIdentification}/connect</code> with a WebSocket upgrade (RFC 6455):
 <code>Connection: Upgrade</code>, <code>Upgrade: websocket</code>, <code>Sec-WebSocket-Version: 13</code> and a
 <code>Sec-WebSocket-Key</code>. Every message either way is a text frame holding one JSON object in
@@ -313,8 +313,8 @@ Close.</p>
 the upgrade, with the issuing certificate beside it, as <code>CertificateChain</code> gave them, and
 sends no <code>Authorization</code> header. The middleware’s own CA issues it when the terminal enrols:
 <code>POST /v1/enrol</code> with the <code>PairingCode</code> its listing showed, a CSR for a P-256 key the
-terminal made in its keystore, its <code>SerialNumber</code>, and its Android Key Attestation chain or
-its maker’s proof (<a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a>, step 6).
+terminal made in its keystore, its <code>SerialNumber</code>, and its Android Key Attestation chain, or
+none where FUNDiMO admits its fleet without attestation (<a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a>, step 6).
 A terminal’s code is five words of <a href="words.txt"><code>docs/api/words.txt</code></a>, such as
 <code>bronze.farm.loop.prism.tempo</code>, and <a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a> walks how an app reads
 them. The certificate names the terminal’s <code>POIIdentification</code>, which must be <code>paired</code>, and lasts
@@ -1089,7 +1089,7 @@ not ask again at once: the answer a first <code>not_accepted</code> or <code>no_
 next ask, a check’s or the terminal’s own. These waits are for the terminal’s own asks, and a
 <code>LoginCheck</code> that comes inside the 10 seconds is answered all the same (The check, below).</p>
 <h3 id="the-check-logincheck"><a class="header" href="#the-check-logincheck">The check: <code>LoginCheck</code></a></h3>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.6.0.</p>
 <p>The middleware to the terminal, only on a connection whose upgrade declared <code>LoginCheck</code> beside
 <code>SASQ</code> (Connect, above): sign in now, with no sale.</p>
 <pre><code class="language-json">{ "MessageType": "LoginCheck" }
@@ -1107,12 +1107,18 @@ next ask, a check’s or the terminal’s own. These waits are for the terminal�
 <p>Ignore any other key: a later version may add some.</p>
 <p><strong>When it comes.</strong> A <code>LoginCheck</code> comes only to a connection whose upgrade declared <code>LoginCheck</code>
 beside <code>SASQ</code>, when the store’s fleet or FUNDiMO checks the store’s sign-in naming the terminal,
-such as once the store’s key is set. The middleware sends it only where it could answer an ask
-then, and not where it reads a sale holding the terminal; one that comes in a payment is dropped
-(What the terminal does, below). A check counts as an ask: the ask it leads to
+such as once the store’s key is set, and when a register is linked to a terminal enrolled with no
+device proof (When it is linked, below). For a check, the middleware sends it only where it could
+answer an ask then, and not where it reads a sale holding the terminal; one that comes in a
+payment is dropped (What the terminal does, below). A check counts as an ask: the ask it leads to
 spends one of the terminal’s answers, so a sale just after a check whose sign-in gave no session,
 at a terminal that held none, can be answered <code>RJCT</code> with <code>AB11</code>, its own ask refused
 <code>sign_in_limited</code>, unless that check’s <code>FAIL</code> opened an answer.</p>
+<p><strong>When it is linked.</strong> A terminal enrolled with no device proof is answered a sign-in only while
+it is linked to a register (The two cases, below). When a register is linked to it, a
+<code>LoginCheck</code> comes once the link is made, on a connection that declared it, even where it reads
+a sale holding the terminal; one that comes in a payment is dropped, as ever. Where none comes,
+the terminal signs in at the first ask of its next connection.</p>
 <p><strong>What the terminal does.</strong> It drops a <code>LoginCheck</code>, and does nothing for it then or later, where
 a payment is in progress or its result is not yet known, where a person is signed in at it or
 partway through signing in, or where the connection it was read on has been replaced. It drops one
@@ -1137,10 +1143,12 @@ comes meanwhile it answers once the check’s sign-in has ended, as it answers a
 it then holds, with none as the sign-in path says, and where a person is signed in or partway, as
 at any other time.</p>
 <h3 id="the-two-cases-and-the-other-refusals"><a class="header" href="#the-two-cases-and-the-other-refusals">The two cases, and the other refusals</a></h3>
-<p>Changed in v1.5.0.</p>
-<p><strong>No credential at the store.</strong> The ask is refused <code>sign_in_not_available</code>, and a terminal signed
-out is normal: answer the sale <code>RJCT</code> with <code>AB11</code>, unless a person signs in at the terminal by its
-fleet’s own means, and ask no more on that connection unless a <code>LoginCheck</code> comes.</p>
+<p>Changed in v1.6.0.</p>
+<p><strong>No credential at the store, or no link.</strong> The ask is refused <code>sign_in_not_available</code>, and a
+terminal signed out is normal: answer the sale <code>RJCT</code> with <code>AB11</code>, unless a person signs in at the
+terminal by its fleet’s own means, and ask no more on that connection unless a <code>LoginCheck</code>
+comes. A terminal enrolled with no device proof is refused so until a register is linked to it
+(The check, above).</p>
 <p><strong>A credential attached.</strong> The terminal is woken, signs in with what it is sent, reports what
 its fleet’s payment system answered, and takes the sale.</p>
 <p>Answer a sale the terminal cannot start for want of a session <code>RJCT</code> with <code>AB11</code> (Which
@@ -1528,7 +1536,7 @@ holding one is refused whole as <code>unparseable_frame</code>, and its outcome 
 Never send them: cut a string between whole characters, never inside a surrogate pair.</li>
 </ul>
 <h2 id="refusal"><a class="header" href="#refusal">Refusal</a></h2>
-<p>Changed in v1.5.0.</p>
+<p>Changed in v1.6.0.</p>
 <p>The middleware to the terminal: the middleware could not take a frame. A dropped field is not refused, so
 it gets no frame: read the log, in Testing below.</p>
 <pre><code class="language-json">{ "MessageType": "Refusal", "ResponseReason": "invalid_result" }
@@ -1572,7 +1580,7 @@ connection, and one still waiting when the connection closes.</p>
 <tr><td><code>other_terminal</code></td><td>It names a sale held for another terminal</td><td>A bug: alert someone</td></tr>
 <tr><td><code>terminal_not_permitted</code></td><td>A well-formed outcome on a connection that may no longer hold its terminal: the terminal is not <code>paired</code>, or the credential it connected with is retired. The middleware did not take it, and its log keeps what the terminal said. A <code>LoginNeeded</code>, or a well-formed <code>LoginResponse</code>, on such a connection gets it too, and nothing is counted or written</td><td>Keep the outcome, close the connection, reconnect, and send it again. After a <code>LoginNeeded</code> or a <code>LoginResponse</code>, close the connection and reconnect with the backoff all the same (Reconnect, above), and after an ask, ask again once a connection is accepted</td></tr>
 <tr><td><code>recipient_key_invalid</code></td><td>A <code>LoginNeeded</code>’s <code>RecipientKey</code> cannot be used: it is absent or not an object, its <code>PublicKey</code> is not 65 bytes in base64url of a point on P-256, <code>0x04</code> first, or on a connection made with a certificate its <code>Signature</code> is absent, malformed or does not verify under the key of the certificate the connection presented. Nothing was counted (Signing in, above)</td><td>A bug: alert someone. Answer the sale <code>RJCT</code> with <code>AB11</code></td></tr>
-<tr><td><code>sign_in_not_available</code></td><td>The middleware holds no sign-in credential it can use for the terminal’s store: none is attached, the credential is removed, the store or its owner is not in a state to act, or sign-in is off on this middleware. A terminal signed out is normal. Nothing was counted</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, unless a person signs in at the terminal by its fleet’s own means, and ask no more on this connection unless a <code>LoginCheck</code> comes</td></tr>
+<tr><td><code>sign_in_not_available</code></td><td>The middleware holds no sign-in credential it can use for the terminal’s store: none is attached, the credential is removed, the store or its owner is not in a state to act, sign-in is off on this middleware, or the terminal, enrolled with no device proof, is linked to no register. A terminal signed out is normal. Nothing was counted</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, unless a person signs in at the terminal by its fleet’s own means, and ask no more on this connection unless a <code>LoginCheck</code> comes</td></tr>
 <tr><td><code>sign_in_limited</code></td><td>The terminal was answered a sign-in less than <code>MW_SIGNIN_INTERVAL_SECS</code> ago, 10 seconds at the middleware’s default settings, or has been answered <code>MW_SIGNIN_PER_DAY</code> times, 50 by default, in the day counted from that day’s first answer. Nothing was counted</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 10 seconds later</td></tr>
 <tr><td><code>sign_in_unavailable</code></td><td>The middleware could not answer the ask: its store did not answer or did not read as it should, the key service did not open the credential’s secret, or the answer could not be signed or sealed. Nothing was sent in clear. An ask whose secret could not be opened still counts toward the terminal’s limit. On a well-formed <code>LoginResponse</code>, its store did not answer or did not read as it should, and nothing of the report was written</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 10 seconds later. After a <code>LoginResponse</code>, go on as its <code>Response</code> says, without sending it again, and ask again no sooner than 10 seconds later</td></tr>
 </tbody>

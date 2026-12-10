@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-c3080612.js";
+            window.path_to_searchindex_js = "searchindex-a200f707.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.5.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.6.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-your-back-office"><a class="header" href="#middleware-your-back-office">Middleware: your back office</a></h1>
-<p>Last changed in v1.5.0.</p>
+<p>Last changed in v1.6.0.</p>
 <p>This page is for the developer of a fleet’s or a POS vendor’s own <code>admin</code> server, and for the
 coding assistant beside them: how your back office lists and manages what the middleware trusts
 for your vendor. Your vendor’s own roles and state; your servers and your apps; for a fleet, its
@@ -214,14 +214,14 @@ office’s file. An agent reads the same bytes through the sandbox’s MCP serve
 <p>It walks the first steps in the sandbox, where you can try them alone, then a fleet’s back office
 and a POS vendor’s, each in order, from the first server FUNDiMO lists for you on staging. It
 leaves out FUNDiMO’s own acts: listing a vendor and reading the vendor list, moving a vendor’s
-state, writing the allowed list, sandbox keys, voiding a store’s go-live, moving a store to
+state, admitting a fleet’s terminals without attestation, writing the allowed list, sandbox keys, voiding a store’s go-live, moving a store to
 another owner, reading a store’s events, and the list of sales. Where you need to know one of them
 exists, this page says what FUNDiMO does, and that you ask FUNDiMO for it.</p>
 <p>Every path is under <code>/v1</code>. Every body is one JSON object in UTF-8, at most 65,536 bytes, and
 field names are the middleware’s own, in PascalCase. A field the route does not name is refused
 <code>400 unknown_field</code>.</p>
 <h2 id="before-you-start-fundimo-lists-your-first-server"><a class="header" href="#before-you-start-fundimo-lists-your-first-server">Before you start: FUNDiMO lists your first server</a></h2>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.6.0.</p>
 <p>On staging your back office starts with one human act, and it is FUNDiMO’s: FUNDiMO lists your
 vendor’s first server, an <code>admin</code> one, and gives you its pairing code once: 16 characters of
 Crockford base32 in four groups of 4, valid 15 minutes and for one use. Ask FUNDiMO for it. The
@@ -260,7 +260,8 @@ answer names it as <code>OwnerVendor</code>, and your first register’s as <cod
 </code></pre>
 <p><code>Roles</code> holds <code>fleet</code>, <code>pos</code> or both. <code>State</code> is <code>active</code> or <code>suspended</code>, which FUNDiMO alone
 moves. <code>suspended</code> refuses your vendor’s writes and its sales, and the sales of every store it
-owns, while its reads answer as before, this one among them.</p>
+owns, while its reads answer as before, this one among them. A fleet whose terminals FUNDiMO
+admits without attestation also holds <code>UnattestedTerminals</code> (An attestation mark, below).</p>
 <p>FUNDiMO may also create a store for your fleet, or list a register for your POS vendor. Each
 shows in your own listings beside your own, naming your vendor.</p>
 <h2 id="trying-it-in-the-sandbox"><a class="header" href="#trying-it-in-the-sandbox">Trying it in the sandbox</a></h2>
@@ -965,7 +966,7 @@ you never made:</p>
 the terminal is refused, and a sale already in flight is untouched. The terminal is unbound, so a
 register linking at its store may be shown it again.</p>
 <h3 id="11-re-pair-suspend-or-remove-a-terminal"><a class="header" href="#11-re-pair-suspend-or-remove-a-terminal">11. Re-pair, suspend or remove a terminal</a></h3>
-<p>Added in v1.0.0.</p>
+<p>Changed in v1.6.0.</p>
 <p>A fresh code, which also re-pairs a <code>paired</code> terminal, takes no body, so send it with
 <code>Content-Length: 0</code>:</p>
 <pre><code class="language-sh">curl -s -X POST "$MW/v1/terminals/poi_.../pairing-code" \
@@ -974,7 +975,9 @@ register linking at its store may be shown it again.</p>
 </code></pre>
 <p>The answer is <code>201</code>, with a new <code>PairingCode</code>. A re-pair sends the terminal back to <code>listed</code>: its
 certificates are retired and its connection closes within <code>MW_WS_PING_SECS</code>, so a new key needs a
-person’s act, and its binding stands.</p>
+person’s act, and its binding stands, unless the terminal then enrols marked (An attestation
+mark, below): that enrolment ends its binding, and staff link it again at the counter
+(<a href="linking.html"><code>/docs/api/linking.md</code></a>).</p>
 <p><code>PUT /v1/terminals/{POIIdentification}/state</code> suspends a terminal, <code>{"State":"suspended"}</code>,
 resumes it, <code>{"State":"paired"}</code>, or removes it, <code>{"State":"removed"}</code>:</p>
 <pre><code class="language-sh">curl -s -X PUT "$MW/v1/terminals/poi_.../state" \
@@ -1263,9 +1266,10 @@ each with who registered it in <code>CreatedBy</code>:</p>
 </code></pre>
 <p>It lists every app identity of your vendor’s, those FUNDiMO registered for it among them.</p>
 <h3 id="the-allowed-list-read"><a class="header" href="#the-allowed-list-read">The allowed list, read</a></h3>
-<p>Changed in v1.4.0.</p>
+<p>Changed in v1.6.0.</p>
 <p>A device enrols on a <code>live</code> middleware only if a row of the allowed list admits what it attests,
-unless the middleware is set to mark: that one admits it, and marks the certificate <code>model</code>. The
+unless it is a payment terminal of a fleet FUNDiMO admits without attestation: the middleware
+admits it, and marks the certificate <code>model</code> (An attestation mark, below). The
 list is FUNDiMO’s operator’s: it starts empty, and the operator alone writes it. Ask FUNDiMO to
 allow your device’s model, for your vendor or for every vendor. Your <code>admin</code> server reads the
 rows that apply to your vendor’s devices, those naming no vendor and those naming yours:</p>
@@ -1285,12 +1289,13 @@ holding a kind a later version adds validates. Ignore a row of a kind you do not
 <h2 id="certificates"><a class="header" href="#certificates">Certificates</a></h2>
 <p>Added in v1.0.0.</p>
 <h3 id="enrolling"><a class="header" href="#enrolling">Enrolling</a></h3>
-<p>Changed in v1.4.0.</p>
+<p>Changed in v1.6.0.</p>
 <p>Each principal listed with a <code>PairingCode</code>, a terminal, a register on a device or a server,
 spends it once for its first certificate. The code is the credential, so the call carries no
 other: no certificate and no <code>Authorization</code> header. It sends a CSR for a P-256 key it made and
-keeps, and a device also sends its <code>SerialNumber</code> and its key attestation chain, or a payment
-terminal its maker’s proof (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 6). Your <code>admin</code> server enrolled
+keeps, and a device also sends its <code>SerialNumber</code> and its key attestation chain, or, for a
+payment terminal of a fleet FUNDiMO admits without attestation, the chain it has or none
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 6). Your <code>admin</code> server enrolled
 so, and so does each server it lists, here with its CSR in <code>admin.csr</code>:</p>
 <pre><code class="language-sh"># The code is a secret: read it, so it stays out of the shell's history.
 read -r -s -p 'Pairing code: ' CODE; echo
@@ -1476,20 +1481,29 @@ the sale. A sale open on a removed terminal, or on a re-paired one that never en
 <code>UNKN</code>, and a payment may exist that no sale records. The middleware is not the record of a
 payment: FUNDiMO reconciles such a sale against the acquirer’s record.</p>
 <h3 id="an-attestation-mark"><a class="header" href="#an-attestation-mark">An attestation mark</a></h3>
-<p>Added in v1.0.0.</p>
-<p>A middleware set to mark issues a device’s certificate though the device’s key attestation
-failed, and records on it which checks failed. Only FUNDiMO’s staging middleware can be set so.
-Production refuses such a device, as every <code>live</code> middleware not set to mark does, and a sandbox
-marks nothing. A mark grants nothing and stops nothing: a marked terminal or register connects,
-links, sells and renews as any other.</p>
+<p>Changed in v1.6.0.</p>
+<p>A <code>live</code> middleware refuses a device whose key attestation fails, but for a payment terminal of a
+fleet FUNDiMO admits without attestation: it issues that terminal its certificate all the same
+and records on it which checks failed, its mark. FUNDiMO admits a fleet’s terminals, or ends the
+admission, one fleet at a time, on staging as on production: ask FUNDiMO for it. Your vendor’s
+entry, <code>GET /v1/vendors/{VendorIdentification}</code>, holds <code>UnattestedTerminals</code> while the admission
+stands: <code>Since</code>, when FUNDiMO admitted your terminals, and <code>By</code>, who did. A register is never
+admitted so, and a sandbox marks nothing. A mark grants nothing else: a marked terminal connects,
+links, sells and renews as any other, but it is answered a sign-in only while it is linked to a
+register (<a href="terminal.html"><code>/docs/api/terminal.md</code></a>, The two cases), and its enrolment on a new code, after a
+re-pair, ends its binding (11. Re-pair, suspend or remove a terminal, above).</p>
 <p>A terminal’s or a register’s entry holds <code>Attestation</code> when its newest certificate is marked: its
 <code>State</code>, <code>failed</code>; <code>FailedChecks</code>, the checks the attestation failed, each once; and <code>Since</code>, when
 the device’s current unbroken run of marked certificates began. A certificate’s entry holds the
 first two. The checks are <code>chain</code>, <code>root</code>, <code>dates</code>, <code>revoked</code>, <code>hardware</code>, <code>boot</code>, <code>app_debug</code> and
 <code>model</code>, or <code>chain_missing</code> alone where the device sent no chain; <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a>
-says what each is. A middleware set back to refuse ends no certificate: a marked device works on
-the certificate it holds until its <code>NotAfter</code>, and its next renewal is refused unless its
-attestation passes every check. A re-pair or a removal stops it at once.</p>
+says what each is. An admission ended ends no certificate: a marked terminal works on the
+certificate it holds until its <code>NotAfter</code> and keeps renewing, each renewal marked by the checks
+it fails, until one fails none: that one is issued unmarked, and from then on the terminal renews
+as a device that passed. Once the admission has ended, a new enrolment of a terminal whose
+attestation fails is refused <code>403</code> by the first check it fails (Refusals, below). A marked
+register’s next renewal is refused unless its attestation then passes every check. A re-pair or a
+removal stops a marked device at once.</p>
 <h2 id="when-fundimo-suspends-your-vendor-or-cancels-a-go-live"><a class="header" href="#when-fundimo-suspends-your-vendor-or-cancels-a-go-live">When FUNDiMO suspends your vendor, or cancels a go-live</a></h2>
 <p>Added in v1.0.0.</p>
 <p>FUNDiMO alone suspends a vendor and makes it <code>active</code> again, and its registers then sell as before.
@@ -1528,7 +1542,7 @@ it held before. Then:</p>
 <p>FUNDiMO gives no notice of either through the middleware. <code>403 not_permitted</code> is one code for every
 reason, so your code cannot tell a suspension from another refusal: ask FUNDiMO.</p>
 <h2 id="refusals"><a class="header" href="#refusals">Refusals</a></h2>
-<p>Changed in v1.4.0.</p>
+<p>Changed in v1.6.0.</p>
 <p>Each refusal the middleware gives has the body
 <code>{ "Error": { "Code": "...", "Message": "...", "Fields": [] } }</code>, and nothing was done. On
 <code>POST /v1/enrol</code>, the edge in front of a hosted middleware may also refuse, with a <code>429</code> of its
@@ -1562,8 +1576,8 @@ likewise: <code>POST /v1/allowed-models</code>, the operator’s, answers your <
 <tr><td><code>403</code></td><td><code>certificate_retired</code></td><td>A client certificate retired, because a newer one of the identity is in use. Retry on the newer one</td></tr>
 <tr><td><code>403</code></td><td><code>certificate_revoked</code></td><td>A client certificate revoked, with every live certificate of its identity. Stop: the identity needs a new code and a new key (Revoking a certificate, above)</td></tr>
 <tr><td><code>403</code></td><td><code>code_not_valid</code></td><td>On <code>POST /v1/enrol</code>: the code is wrong, unknown, expired or spent, the serial is not the listing’s, or the vendor is suspended</td></tr>
-<tr><td><code>403</code></td><td><code>attestation_failed</code>, <code>app_identity_unknown</code>, <code>model_not_allowed</code></td><td>On a device’s enrolment or renewal: its attestation chain fails a check, names an app not registered, or attests a device the allowed list does not admit. Or a terminal’s maker’s proof fails a check, <code>model_not_allowed</code> where FUNDiMO holds no device authority key that signed its certificate</td></tr>
-<tr><td><code>403</code></td><td><code>device_key_changed</code></td><td>On a terminal’s enrolment or renewal: its maker’s proof is by another device key than the one on record. A device whose key changed is a new terminal: remove the terminal and list the device again, and it enrols with the new listing’s code</td></tr>
+<tr><td><code>403</code></td><td><code>attestation_failed</code>, <code>app_identity_unknown</code>, <code>model_not_allowed</code></td><td>On a device’s enrolment or renewal: its attestation chain fails a check, names an app not registered, or attests a device the allowed list does not admit. For a payment terminal of a fleet FUNDiMO admits without attestation, a check that still refuses (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the middleware admits)</td></tr>
+<tr><td><code>403</code></td><td><code>device_key_changed</code></td><td>On a terminal’s enrolment or renewal: the terminal has a device key on record, and signed with another. A device whose key changed is a new terminal: remove the terminal and list the device again, and it enrols with the new listing’s code</td></tr>
 <tr><td><code>403</code></td><td><code>challenge_not_valid</code></td><td>On a device’s renewal: no challenge of its certificate’s was live, or its chain was made with another</td></tr>
 <tr><td><code>404</code></td><td><code>not_found</code></td><td>No row holds the id, or the caller may not see it</td></tr>
 <tr><td><code>409</code></td><td><code>too_many_keys</code></td><td>A third server of one scope</td></tr>

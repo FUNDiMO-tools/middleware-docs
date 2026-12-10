@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-c3080612.js";
+            window.path_to_searchindex_js = "searchindex-a200f707.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.5.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.6.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-linking-a-register-to-a-terminal"><a class="header" href="#middleware-linking-a-register-to-a-terminal">Middleware: linking a register to a terminal</a></h1>
-<p>Last changed in v1.2.0.</p>
+<p>Last changed in v1.6.0.</p>
 <p>This is the walk for a POS vendor linking a register to a payment terminal at the counter, and
 for whoever writes the screen staff see while they do it. A register is one till of a POS: an
 app on a device, or a name a vendor’s server gives. Linking binds it to a terminal of the store
@@ -428,6 +428,7 @@ server naming one, for the register’s own screen:</p>
 <p><code>Connected</code> is for a screen, not a gate: a sale to a terminal not connected is refused
 <code>409 terminal_offline</code> in any case.</p>
 <h2 id="unlinking-delete-v1linkspoiidentification"><a class="header" href="#unlinking-delete-v1linkspoiidentification">Unlinking: <code>DELETE /v1/links/{POIIdentification}</code></a></h2>
+<p>Changed in v1.6.0.</p>
 <p>The register’s own unlink button ends its binding to a terminal, named by the terminal’s
 <code>POIIdentification</code>, not by a request’s id:</p>
 <pre><code class="language-sh">curl -s -X DELETE "$MW/v1/links/poi_..." \
@@ -439,7 +440,11 @@ in flight is untouched. The terminal is unbound, so a register linking at its st
 a word on it again. A terminal not bound to the caller is <code>404 not_found</code>. Once a register’s
 last binding ends it sits at no store, and may link at another.</p>
 <p>A terminal removed, or a register removed, ends its bindings as well. A re-pair ends none,
-because the device and its serial are the same.</p>
+because the device and its serial are the same, but for one case: a payment terminal enrolled
+marked on its new code (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the middleware admits)
+loses its bindings at that enrolment. The register’s next sale naming it is refused, its unlink
+is <code>404 not_found</code>, and the request that linked them, asked again, is <code>410 link_expired</code>. Staff
+link the register to it again at the counter, by the word it shows.</p>
 <h2 id="what-a-stores-fleet-owner-can-do"><a class="header" href="#what-a-stores-fleet-owner-can-do">What a store’s fleet owner can do</a></h2>
 <p>Changed in v1.2.0.</p>
 <p>The fleet owner that listed a store’s terminals sees each with the register and the vendor bound

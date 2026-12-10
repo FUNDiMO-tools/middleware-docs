@@ -59,7 +59,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-c3080612.js";
+            window.path_to_searchindex_js = "../searchindex-a200f707.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-569a1823.js"></script>
@@ -199,7 +199,7 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.5.0, 10-Dec-2026 · <a href="../../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.6.0, 10-Dec-2026 · <a href="../../versions.html">all releases</a></p>
 
 <p>This guide is also a PDF, to print or keep: <a href="fundimo-middleware-integration-guide-fleet.pdf">fundimo-middleware-integration-guide-fleet.pdf</a>.</p>
 <div class="mw-guide">
@@ -312,7 +312,7 @@
 <li>FUNDiMO's own CA issues it at <code>POST /v1/enrol</code>. The terminal shows three things. The pairing code proves that an authorised person is at the device now. The serial number is the one that its listing holds. The Android Key Attestation chain proves that the private key is in hardware. It also proves an unmodified device of an allowed model, and the app that you registered.</li>
 <li>The private key is in the Android keystore, and never goes out of it.</li>
 <li>The certificate names the kind of environment, <code>live</code> or <code>sandbox</code>, the role and your terminal's <code>POIIdentification</code>. Staging and production are both <code>live</code>. Your terminal presents it at the TLS handshake of its WebSocket upgrade. FUNDiMO identifies the terminal from the certificate only.</li>
-<li>It renews with a new private key and a new attestation. Thus a device proves its state again every 15 days. A device that is rooted after it enrolled loses its identity within one life of a certificate. Staging can mark such a device instead.</li>
+<li>It renews with a new private key and a new attestation. Thus a device proves its state again every 15 days. A device that is rooted after it enrolled loses its identity within one life of a certificate. A terminal that enrolled marked keeps renewing instead, each renewal marked by the checks it fails, until one fails none: that one is issued unmarked, and from then on the terminal renews as a device that passed (<a href="#s-app">step 2.1</a>).</li>
 <li>After a renewal, the old certificate stays valid until the first use of the new one, and for one hour after it, by default. FUNDiMO then refuses the old one with <code>403 certificate_retired</code>.</li>
 </ul>
 <p>Your back office's <code>admin</code> server has a certificate too, as a POS server does. It reaches the Operator API of your own vendor: your stores, terminals, servers and app identities.</p>
@@ -739,7 +739,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <tr><td><strong>Address</strong></td><td><code>MW=https://mw.staging.fundimo.com.au</code></td><td><code>MW=https://mw.fundimo.com.au</code></td></tr>
 <tr><td><strong>For</strong></td><td>Tests with your real terminals, on test cards only. Never use a real card</td><td>Real merchants</td></tr>
 <tr><td><strong>You need</strong></td><td>Your terminal fleet, at a store that you list</td><td>Your terminal fleet, at your merchants' stores</td></tr>
-<tr><td><strong>Attestation</strong></td><td>Checked. Staging can mark a device that fails, and not refuse it</td><td>Checked. FUNDiMO refuses a device that fails, and never marks it</td></tr>
+<tr><td><strong>Attestation</strong></td><td>Checked. FUNDiMO refuses a device that fails, unless it admits your terminals without attestation</td><td>Checked, as on staging. An admission on staging does not carry over</td></tr>
 </tbody>
 </table>
 <p><strong>How enrolment fits together:</strong></p>
@@ -756,7 +756,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <p><strong>Before staging.</strong> Compare staging's release with your report's <code>SandboxVersion</code>. Staging's release is <code>Version</code> in the response to <code>GET $MW/v1/health</code>. The two releases can be different for a time. Select staging in your app before the terminal's first enrolment there. On a device that was in the sandbox, clear the app's data first.</p>
 <p><strong>Then production.</strong> When your terminals take test payments for staging's registers (<a href="#linking">section 3</a>), you are ready for real merchants. Do this section and section 3 again, with <code>MW</code> set to production's address. A device enrols in production only with production selected in its app before its first enrolment there. If the device was on staging, a person first clears the app's data.</p>
 <h3 id="s-app">2.1 Register your app, and get your device models allowed</h3>
-<p>FUNDiMO, or your own <code>admin</code> server, registers your app in the environment. Use <code>POST /v1/vendors/{VendorIdentification}/app-identities</code>, with the body of <a href="#s-enrol-sandbox">step 1.10</a> and an <code>IdempotencyKey</code> in it, as in <a href="#s-list">step 2.2</a>. The sandbox's <code>POST /sandbox/v1/app-identities</code> does not accept that key. This call is in <code>openapi-admin.yaml</code>, your back office's file. The digest is of the certificate that signed the app as the device has it. If a store signs your app again, the digest is of the store's certificate. Register each signing certificate. Register a debug build separately. Staging and production refuse a debug build or mark it, as below.</p>
+<p>FUNDiMO, or your own <code>admin</code> server, registers your app in the environment. Use <code>POST /v1/vendors/{VendorIdentification}/app-identities</code>, with the body of <a href="#s-enrol-sandbox">step 1.10</a> and an <code>IdempotencyKey</code> in it, as in <a href="#s-list">step 2.2</a>. The sandbox's <code>POST /sandbox/v1/app-identities</code> does not accept that key. This call is in <code>openapi-admin.yaml</code>, your back office's file. The digest is of the certificate that signed the app as the device has it. If a store signs your app again, the digest is of the store's certificate. Register each signing certificate. Register a debug build separately. Staging and production refuse a debug build.</p>
 <p>On staging and production, FUNDiMO checks the attestation chain:</p>
 <ul>
 <li>It goes to one of Google's attestation roots.</li>
@@ -765,7 +765,8 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <li>The app is the one that you registered.</li>
 <li>The device is on FUNDiMO's allowed list, by its attested brand and model, its firmware's boot key, or the two.</li>
 </ul>
-<p>FUNDiMO refuses a device that fails, or a debug build. Staging can mark it instead. <code>onboarding-device.md</code>, "Which devices the middleware admits", gives the details. The allowed list starts empty. Thus ask FUNDiMO to allow your models before the first enrolment (<a href="#help">Get help</a>).</p>
+<p>FUNDiMO refuses a device that fails, or a debug build. <code>onboarding-device.md</code>, "Which devices the middleware admits", gives the details. The allowed list starts empty. Thus ask FUNDiMO to allow your models before the first enrolment (<a href="#help">Get help</a>).</p>
+<p><strong>Terminals that cannot pass.</strong> FUNDiMO can admit your fleet's terminals without attestation, on staging and on production, each on its own. Ask FUNDiMO before the first enrolment. Your vendor's entry then shows <code>UnattestedTerminals</code>. FUNDiMO still refuses a chain that was not made for the call, its private key and your app, and marks each terminal's certificate with the checks that failed. A marked terminal signs in to your payment system only while a register is linked to it. Before that, FUNDiMO answers its sign-in with <code>sign_in_not_available</code>. When a register is linked to it, it signs in at once, or on its next connection. A marked terminal that enrols with a new pairing code loses its link, and staff link it again at the counter (<a href="#s-words">step 3.1</a>).</p>
 <h3 id="s-list">2.2 List each terminal at its store, and get its pairing code</h3>
 <p>Your <code>admin</code> server presents its own certificate. FUNDiMO lists your first server, and it enrols as <code>onboarding-server.md</code> shows. You cannot get its pairing code in a different way: ask FUNDiMO for it (<a href="#help">Get help</a>). The calls of these steps are in <code>openapi-admin.yaml</code>.</p>
 <p>Each call of your <code>admin</code> server that makes an object has an <code>IdempotencyKey</code> in its body. You select the key: 8 to 64 letters, digits and <code>. _ : / -</code>, for example a UUID. Use a new key for each object. If you get no response, or <code>503</code>, send the same call again with the same key. If the first call made the object, FUNDiMO responds <code>200</code> with that object, and does not make a second object. That response has no pairing code: for a terminal, get a new pairing code as below. If the first call made nothing, FUNDiMO makes the object now. A body without the key gets <code>400 missing_field</code>. FUNDiMO keeps each key for 24 hours.</p>
@@ -783,7 +784,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <div>Response: <code>201</code>, with the terminal's id and its pairing code:</div>
 <pre><code data-lang="json">{ <span style="color: #4b69c6">"</span><span style="color: #4b69c6">POIIdentification</span><span style="color: #4b69c6">"</span>: <span style="color: #198810">"</span><span style="color: #198810">poi_...</span><span style="color: #198810">"</span>, <span style="color: #4b69c6">"</span><span style="color: #4b69c6">SerialNumber</span><span style="color: #4b69c6">"</span>: <span style="color: #198810">"</span><span style="color: #198810">SN-0001</span><span style="color: #198810">"</span>, <span style="color: #4b69c6">"</span><span style="color: #4b69c6">State</span><span style="color: #4b69c6">"</span>: <span style="color: #198810">"</span><span style="color: #198810">listed</span><span style="color: #198810">"</span>,
   <span style="color: #4b69c6">"</span><span style="color: #4b69c6">PairingCode</span><span style="color: #4b69c6">"</span>: <span style="color: #198810">"</span><span style="color: #198810">bronze.farm.loop.prism.tempo</span><span style="color: #198810">"</span> }</code></pre>
-<div>The pairing code is five different words of FUNDiMO's word list, in lower case and joined by dots, for example <code>bronze.farm.loop.prism.tempo</code>. It is valid for 15 minutes and for one use. FUNDiMO shows it one time only. It is a secret. Give it to the installer by a path that nobody else reads. To get a new pairing code, use <code>POST /v1/terminals/{POIIdentification}/pairing-code</code>. Send no body, with <code>Content-Length: 0</code>, as for a cancel (<a href="#s-abort">step 1.9</a>). On a terminal that has enrolled, a new pairing code re-pairs it, in the pages' word. FUNDiMO then refuses its certificate with <code>403 not_permitted</code> until it enrols with the new pairing code. Its link to a register stays.</div>
+<div>The pairing code is five different words of FUNDiMO's word list, in lower case and joined by dots, for example <code>bronze.farm.loop.prism.tempo</code>. It is valid for 15 minutes and for one use. FUNDiMO shows it one time only. It is a secret. Give it to the installer by a path that nobody else reads. To get a new pairing code, use <code>POST /v1/terminals/{POIIdentification}/pairing-code</code>. Send no body, with <code>Content-Length: 0</code>, as for a cancel (<a href="#s-abort">step 1.9</a>). On a terminal that has enrolled, a new pairing code re-pairs it, in the pages' word. FUNDiMO then refuses its certificate with <code>403 not_permitted</code> until it enrols with the new pairing code. Its link to a register stays, unless it then enrols marked (<a href="#s-app">step 2.1</a>).</div>
 <div>
 <div>Refusals</div>
 <table>

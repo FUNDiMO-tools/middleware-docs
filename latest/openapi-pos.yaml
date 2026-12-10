@@ -1,6 +1,6 @@
 openapi: '3.1.0'
 info:
-  title: 'Middleware v1.5.0: what a POS calls'
+  title: 'Middleware v1.6.0: what a POS calls'
   version: '1.0.0'
   summary: The relay between a point of sale, a payment terminal and FUNDiMO.
   description: |-
@@ -709,10 +709,10 @@ paths:
               word, or a server's wrong first 6 characters, finds no row.
             - `attestation_failed`: the device's chain fails a check of the chain, its root, its
               dates, revocation, the extension, the key, the hardware, the challenge or the boot
-              state, or does not parse, or a device on a `live` middleware sent none. A middleware
-              set to mark admits a device whose chain fails only checks it records, and one that
-              sent none, and marks its certificate with those checks, or `chain_missing`
-              (`DeviceAttestation`).
+              state, or does not parse, or a device on a `live` middleware sent none, but a terminal
+              of a fleet admitted without attestation. That terminal, as a device on a middleware
+              set to mark, is admitted where its chain fails only checks it records or it sent none,
+              its certificate marked with those checks or `chain_missing` (`DeviceAttestation`).
             - `app_identity_unknown`: the app the chain names is not registered for the vendor and
               the principal's role, or more than one app shares the key.
             - `model_not_allowed`: no row of the allowed list admits what the device attests.
@@ -874,12 +874,13 @@ paths:
               or on the holder's newest, stop and tell a person: something else holds a newer one;
               revoked, stop, keep any outcome and tell a person.
             - `challenge_not_valid`: a device's renewal came when no challenge of this
-              certificate's was live, with a chain or, in the sandbox and on a middleware set to
-              mark, without one; or its chain was made with another. Ask a new challenge, and
-              make a new key with it.
-            - `attestation_failed`, `app_identity_unknown` and `model_not_allowed`: the device's
-              chain is refused as at enrolment. The current certificate stays good until its
-              `NotAfter`, and the middleware writes a `WARNING` naming the device.
+              certificate's was live, with a chain or, in the sandbox, on a middleware set to mark
+              and for a terminal whose certificate is marked `failed`, without one; or its chain
+              was made with another. Ask a new challenge, and make a new key with it.
+            - `attestation_failed`, `app_identity_unknown` and `model_not_allowed`: as at enrolment,
+              but by the certificate presented, not the fleet: a terminal whose certificate is
+              marked `failed` renews as on a middleware set to mark. The current certificate stays
+              good until its `NotAfter`, and the middleware writes a `WARNING` naming the device.
             - `device_key_changed`: as at enrolment. Keep the current certificate until its
               `NotAfter`, and stop renewing.
           content:
@@ -2275,7 +2276,7 @@ components:
                   type: string
                 AttestationChain:
                   type: 'null'
-      description: What `POST /v1/enrol` takes, a field sent as `null` read as absent. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, or a terminal its `DeviceCertificate` and `DeviceSignature` together in the chain's place, and a server sends none of them.
+      description: What `POST /v1/enrol` takes, a field sent as `null` read as absent. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, which a terminal of a fleet admitted without attestation may leave out, or a terminal its `DeviceCertificate` and `DeviceSignature` together in the chain's place, and a server sends none of them.
       properties:
         PairingCode:
           type: string
@@ -2300,7 +2301,7 @@ components:
           maxLength: 49152
           x-sent-by: vendor
           description: >-
-            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required of a device on a `live` middleware that sends no device proof, and checked when a sandbox is offered one.
+            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required on `live` of a device with no device proof, but a terminal of a fleet admitted without attestation; checked when a sandbox is offered one.
         DeviceCertificate:
           type: [string, 'null']
           maxLength: 8192
@@ -2343,7 +2344,7 @@ components:
                   type: string
                 AttestationChain:
                   type: 'null'
-      description: What renewal takes, a field sent as `null` read as absent. A device on `live` sends `AttestationChain`, or a terminal `DeviceCertificate` and `DeviceSignature` together in its place, and a server none.
+      description: What renewal takes, a field sent as `null` read as absent. A device on `live` sends `AttestationChain`, which a terminal whose certificate is marked `failed` may leave out, renewing as on a middleware set to mark whatever its fleet's admission now is, or a terminal `DeviceCertificate` and `DeviceSignature` together in its place, and a server none.
       properties:
         CertificateSigningRequest:
           type: string

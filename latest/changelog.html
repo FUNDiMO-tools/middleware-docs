@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-c3080612.js";
+            window.path_to_searchindex_js = "searchindex-a200f707.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,13 +199,21 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.5.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.6.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="what-changed"><a class="header" href="#what-changed">What changed</a></h1>
+<h2 id="v160-10-dec-2026"><a class="header" href="#v160-10-dec-2026">v1.6.0 (10-Dec-2026)</a></h2>
+<p>FUNDiMO can admit a fleet’s payment terminals without a device attestation, one fleet at a time.</p>
+<h3 id="added"><a class="header" href="#added">Added</a></h3>
+<ul>
+<li><strong>Terminal, POS, Admin, Operator</strong>: FUNDiMO can admit a fleet’s payment terminals in production
+without a device attestation, one fleet at a time, at
+<code>PUT /v1/vendors/{VendorIdentification}/unattested-terminals</code>. Each is marked on its certificate,
+as on staging, and the fleet sees the admission on its vendor entry. A marked terminal signs in
+once it is linked to a register, and a re-pair ends its link.</li>
+</ul>
 <h2 id="v150-10-dec-2026"><a class="header" href="#v150-10-dec-2026">v1.5.0 (10-Dec-2026)</a></h2>
-<p>The operator can hold production’s relay during a restore of its store. A POS, a terminal or a back
-office meets <code>503 store_unavailable</code> meanwhile, which it already retries. A terminal is answered
-more sign-ins a day, and sooner after its last.</p>
+<p>A terminal is answered more sign-ins a day, and sooner after its last.</p>
 <h3 id="changed"><a class="header" href="#changed">Changed</a></h3>
 <ul>
 <li><strong>Terminal, Operator</strong>: A terminal can be answered 50 sign-ins a day, up from 24. It is the new
@@ -218,7 +226,7 @@ down from 60. It is the new default of <code>MW_SIGNIN_INTERVAL_SECS</code>. Aft
 <h2 id="v140-05-dec-2026"><a class="header" href="#v140-05-dec-2026">v1.4.0 (05-Dec-2026)</a></h2>
 <p>A terminal can enrol and renew with a proof made by its own device key, which its maker certified.
 A POS vendor reads the stores a fleet set up for it.</p>
-<h3 id="added"><a class="header" href="#added">Added</a></h3>
+<h3 id="added-1"><a class="header" href="#added-1">Added</a></h3>
 <ul>
 <li><strong>Terminal, Admin</strong>: A terminal can enrol and renew with a proof made by its own device key, which
 its maker certified, in place of an Android attestation: it sends <code>DeviceCertificate</code> and
@@ -255,7 +263,7 @@ the device before you list devices. The sandbox serves the new text, also at
 <p>A certificate can now be revoked, from your own back office or by FUNDiMO. A store’s logo is set
 from your back office, and the sandbox serves it. A POS reads one page first, and the environments
 page names production.</p>
-<h3 id="added-1"><a class="header" href="#added-1">Added</a></h3>
+<h3 id="added-2"><a class="header" href="#added-2">Added</a></h3>
 <ul>
 <li><strong>POS, Terminal, Admin</strong>: Production on the environments page, <code>mw://environments</code>: its base
 URL, and the steps from staging to it. Each published OpenAPI file lists it among its servers.</li>
@@ -321,7 +329,7 @@ may send 60 writes a minute. Without a key, <code>POST /v1/registers</code> and 
 terminal, a server, an app identity and a sign-in credential are <code>400 missing_field</code>. Past the
 limit a write is <code>429 write_rate</code>: wait the seconds its <code>Retry-After</code> gives, then send it again.</li>
 </ul>
-<h3 id="added-2"><a class="header" href="#added-2">Added</a></h3>
+<h3 id="added-3"><a class="header" href="#added-3">Added</a></h3>
 <ul>
 <li><strong>Admin, Operator</strong>: A fleet’s sign-in profile, set with <code>PUT /v1/vendors/{VendorIdentification}/signin-profile</code> and read with <code>GET</code> on it. Every key pair of
 the fleet signs under it.</li>
@@ -391,7 +399,7 @@ terminal’s application when either step’s <code>Note</code> says to, as its 
 that keeps the connection it held, or connects again before that <code>Note</code>, is sent no sale and
 fails the step.</li>
 </ul>
-<h3 id="added-3"><a class="header" href="#added-3">Added</a></h3>
+<h3 id="added-4"><a class="header" href="#added-4">Added</a></h3>
 <ul>
 <li><strong>POS, Terminal</strong>: The sandbox serves what changed in each release, newest first, as
 <code>mw://changes</code> and at <code>/docs/api/changes.md</code>, and <code>/llms.txt</code> and <code>mw://start</code> point to it
@@ -425,7 +433,7 @@ holds no credential is refused <code>sign_in_not_available</code> before any lim
 sale carries references of its own. A sandbox code can now make its certificate due for renewal at
 once. The sandbox’s MCP server now says more: a terminal’s sign-in lines, how long a run is kept,
 the bound on a run’s declared names, and the code of a key it does not know.</p>
-<h3 id="added-4"><a class="header" href="#added-4">Added</a></h3>
+<h3 id="added-5"><a class="header" href="#added-5">Added</a></h3>
 <ul>
 <li><strong>POS, Terminal</strong>: <code>POST /sandbox/v1/codes</code> takes <code>"Due": true</code> beside <code>Role</code>, for a code whose
 certificate is due for renewal at once (22-Nov-2026). The certificate it enrols is issued 16
@@ -495,7 +503,7 @@ certificate before staging. No route, body, setting, job or migration of the rel
 its place; an <code>admin</code> server’s routes, but the five on a POS vendor’s registers, are in the
 Operator API, which FUNDiMO gives with that server.</li>
 </ul>
-<h3 id="added-5"><a class="header" href="#added-5">Added</a></h3>
+<h3 id="added-6"><a class="header" href="#added-6">Added</a></h3>
 <ul>
 <li><strong>POS</strong>: A POS’s own page, and every code in one file (21-Nov-2026). The sandbox serves
 <a href="pos.html"><code>/docs/api/pos.md</code></a>, also <code>mw://docs/pos.md</code>: what a register shows at each state of a sale and
@@ -545,7 +553,7 @@ refusal changed.</p>
 pass the run. Ignore the key, or use it. A report that was green is not green again until the
 terminal does this.</li>
 </ul>
-<h3 id="added-6"><a class="header" href="#added-6">Added</a></h3>
+<h3 id="added-7"><a class="header" href="#added-7">Added</a></h3>
 <ul>
 <li><strong>POS, Terminal</strong>: <code>CashierIdentification</code>, the user of the POS who made a sale or a refund
 (19-Nov-2026). A POS may send it, as an identifier it chooses and never the person’s name. The
@@ -610,7 +618,7 @@ this.</li>
 <code>/v1/installations</code> answers <code>404 not_found</code>. A POS changes each name, lists and enrols each
 register again, and takes a new sandbox key.</li>
 </ul>
-<h3 id="added-7"><a class="header" href="#added-7">Added</a></h3>
+<h3 id="added-8"><a class="header" href="#added-8">Added</a></h3>
 <ul>
 <li><strong>Terminal</strong>: The upgrade’s header <code>Mw-Message-Functions</code>, and the <code>StatusRequest</code> frame
 (16-Nov-2026). A connection that declares <code>SSMQ</code> is sent a <code>StatusRequest</code> for each sale the
@@ -765,7 +773,7 @@ server’s code did not change. A device code issued before the deploy and not y
 refused. A device whose answer was lost in the 15 minutes before the deploy is paired again,
 with a new code.</li>
 </ul>
-<h3 id="added-8"><a class="header" href="#added-8">Added</a></h3>
+<h3 id="added-9"><a class="header" href="#added-9">Added</a></h3>
 <ul>
 <li><strong>POS, Terminal</strong>: The relay, and the terminal contract’s version 1 (07-Nov-2026). A POS
 creates a sale with <code>POST /v1/sales</code>, and reads it with <code>GET /v1/sales/{TransactionReference}</code>,
