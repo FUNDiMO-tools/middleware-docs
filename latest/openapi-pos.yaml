@@ -1,6 +1,6 @@
 openapi: '3.1.0'
 info:
-  title: 'Middleware v1.7.0: what a POS calls'
+  title: 'Middleware v1.8.0: what a POS calls'
   version: '1.0.0'
   summary: The relay between a point of sale, a payment terminal and FUNDiMO.
   description: |-
@@ -78,10 +78,8 @@ paths:
         `413` refusal leaves nothing behind and spends no key.
 
         Any register of the sale's vendor at the sale's store may refund it here, under a key of
-        its own, on any terminal it may sell to that declared `RFND` when it connected; the
-        middleware keeps no total of a sale's refunds and does not compare a refund's amount with
-        the sale's, so a host that caps them answers `RJCT`, and the POS shows the cashier what it
-        has refunded already, from its own records.
+        its own, on any terminal it may sell to that declared `RFND` when it connected, and no
+        more than is left of the sale; the POS shows what it has refunded from its own records.
       parameters:
         - $ref: '#/components/parameters/MwRegister'
       requestBody:
@@ -202,6 +200,8 @@ paths:
               never issued included, gets this one code, so a caller cannot probe what exists.
               Nothing is created and the key is unspent: refund at the terminal directly, or
               another way, since the same refund sent again is refused again.
+            - `refund_exceeds_sale`: with the sale's approved refunds, it is more than the sale.
+              Nothing is created and the key is unspent: refund no more than is left of the sale.
             - `terminal_cannot_refund`: a refund for a terminal that is connected and has not
               said it takes refunds, as it declares `RFND` in `Mw-Transaction-Types` when it
               connects. Nothing is created, the terminal is sent nothing, and the key is
@@ -219,6 +219,8 @@ paths:
                   value: {"Error": {"Code": "terminal_busy", "Message": "The terminal is busy with another sale.", "Fields": []}}
                 sale_not_refundable:
                   value: {"Error": {"Code": "sale_not_refundable", "Message": "The sale cannot be refunded here.", "Fields": []}}
+                refund_exceeds_sale:
+                  value: {"Error": {"Code": "refund_exceeds_sale", "Message": "The refund is more than is left of the sale.", "Fields": []}}
                 terminal_cannot_refund:
                   value: {"Error": {"Code": "terminal_cannot_refund", "Message": "The terminal has not said it takes refunds.", "Fields": []}}
         '413':
@@ -710,9 +712,9 @@ paths:
             - `attestation_failed`: the device's chain fails a check of the chain, its root, its
               dates, revocation, the extension, the key, the hardware, the challenge or the boot
               state, or does not parse, or a device on a `live` middleware sent none, but a terminal
-              of a fleet admitted without attestation. That terminal, as a device on a middleware
-              set to mark, is admitted where its chain fails only checks it records or it sent none,
-              its certificate marked with those checks or `chain_missing` (`DeviceAttestation`).
+              admitted under its fleet's attestation exception. That terminal, as a device on a
+              middleware set to mark, is admitted where its chain fails only checks it records or it
+              sent none, its certificate marked with those checks or `chain_missing` (`DeviceAttestation`).
             - `app_identity_unknown`: the app the chain names is not registered for the vendor and
               the principal's role, or more than one app shares the key.
             - `model_not_allowed`: no row of the allowed list admits what the device attests.
@@ -2276,7 +2278,7 @@ components:
                   type: string
                 AttestationChain:
                   type: 'null'
-      description: What `POST /v1/enrol` takes, a field sent as `null` read as absent. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, which a terminal of a fleet admitted without attestation may leave out, or a terminal its `DeviceCertificate` and `DeviceSignature` together in the chain's place, and a server sends none of them.
+      description: What `POST /v1/enrol` takes, a field sent as `null` read as absent. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, which a terminal admitted under its fleet's attestation exception may leave out, or a terminal its `DeviceCertificate` and `DeviceSignature` together in the chain's place, and a server sends none of them.
       properties:
         PairingCode:
           type: string
@@ -2301,7 +2303,7 @@ components:
           maxLength: 49152
           x-sent-by: vendor
           description: >-
-            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required on `live` of a device with no device proof, but a terminal of a fleet admitted without attestation; checked when a sandbox is offered one.
+            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required on `live` of a device with no device proof, but a terminal admitted under its fleet's attestation exception; checked when a sandbox is offered one.
         DeviceCertificate:
           type: [string, 'null']
           maxLength: 8192
@@ -2344,7 +2346,7 @@ components:
                   type: string
                 AttestationChain:
                   type: 'null'
-      description: What renewal takes, a field sent as `null` read as absent. A device on `live` sends `AttestationChain`, which a terminal whose certificate is marked `failed` may leave out, renewing as on a middleware set to mark whatever its fleet's admission now is, or a terminal `DeviceCertificate` and `DeviceSignature` together in its place, and a server none.
+      description: What renewal takes, a field sent as `null` read as absent. A device on `live` sends `AttestationChain`, which a terminal whose certificate is marked `failed` may leave out, renewing as on a middleware set to mark whether or not its fleet's attestation exception still stands, or a terminal `DeviceCertificate` and `DeviceSignature` together in its place, and a server none.
       properties:
         CertificateSigningRequest:
           type: string

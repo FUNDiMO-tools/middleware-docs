@@ -59,7 +59,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-9687da90.js";
+            window.path_to_searchindex_js = "../searchindex-321e1286.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-569a1823.js"></script>
@@ -199,7 +199,7 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.7.0, 10-Dec-2026 · <a href="../../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../../versions.html">all releases</a></p>
 
 <p>This guide is also a PDF, to print or keep: <a href="fundimo-middleware-integration-guide-fleet.pdf">fundimo-middleware-integration-guide-fleet.pdf</a>.</p>
 <div class="mw-guide">
@@ -312,7 +312,7 @@
 <li>FUNDiMO's own CA issues it at <code>POST /v1/enrol</code>. The terminal shows three things. The pairing code proves that an authorised person is at the device now. The serial number is the one that its listing holds. The Android Key Attestation chain proves that the private key is in hardware. It also proves an unmodified device of an allowed model, and the app that you registered.</li>
 <li>The private key is in the Android keystore, and never goes out of it.</li>
 <li>The certificate names the kind of environment, <code>live</code> or <code>sandbox</code>, the role and your terminal's <code>POIIdentification</code>. Staging and production are both <code>live</code>. Your terminal presents it at the TLS handshake of its WebSocket upgrade. FUNDiMO identifies the terminal from the certificate only.</li>
-<li>It renews with a new private key and a new attestation. Thus a device proves its state again every 15 days. A device that is rooted after it enrolled loses its identity within one life of a certificate. A terminal that enrolled marked keeps renewing instead, each renewal marked by the checks it fails, until one fails none: that one is issued unmarked, and from then on the terminal renews as a device that passed (<a href="#s-app">step 2.1</a>).</li>
+<li>It renews with a new private key and a new attestation. Thus a device proves its state again every 15 days. A device that is rooted after it enrolled loses its identity within one life of a certificate. A terminal that enrolled marked, under your fleet's attestation exception, keeps renewing instead, even after the exception ends, each renewal marked by the checks it fails, until one fails none: that one is issued unmarked, and from then on the terminal renews as a device that passed (<a href="#s-app">step 2.1</a>).</li>
 <li>After a renewal, the old certificate stays valid until the first use of the new one, and for one hour after it, by default. FUNDiMO then refuses the old one with <code>403 certificate_retired</code>.</li>
 </ul>
 <p>Your back office's <code>admin</code> server has a certificate too, as a POS server does. It reaches the Operator API of your own vendor: your stores, terminals, servers and app identities.</p>
@@ -449,6 +449,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
     <span style="color: #4b69c6">"</span><span style="color: #4b69c6">AcquirerPOIIdentification</span><span style="color: #4b69c6">"</span>: <span style="color: #198810">"</span><span style="color: #198810">12345678</span><span style="color: #198810">"</span>, <span style="color: #4b69c6">"</span><span style="color: #4b69c6">AcquirerMerchantIdentification</span><span style="color: #4b69c6">"</span>: <span style="color: #198810">"</span><span style="color: #198810">987654321</span><span style="color: #198810">"</span>,
     <span style="color: #4b69c6">"</span><span style="color: #4b69c6">RefundReference</span><span style="color: #4b69c6">"</span>: <span style="color: #198810">"</span><span style="color: #198810">klujhadsc9ph87asd</span><span style="color: #198810">"</span> } } }</code></pre>
 <p><strong>Give the amount on every <code>ACSP</code>.</strong> Send <code>TransactionDetails.AuthorisedAmount</code>, with no other field in that group. It is the amount that the host approved. It is the instruction's <code>TotalAmount</code>, with no change, because your terminal adds nothing to it. Give the same amount each time that you send that outcome again. Do not put <code>TotalAmount</code> in the group: FUNDiMO gives the total. With <code>RJCT</code>, send no <code>AuthorisedAmount</code>. No payment was taken, and FUNDiMO removes one that you send. The register records <code>AuthorisedAmount</code> as the amount charged. If it is different from <code>TotalAmount</code>, FUNDiMO logs that your terminal did not obey the contract.</p>
+<p><strong>Give the id that your host refunds by.</strong> If your host refunds a sale by its own id, put that id in <code>RefundReference</code> with the <code>ACSP</code>. The id can be a UUID with its four dashes. Never make this id from card data. If the id does not match its pattern, FUNDiMO removes it and does not tell your terminal. FUNDiMO sends the id in <code>OriginalTransaction</code> with each refund of the sale, to any terminal of the store that does refunds.</p>
 <table>
 <thead>
 <tr><th>What happened</th><th>Send</th></tr>
@@ -505,7 +506,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <ol>
 <li>Read <code>TransactionType</code> first.</li>
 <li>Store the refund's reference.</li>
-<li>Refund <code>TotalAmount</code> against that sale. Use the sale's references if your host can. If your host cannot, the customer presents the card.</li>
+<li>Refund <code>TotalAmount</code> against that sale. Use the sale's references if your host can. If your host cannot, the customer presents the card. If your host refunds by its own id, use <code>RefundReference</code>, when the sale's approval had one.</li>
 <li>Report the refund in an <code>Outcome</code>, with the refund's own reference. Never use the sale's reference.</li>
 </ol>
 <p>Send one of these results:</p>
@@ -515,7 +516,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <li><code>RJCT</code> with <code>DS02</code>, when your terminal stopped the refund before it got to the host, after an <code>Abort</code> (<a href="#s-abort">step 1.9</a>).</li>
 <li><code>RJCT</code> with <code>AB11</code>, when no refund was made for a different cause.</li>
 </ul>
-<p>FUNDiMO keeps no total of the refunds of a sale. A host that has a limit declines the refund that goes over the limit. The other cases of a refund are the same as a sale's. For a refund with an unknown result, get the result as in <a href="#s-unknown">step 1.7</a>. For a refund that your terminal did not receive, FUNDiMO asks as in <a href="#s-status">step 1.8</a>.</p>
+<p>FUNDiMO adds up the refunds of a sale that terminals approved. It refuses a refund that would go over the amount of the sale, before it sends the refund to a terminal. A refund that is still waiting for its result is not counted, so your terminal can get two refunds of one sale that together go over its amount. A host that has a limit declines the refund that goes over the limit. The other cases of a refund are the same as a sale's. For a refund with an unknown result, get the result as in <a href="#s-unknown">step 1.7</a>. For a refund that your terminal did not receive, FUNDiMO asks as in <a href="#s-status">step 1.8</a>.</p>
 <div>
 <div>Refusals</div>
 <table>
@@ -739,7 +740,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <tr><td><strong>Address</strong></td><td><code>MW=https://mw.staging.fundimo.com.au</code></td><td><code>MW=https://mw.fundimo.com.au</code></td></tr>
 <tr><td><strong>For</strong></td><td>Tests with your real terminals, on test cards only. Never use a real card</td><td>Real merchants</td></tr>
 <tr><td><strong>You need</strong></td><td>Your terminal fleet, at a store that you list</td><td>Your terminal fleet, at your merchants' stores</td></tr>
-<tr><td><strong>Attestation</strong></td><td>Checked. FUNDiMO refuses a device that fails, unless it admits your terminals without attestation</td><td>Checked, as on staging. An admission on staging does not carry over</td></tr>
+<tr><td><strong>Attestation</strong></td><td>Checked. FUNDiMO refuses a device that fails, unless your fleet holds an attestation exception</td><td>Checked, as on staging. An exception on staging does not carry over</td></tr>
 </tbody>
 </table>
 <p><strong>How enrolment fits together:</strong></p>
@@ -766,7 +767,7 @@ Mw-Message-Functions: SSAB, SSMQ</code></pre>
 <li>The device is on FUNDiMO's allowed list, by its attested brand and model, its firmware's boot key, or the two.</li>
 </ul>
 <p>FUNDiMO refuses a device that fails, or a debug build. <code>onboarding-device.md</code>, "Which devices the middleware admits", gives the details. The allowed list starts empty. Thus ask FUNDiMO to allow your models before the first enrolment (<a href="#help">Get help</a>).</p>
-<p><strong>Terminals that cannot pass.</strong> FUNDiMO can admit your fleet's terminals without attestation, on staging and on production, each on its own. Ask FUNDiMO before the first enrolment. Your vendor's entry then shows <code>UnattestedTerminals</code>. FUNDiMO still refuses a chain that was not made for the call, its private key and your app, and marks each terminal's certificate with the checks that failed. A marked terminal signs in to your payment system only while a register is linked to it. Before that, FUNDiMO answers its sign-in with <code>sign_in_not_available</code>. When a register is linked to it, it signs in at once, or on its next connection. A marked terminal that enrols with a new pairing code loses its link, and staff link it again at the counter (<a href="#s-words">step 3.1</a>).</p>
+<p><strong>Terminals that cannot pass.</strong> If your terminals cannot pass attestation, you can ask FUNDiMO for an exception. FUNDiMO decides each request. It grants the exception for a limited period that it sets and ends, separately for staging and for production. Ask before the first enrolment. While the exception stands, your vendor's entry shows <code>UnattestedTerminals</code>. FUNDiMO still refuses a chain that was not made for the call, its private key and your app, and marks each terminal's certificate with the checks that failed. A marked terminal signs in to your payment system only while a register is linked to it. Before that, FUNDiMO answers its sign-in with <code>sign_in_not_available</code>. When a register is linked to it, it signs in at once, or on its next connection. A marked terminal that enrols with a new pairing code loses its link, and staff link it again at the counter (<a href="#s-words">step 3.1</a>). When the exception ends, a terminal that fails attestation cannot enrol. A terminal that already enrolled keeps working, marked, until it is re-paired or removed.</p>
 <h3 id="s-list">2.2 List each terminal at its store, and get its pairing code</h3>
 <p>Your <code>admin</code> server presents its own certificate. FUNDiMO lists your first server, and it enrols as <code>onboarding-server.md</code> shows. You cannot get its pairing code in a different way: ask FUNDiMO for it (<a href="#help">Get help</a>). The calls of these steps are in <code>openapi-admin.yaml</code>.</p>
 <p>Each call of your <code>admin</code> server that makes an object has an <code>IdempotencyKey</code> in its body. You select the key: 8 to 64 letters, digits and <code>. _ : / -</code>, for example a UUID. Use a new key for each object. If you get no response, or <code>503</code>, send the same call again with the same key. If the first call made the object, FUNDiMO responds <code>200</code> with that object, and does not make a second object. That response has no pairing code: for a terminal, get a new pairing code as below. If the first call made nothing, FUNDiMO makes the object now. A body without the key gets <code>400 missing_field</code>. FUNDiMO keeps each key for 24 hours.</p>

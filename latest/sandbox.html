@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-9687da90.js";
+            window.path_to_searchindex_js = "searchindex-321e1286.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.7.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-the-sandbox"><a class="header" href="#middleware-the-sandbox">Middleware: the sandbox</a></h1>
-<p>Last changed in v1.5.0.</p>
+<p>Last changed in v1.8.0.</p>
 <p>The sandbox is a middleware of its own for testing a point of sale (POS) or a payment terminal
 against the middleware’s one schema, with no one from FUNDiMO in the room. It runs the same relay as
 <code>live</code>, beside simulated terminals, an MCP server for an agent, and conformance runs whose
@@ -595,7 +595,7 @@ in a text block. An argument absent, or of the wrong type, is <code>invalid_argu
 argument and never its value. A message <code>validate_message</code> refuses is not a failure:
 <code>Accepted: false</code> is its answer. A tool’s arguments are never logged.</p>
 <h2 id="4-the-pos-journey"><a class="header" href="#4-the-pos-journey">4. The POS journey</a></h2>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>For any POS: a cloud POS on its own server, or an app on a till. A POS sends nothing for a
 terminal’s sign-in, which the terminal journey walks, and a sale to a terminal that signs in
 reads as any sale.</p>
@@ -648,12 +648,11 @@ new <code>IdempotencyKey</code>. The refund’s terminal need not be the sale’
 <code>RFND</code> and the sale in <code>OriginalTransaction</code>. Read it as a sale, by its own reference, until
 <code>ACSP</code>, refunded, or <code>RJCT</code>, not refunded, whatever its <code>Reason</code>. <code>UNKN</code> means no one knows yet
 whether it was refunded: tell the cashier to check the terminal before refunding another way,
-keep reading, and never send the refund again under a new key. The middleware keeps no total of
-a sale’s refunds and does not compare a refund’s amount with the sale’s, so your POS shows the
-cashier what it has refunded already, from its own records. Two refusals leave the key unspent
-and create nothing: <code>409 sale_not_refundable</code>, a sale the middleware cannot refund here, so
-refund at the terminal or another way; and <code>409 terminal_cannot_refund</code>, a terminal that has not
-declared refunds, so choose one that has.</p>
+keep reading, and never send the refund again under a new key. Your POS shows the cashier what
+it has refunded already, from its own records. Three refusals leave the key unspent and create
+nothing: <code>409 sale_not_refundable</code>, a sale the middleware cannot refund here, so refund at the
+terminal or another way; <code>409 refund_exceeds_sale</code>, a refund that, with the sale’s refunds
+already approved, would refund more than the sale, so refund no more than is left; and <code>409 terminal_cannot_refund</code>, a terminal that has not declared refunds, so choose one that has.</p>
 <p><strong>Cancel a sale.</strong> A register with a cancel button cancels a sale or a refund still running with
 <code>POST /v1/sales/{TransactionReference}/abort</code>, under the key that made it, with no body and
 <code>Content-Length: 0</code>. To see both sides, send a sale from your own code to <code>-manual</code>, then cancel

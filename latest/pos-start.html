@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-9687da90.js";
+            window.path_to_searchindex_js = "searchindex-321e1286.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.7.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-a-pos-in-one-page"><a class="header" href="#middleware-a-pos-in-one-page">Middleware: a POS in one page</a></h1>
-<p>Last changed in v1.6.0.</p>
+<p>Last changed in v1.8.0.</p>
 <p>Read this page first if you build a point of sale (POS): a cloud POS on its own server, or a POS
 app on a till. It takes one register from a sandbox key to a signed conformance report, in order,
 and each step names the page that holds its detail. The sandbox needs no credential and no one from
@@ -325,9 +325,15 @@ once it is connected, or at the terminal. To see both sides, send a sale to <cod
 yourself with the MCP server’s tools (<a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 4. The POS journey, Cancel a sale;
 <a href="pos.html"><code>/docs/api/pos.md</code></a>, Cancelling a sale or a refund).</p>
 <h2 id="7-refund-a-post-v1sales-of-its-own"><a class="header" href="#7-refund-a-post-v1sales-of-its-own">7. Refund: a <code>POST /v1/sales</code> of its own</a></h2>
-<p>Added in v1.2.0.</p>
+<p>Changed in v1.8.0.</p>
+<p>Keep a sale’s <code>TransactionReference</code>, from the <code>202</code>, in your POS’s own record of the sale. When the
+sale is approved, keep with it every reference <code>PaymentReference</code> holds,
+<code>Card.RetrievalReferenceNumber</code> among them where the terminal gave it. Reads of the sale end long
+before its refund window does. So when a customer brings the receipt, your register finds the sale
+in your own records, by the retrieval reference or your own sale number, checks its date and
+amount, and refunds it by its <code>TransactionReference</code> (<a href="pos.html"><code>/docs/api/pos.md</code></a>, Refunding).</p>
 <p>A sale your vendor’s register made, and the terminal approved, can be refunded, whole or in part
-and more than once, by any of your registers at the same store, within its refund window, 90 days
+and more than once, by any of your registers at the same store, within its refund window, 120 days
 at the default settings. Send <code>TransactionType</code> <code>RFND</code>, the sale’s <code>TransactionReference</code> in
 <code>OriginalTransaction</code>, the amount in <code>TotalAmount</code>, your own reference for the refund, such as a
 credit note number, in <code>SaleReferenceIdentification</code>, a terminal that takes refunds, and a new
@@ -344,9 +350,11 @@ declared them is answered <code>409 terminal_cannot_refund</code>:</p>
 <p>Read the refund as a sale, by its own <code>TransactionReference</code>. <code>ACSP</code>: refunded. <code>RJCT</code>: not
 refunded, whatever its <code>Reason</code>, as when the merchant user’s PIN the terminal asks for does not
 pass. <code>UNKN</code>: the cashier checks the terminal before refunding another way, and the register keeps
-reading and never sends the refund again under a new key. The middleware keeps no total of a
-sale’s refunds, so your POS shows what it has refunded from its own records. <code>409 sale_not_refundable</code>: refund another way, and record it in your POS by hand. <code>409 terminal_cannot_refund</code>: choose a terminal that takes refunds. Neither spends the key
-(<a href="pos.html"><code>/docs/api/pos.md</code></a>, Refunding).</p>
+reading and never sends the refund again under a new key. Your POS shows what it has refunded from
+its own records. <code>409 sale_not_refundable</code>: refund another way, and record it in your POS by hand.
+<code>409 refund_exceeds_sale</code>: with the sale’s refunds already approved, this one would refund more than
+the sale, so refund no more than is left. <code>409 terminal_cannot_refund</code>: choose a terminal that takes
+refunds. None of the three spends the key (<a href="pos.html"><code>/docs/api/pos.md</code></a>, Refunding).</p>
 <h2 id="8-link-a-register-to-a-terminal"><a class="header" href="#8-link-a-register-to-a-terminal">8. Link a register to a terminal</a></h2>
 <p>Added in v1.2.0.</p>
 <p>At a store, staff link each till to its terminal once, by a word the terminal shows:</p>
@@ -377,7 +385,7 @@ which you keep with its <code>ETag</code> and show. <code>304</code>: keep and s
 none. Any other answer: keep what you hold, and read again at the next start or link
 (<a href="pos.html"><code>/docs/api/pos.md</code></a>, The store’s logo, which also says what the sandbox answers).</p>
 <h2 id="10-a-certificate-in-place-of-the-key"><a class="header" href="#10-a-certificate-in-place-of-the-key">10. A certificate in place of the key</a></h2>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>Staging and production take no sandbox key: a register’s calls carry a client certificate the
 middleware issued, and the routes, bodies and answers of steps 2 to 9 stay the same. Enrol here
 first, since a conformance run counts only calls made on it (step 11).</p>
@@ -394,9 +402,10 @@ enrols with a five-word code and a key in the device’s keystore, presents its 
 and sends no <code>Mw-Register</code> (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>). It sends the same JSON as above
 through the client of that page’s step 8. Production admits a register on a device by an
 Android attestation its checks pass, and never without one: only a fleet’s payment terminals
-may be admitted without attestation (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the
-middleware admits). So a POS app on a till with no such attestation sells as a register of your
-own server, which holds the certificate and names the till’s register in <code>Mw-Register</code>.</li>
+may be admitted without it, under an attestation exception FUNDiMO grants the fleet for a
+limited period (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, Which devices the middleware admits). So a
+POS app on a till with no such attestation sells as a register of your own server, which holds
+the certificate and names the till’s register in <code>Mw-Register</code>.</li>
 </ul>
 <h2 id="11-run-conformance-and-keep-the-report"><a class="header" href="#11-run-conformance-and-keep-the-report">11. Run conformance, and keep the report</a></h2>
 <p>Added in v1.2.0.</p>

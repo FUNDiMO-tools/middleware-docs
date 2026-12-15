@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-9687da90.js";
+            window.path_to_searchindex_js = "searchindex-321e1286.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.7.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-the-terminal-contract"><a class="header" href="#middleware-the-terminal-contract">Middleware: the terminal contract</a></h1>
-<p>Last changed in v1.6.0. Its frames are at version 5, the last of this page’s own count, which
+<p>Last changed in v1.8.0. Its frames are at version 5, the last of this page’s own count, which
 numbers the frames of this page alone and ends at 5. From now on, the frames change with a
 release of the middleware, and that release is not this count. Read the release in
 <code>serverInfo.version</code> from the sandbox’s MCP server, or in <code>SandboxVersion</code> in a conformance
@@ -303,7 +303,7 @@ boot, may choose one instead. A listed terminal may connect once it is <code>pai
 sandbox, a seed pairs it. It must not be a card or account number: the middleware cannot detect one
 in it, and the id is logged.</p>
 <h2 id="connect"><a class="header" href="#connect">Connect</a></h2>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.8.0.</p>
 <p><code>GET /v1/terminals/{POIIdentification}/connect</code> with a WebSocket upgrade (RFC 6455):
 <code>Connection: Upgrade</code>, <code>Upgrade: websocket</code>, <code>Sec-WebSocket-Version: 13</code> and a
 <code>Sec-WebSocket-Key</code>. Every message either way is a text frame holding one JSON object in
@@ -314,7 +314,7 @@ the upgrade, with the issuing certificate beside it, as <code>CertificateChain</
 sends no <code>Authorization</code> header. The middleware’s own CA issues it when the terminal enrols:
 <code>POST /v1/enrol</code> with the <code>PairingCode</code> its listing showed, a CSR for a P-256 key the
 terminal made in its keystore, its <code>SerialNumber</code>, and its Android Key Attestation chain, or
-none where FUNDiMO admits its fleet without attestation (<a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a>, step 6).
+none where its fleet holds an attestation exception (<a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a>, step 6).
 A terminal’s code is five words of <a href="words.txt"><code>docs/api/words.txt</code></a>, such as
 <code>bronze.farm.loop.prism.tempo</code>, and <a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a> walks how an app reads
 them. The certificate names the terminal’s <code>POIIdentification</code>, which must be <code>paired</code>, and lasts
@@ -643,6 +643,7 @@ resend its stored outcome if it has one. An instruction the terminal cannot act 
 crash or a reboot can still report. On restart, find out from the host what happened, then
 send the outcome.</p>
 <h2 id="a-refund"><a class="header" href="#a-refund">A refund</a></h2>
+<p>Changed in v1.8.0.</p>
 <p>An <code>Instruction</code> with <code>TransactionType</code> <code>RFND</code> is a refund: a sale running the other way, sent
 and settled as a sale is. The POS asks for it against a sale the middleware approved, and the
 middleware adds what it kept of that sale, under <code>OriginalTransaction</code>:</p>
@@ -668,6 +669,13 @@ refunded through the app or provider that took it, by the ids of its group in
 <code>OriginalTransaction.POIIdentification</code> names the one that took it, and a host whose references
 do not reach across its own terminals declines. A code the terminal does not take, or a refund
 it cannot make for this kind of payment, gets <code>RJCT</code> with <code>Reason</code> <code>AB11</code>, and moves no money.</p>
+<p><strong>A sale the terminal has no record of.</strong> The sale may have been taken on another terminal of the
+store, or on one since replaced or reset. Where the host refunds by its own id, read it from
+<code>OriginalTransaction.PaymentReference.Card.RefundReference</code> and send it to the host as the
+original transaction’s. It is what the sale’s terminal sent with its approval, unchanged, and a
+terminal that holds the sale can read it there too. It is absent when that terminal sent none, or
+one that was dropped: refund by the other references, or with the card presented, or answer
+<code>RJCT</code> with <code>Reason</code> <code>AB11</code>.</p>
 <p><strong>The outcome is a sale’s.</strong> Report the refund in an <code>Outcome</code> under the refund’s own
 <code>TransactionReference</code>, never the sale’s: <code>ACSP</code> when the whole <code>TotalAmount</code> was refunded,
 <code>RJCT</code> with <code>AG07</code> when the host declined the refund, <code>RJCT</code> with <code>DS02</code> when the terminal
@@ -677,9 +685,12 @@ below). The refund’s own references, such as the host’s new retrieval refere
 groups and keys of References by kind, below. Store the outcome, send it, and send it again after
 any reconnect, as a sale’s (Resending is safe, below). A <code>TransactionReference</code> the terminal
 already started is never refunded twice.</p>
-<p><strong>No total is kept.</strong> The middleware keeps no total of a sale’s refunds: it relays every refund,
-whole or part, however many the sale has had, and does not compare a refund’s amount with the
-sale’s. A host that caps a sale’s refunds declines the one past its cap, and the terminal sends
+<p><strong>A sale’s refunds are limited to its amount.</strong> The middleware adds up the refunds of a sale
+that its terminals approved, and refuses at the POS, before any terminal is sent it, a refund
+that would take them past the sale’s <code>TotalAmount</code>, or its <code>AuthorisedAmount</code> where the terminal
+approved more. A refund still waiting for its outcome is not counted, so a terminal can be sent
+two refunds of one sale that together pass it, and a sale approved before the limit began has no
+limit. A host that caps a sale’s refunds declines the one past its cap, and the terminal sends
 <code>RJCT</code> with <code>AG07</code>.</p>
 <p><strong>A refund’s <code>UNKN</code> is a sale’s.</strong> A refund has a sale’s deadline and hold: with no outcome by
 <code>MW_SALE_DEADLINE_SECS</code>, the POS reads <code>UNKN</code>, and a late outcome replaces it unless the terminal
@@ -1089,7 +1100,7 @@ not ask again at once: the answer a first <code>not_accepted</code> or <code>no_
 next ask, a check’s or the terminal’s own. These waits are for the terminal’s own asks, and a
 <code>LoginCheck</code> that comes inside the 10 seconds is answered all the same (The check, below).</p>
 <h3 id="the-check-logincheck"><a class="header" href="#the-check-logincheck">The check: <code>LoginCheck</code></a></h3>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>The middleware to the terminal, only on a connection whose upgrade declared <code>LoginCheck</code> beside
 <code>SASQ</code> (Connect, above): sign in now, with no sale.</p>
 <pre><code class="language-json">{ "MessageType": "LoginCheck" }
@@ -1107,15 +1118,16 @@ next ask, a check’s or the terminal’s own. These waits are for the terminal�
 <p>Ignore any other key: a later version may add some.</p>
 <p><strong>When it comes.</strong> A <code>LoginCheck</code> comes only to a connection whose upgrade declared <code>LoginCheck</code>
 beside <code>SASQ</code>, when the store’s fleet or FUNDiMO checks the store’s sign-in naming the terminal,
-such as once the store’s key is set, and when a register is linked to a terminal enrolled with no
-device proof (When it is linked, below). For a check, the middleware sends it only where it could
+such as once the store’s key is set, and when a register is linked to a marked terminal
+(When it is linked, below). For a check, the middleware sends it only where it could
 answer an ask then, and not where it reads a sale holding the terminal; one that comes in a
 payment is dropped (What the terminal does, below). A check counts as an ask: the ask it leads to
 spends one of the terminal’s answers, so a sale just after a check whose sign-in gave no session,
 at a terminal that held none, can be answered <code>RJCT</code> with <code>AB11</code>, its own ask refused
 <code>sign_in_limited</code>, unless that check’s <code>FAIL</code> opened an answer.</p>
-<p><strong>When it is linked.</strong> A terminal enrolled with no device proof is answered a sign-in only while
-it is linked to a register (The two cases, below). When a register is linked to it, a
+<p><strong>When it is linked.</strong> A marked terminal, such as one admitted under its fleet’s attestation
+exception (<a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a>, Which devices the middleware admits), is answered a
+sign-in only while it is linked to a register (The two cases, below). When a register is linked to it, a
 <code>LoginCheck</code> comes once the link is made, on a connection that declared it, even where it reads
 a sale holding the terminal; one that comes in a payment is dropped, as ever. Where none comes,
 the terminal signs in at the first ask of its next connection.</p>
@@ -1143,12 +1155,12 @@ comes meanwhile it answers once the check’s sign-in has ended, as it answers a
 it then holds, with none as the sign-in path says, and where a person is signed in or partway, as
 at any other time.</p>
 <h3 id="the-two-cases-and-the-other-refusals"><a class="header" href="#the-two-cases-and-the-other-refusals">The two cases, and the other refusals</a></h3>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.8.0.</p>
 <p><strong>No credential at the store, or no link.</strong> The ask is refused <code>sign_in_not_available</code>, and a
 terminal signed out is normal: answer the sale <code>RJCT</code> with <code>AB11</code>, unless a person signs in at the
 terminal by its fleet’s own means, and ask no more on that connection unless a <code>LoginCheck</code>
-comes. A terminal enrolled with no device proof is refused so until a register is linked to it
-(The check, above).</p>
+comes. A marked terminal, such as one admitted under its fleet’s attestation exception, is
+refused so until a register is linked to it (The check, above).</p>
 <p><strong>A credential attached.</strong> The terminal is woken, signs in with what it is sent, reports what
 its fleet’s payment system answered, and takes the sale.</p>
 <p>Answer a sale the terminal cannot start for want of a session <code>RJCT</code> with <code>AB11</code> (Which
@@ -1394,6 +1406,7 @@ drops any other field and logs its name, never its value. The schema in
 <a href="openapi-terminal.yaml"><code>docs/api/openapi-terminal.yaml</code></a> is strict on this frame, because it states what a terminal
 must send.</p>
 <h2 id="references-by-kind"><a class="header" href="#references-by-kind">References by kind</a></h2>
+<p>Changed in v1.8.0.</p>
 <p><code>PaymentReference</code> holds the payment’s references, grouped by the kind of payment that gave
 them: one group for each kind, below. Send the group of the kind the payment was, holding the
 keys its issuer gave and no others. Every key is optional. A group or a key not listed here
@@ -1403,15 +1416,15 @@ a POS does with the key: prints it on a receipt, keeps it to refund against, or 
 payment on a statement or settlement report by it.</p>
 <p><strong>The reference text rule.</strong> Six keys hold free text whose issuer sets its format:
 <code>Card.RefundReference</code>, <code>Bank.AccountServicerReference</code>,
-<code>Wallet.RecipientTransactionIdentification</code>, and the three <code>NPP</code> keys. Each holds 1 to 35
-ASCII letters, digits and <code>. _ : / # -</code>, 64 on <code>Wallet.RecipientTransactionIdentification</code>,
-with at most 12 digits in total, and <code>Wallet.RecipientTransactionIdentification</code> also holds a
-UUID. So none holds <code>@</code>, <code>+</code> or a space, or a card number of 13 to 19 digits however it is
-written, with one exception: a card number padded into a UUID’s shape fits
-<code>Wallet.RecipientTransactionIdentification</code>, which holds a UUID. That takes intent. A numeric
-id of more than 12 digits is dropped alone until a provider that issues one is integrated.</p>
+<code>Wallet.RecipientTransactionIdentification</code>, and the three <code>NPP</code> keys. Each holds 1 to 35 ASCII
+letters, digits and <code>. _ : / # -</code>, 36 on <code>Card.RefundReference</code> and 64 on
+<code>Wallet.RecipientTransactionIdentification</code>, with at most 12 digits in total, and those two also
+hold a UUID. So none holds <code>@</code>, <code>+</code> or a space, or a card number of 13 to 19 digits however it is
+written, with one exception: a card number padded into a UUID’s shape fits the two keys that hold
+a UUID. That takes intent. A numeric id of more than 12 digits is dropped alone until a provider
+that issues one is integrated.</p>
 <h3 id="card-a-card-payment"><a class="header" href="#card-a-card-payment"><code>Card</code>: a card payment</a></h3>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>A card payment, through a card terminal and its card host. A card terminal sends it on an
 outcome its card host answered, holding the host’s references and never card data.</p>
 <div class="table-wrapper">
@@ -1425,10 +1438,18 @@ outcome its card host answered, holding the host’s references and never card d
 <tr><td><code>AuthorisationCode</code></td><td><code>^[A-Za-z0-9]{1,6}$</code></td><td>Prints it on a receipt, and matches settlement by it</td></tr>
 <tr><td><code>AcquirerPOIIdentification</code></td><td><code>^[A-Za-z0-9]{1,8}$</code>, the acquirer’s terminal id</td><td>Prints it on a receipt, its last 4 characters alone on the customer’s copy, whole on the merchant’s, and matches settlement by it</td></tr>
 <tr><td><code>AcquirerMerchantIdentification</code></td><td><code>^[A-Za-z0-9]{1,15}$</code>, the acquirer’s merchant id. A card number of 13 to 15 digits fits this pattern: the middleware forbids it here and cannot detect it</td><td>Prints it on a receipt, its last 4 characters alone on the customer’s copy, whole on the merchant’s, and matches settlement by it</td></tr>
-<tr><td><code>RefundReference</code></td><td>The host’s reference for a later refund, by the reference text rule: <code>^[A-Za-z0-9._:/#-]{1,35}$</code>, with at most 12 digits in total</td><td>Keeps it to refund against. Not on a receipt</td></tr>
+<tr><td><code>RefundReference</code></td><td>The host’s reference for a later refund, by the reference text rule at 36 characters: <code>^[A-Za-z0-9._:/#-]{1,36}$</code>, with at most 12 digits in total, or a UUID such as <code>7c9e6679-7425-40de-944b-e07fc1f90ae7</code></td><td>Keeps it to refund against. Not on a receipt</td></tr>
 </tbody>
 </table>
 </div>
+<p><strong>Send the id your card host refunds by.</strong> Where the host refunds a sale by an id of its own,
+such as its transaction’s UUID, send that id in <code>RefundReference</code> with the outcome that approves
+the sale. Never send an id made from card data. A UUID goes with its four dashes: where the host
+writes it without them, put them in, and take them out again for the host. An id outside the rule
+is dropped and the terminal is not told, so check that the sale the POS reads holds it.</p>
+<p>The middleware keeps the id for the sale’s refund window and gives it back with each refund of
+the sale (A refund, above), so a terminal of the store that never saw the sale can refund it. An
+id added to an outcome the middleware already holds is not given back.</p>
 <h3 id="bank-a-payment-by-the-accounts-own-bank"><a class="header" href="#bank-a-payment-by-the-accounts-own-bank"><code>Bank</code>: a payment by the account’s own bank</a></h3>
 <p>A payment from a bank account by the account’s own bank, outside a card scheme and NPP. A
 terminal sends it when that bank gave a reference.</p>
@@ -1476,7 +1497,7 @@ payment went over NPP sends it.</p>
 both keys hold the reference text rule until it does. A value outside it is dropped alone,
 and the outcome stands.</p>
 <h3 id="what-these-values-can-still-carry"><a class="header" href="#what-these-values-can-still-carry">What these values can still carry</a></h3>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>The middleware forbids card, bank and personal data in every field of the outcome, but its patterns
 cannot keep all of it out, and the middleware cannot detect a value like these where it fits. A key
 of the reference text rule is one of the six keys that rule names, above.</p>
@@ -1486,7 +1507,7 @@ of the reference text rule is one of the six keys that rule names, above.</p>
 <tr><th>Value</th><th>Fits</th></tr>
 </thead>
 <tbody>
-<tr><td>A card number of 13 to 19 digits, plain, spaced, dashed, among letters or between marks, or joined to its expiry or to track data</td><td>No key of <code>Bank</code> or <code>NPP</code>, no <code>Wallet</code> key but <code>RecipientTransactionIdentification</code>, which a card number padded into a UUID’s shape fits (below), and no <code>Card</code> key but <code>AcquirerMerchantIdentification</code>, which a card number of 13 to 15 digits fits</td></tr>
+<tr><td>A card number of 13 to 19 digits, plain, spaced, dashed, among letters or between marks, or joined to its expiry or to track data</td><td>No key of <code>Bank</code> or <code>NPP</code>, no <code>Wallet</code> key but <code>RecipientTransactionIdentification</code>, which a card number padded into a UUID’s shape fits (below), and no <code>Card</code> key but two: <code>AcquirerMerchantIdentification</code>, which a card number of 13 to 15 digits fits, and <code>RefundReference</code>, which one padded into a UUID’s shape fits (below)</td></tr>
 <tr><td>A card number of 13 to 15 digits</td><td><code>Card.AcquirerMerchantIdentification</code></td></tr>
 <tr><td>A 12 digit card number, or the first 12 digits of a longer one</td><td><code>Card.RetrievalReferenceNumber</code>, <code>Card.AcquirerMerchantIdentification</code>, and every key of the reference text rule</td></tr>
 <tr><td>An expiry as <code>12/29</code></td><td><code>StatusReasonInformation.AdditionalInformation</code>, and every key of the reference text rule</td></tr>
@@ -1494,18 +1515,19 @@ of the reference text rule is one of the six keys that rule names, above.</p>
 <tr><td>A phone number written without <code>+</code>, such as <code>0412345678</code>, an 11 digit ABN, a BSB, an account number, or a BSB and an account number together, up to 12 digits in all (<code>062000-123456</code> fits, <code>062-000-12345678</code> does not)</td><td>Every key of the reference text rule. Written as digits alone, each also fits <code>Card.RetrievalReferenceNumber</code>, <code>Card.AcquirerMerchantIdentification</code>, and some of the others</td></tr>
 <tr><td>A name with no space, such as <code>JSMITH</code>, or a URL such as <code>https://pay.example/u/jsmith</code></td><td>Every key of the reference text rule. The name also fits <code>Wallet.ProviderIdentification</code>, <code>Card.RetrievalReferenceNumber</code>, <code>Card.AcquirerMerchantIdentification</code>, <code>StatusReasonInformation.AdditionalInformation</code>, and some of the others</td></tr>
 <tr><td>An email address, a phone number written <code>+61…</code>, a name with a space</td><td>No reference key, since none holds <code>@</code>, <code>+</code> or a space. A name with a space, such as <code>J SMITH</code>, still fits <code>StatusReasonInformation.AdditionalInformation</code></td></tr>
-<tr><td>A card number padded into a UUID’s shape</td><td><code>Wallet.RecipientTransactionIdentification</code>, which holds a UUID. That takes intent</td></tr>
+<tr><td>A card number padded into a UUID’s shape, alone or with its expiry or track data</td><td><code>Card.RefundReference</code> and <code>Wallet.RecipientTransactionIdentification</code>, which hold a UUID. That takes intent</td></tr>
 <tr><td>Digits written in a date’s shape, such as <code>4111-11-11T11:11:11.11Z</code></td><td><code>TransactionDateTime</code></td></tr>
 </tbody>
 </table>
 </div>
-<p>So a card number of 13 to 15 digits fits <code>AcquirerMerchantIdentification</code>, and a 12 digit one fits
-<code>RetrievalReferenceNumber</code>, <code>AcquirerMerchantIdentification</code> and every key of the reference text
-rule. The contract forbids each of these values in every field: a terminal that put one in a
-reference would have it logged, sent to the POS, and stored with the sale until retention and in
-FUNDiMO’s copy of the sale for 120 days, which keeps no <code>AcquirerMerchantIdentification</code>,
-undetected. A real retrieval reference is often 12 digits and a real merchant id up to 15, so the
-middleware cannot narrow those patterns without refusing real values.</p>
+<p>So a card number of 13 to 15 digits fits <code>AcquirerMerchantIdentification</code>, and a 12 digit one
+fits <code>RetrievalReferenceNumber</code>, <code>AcquirerMerchantIdentification</code> and every key of the reference
+text rule. The contract forbids each of these values in every field: a terminal that put one in a
+reference would have it logged, sent to the POS, stored with the sale until retention and in
+FUNDiMO’s copy of the sale for 120 days, and, but for <code>AcquirerMerchantIdentification</code>, kept for
+the sale’s refund window and sent to the terminal of each refund, undetected. A real retrieval
+reference is often 12 digits and a real merchant id up to 15, so the middleware cannot narrow
+those patterns without refusing real values.</p>
 <h2 id="a-value-that-fails-is-dropped-alone"><a class="header" href="#a-value-that-fails-is-dropped-alone">A value that fails is dropped alone</a></h2>
 <p>A value that fails its pattern is dropped alone, and the outcome still applies. The middleware’s
 log names it in a <code>fields_dropped</code> line by its full path, as <code>TransactionDateTime</code> or
@@ -1536,7 +1558,7 @@ holding one is refused whole as <code>unparseable_frame</code>, and its outcome 
 Never send them: cut a string between whole characters, never inside a surrogate pair.</li>
 </ul>
 <h2 id="refusal"><a class="header" href="#refusal">Refusal</a></h2>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>The middleware to the terminal: the middleware could not take a frame. A dropped field is not refused, so
 it gets no frame: read the log, in Testing below.</p>
 <pre><code class="language-json">{ "MessageType": "Refusal", "ResponseReason": "invalid_result" }
@@ -1580,7 +1602,7 @@ connection, and one still waiting when the connection closes.</p>
 <tr><td><code>other_terminal</code></td><td>It names a sale held for another terminal</td><td>A bug: alert someone</td></tr>
 <tr><td><code>terminal_not_permitted</code></td><td>A well-formed outcome on a connection that may no longer hold its terminal: the terminal is not <code>paired</code>, or the credential it connected with is retired. The middleware did not take it, and its log keeps what the terminal said. A <code>LoginNeeded</code>, or a well-formed <code>LoginResponse</code>, on such a connection gets it too, and nothing is counted or written</td><td>Keep the outcome, close the connection, reconnect, and send it again. After a <code>LoginNeeded</code> or a <code>LoginResponse</code>, close the connection and reconnect with the backoff all the same (Reconnect, above), and after an ask, ask again once a connection is accepted</td></tr>
 <tr><td><code>recipient_key_invalid</code></td><td>A <code>LoginNeeded</code>’s <code>RecipientKey</code> cannot be used: it is absent or not an object, its <code>PublicKey</code> is not 65 bytes in base64url of a point on P-256, <code>0x04</code> first, or on a connection made with a certificate its <code>Signature</code> is absent, malformed or does not verify under the key of the certificate the connection presented. Nothing was counted (Signing in, above)</td><td>A bug: alert someone. Answer the sale <code>RJCT</code> with <code>AB11</code></td></tr>
-<tr><td><code>sign_in_not_available</code></td><td>The middleware holds no sign-in credential it can use for the terminal’s store: none is attached, the credential is removed, the store or its owner is not in a state to act, sign-in is off on this middleware, or the terminal, enrolled with no device proof, is linked to no register. A terminal signed out is normal. Nothing was counted</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, unless a person signs in at the terminal by its fleet’s own means, and ask no more on this connection unless a <code>LoginCheck</code> comes</td></tr>
+<tr><td><code>sign_in_not_available</code></td><td>The middleware holds no sign-in credential it can use for the terminal’s store: none is attached, the credential is removed, the store or its owner is not in a state to act, sign-in is off on this middleware, or the terminal is marked, as one admitted under its fleet’s attestation exception is, and linked to no register. A terminal signed out is normal. Nothing was counted</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, unless a person signs in at the terminal by its fleet’s own means, and ask no more on this connection unless a <code>LoginCheck</code> comes</td></tr>
 <tr><td><code>sign_in_limited</code></td><td>The terminal was answered a sign-in less than <code>MW_SIGNIN_INTERVAL_SECS</code> ago, 10 seconds at the middleware’s default settings, or has been answered <code>MW_SIGNIN_PER_DAY</code> times, 50 by default, in the day counted from that day’s first answer. Nothing was counted</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 10 seconds later</td></tr>
 <tr><td><code>sign_in_unavailable</code></td><td>The middleware could not answer the ask: its store did not answer or did not read as it should, the key service did not open the credential’s secret, or the answer could not be signed or sealed. Nothing was sent in clear. An ask whose secret could not be opened still counts toward the terminal’s limit. On a well-formed <code>LoginResponse</code>, its store did not answer or did not read as it should, and nothing of the report was written</td><td>Answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again no sooner than 10 seconds later. After a <code>LoginResponse</code>, go on as its <code>Response</code> says, without sending it again, and ask again no sooner than 10 seconds later</td></tr>
 </tbody>

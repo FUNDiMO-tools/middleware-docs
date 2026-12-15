@@ -1,6 +1,6 @@
 openapi: '3.1.0'
 info:
-  title: 'Middleware v1.7.0: what a back office calls'
+  title: 'Middleware v1.8.0: what a back office calls'
   version: '1.0.0'
   summary: The relay between a point of sale, a payment terminal and FUNDiMO.
   description: |-
@@ -1699,9 +1699,9 @@ paths:
             - `attestation_failed`: the device's chain fails a check of the chain, its root, its
               dates, revocation, the extension, the key, the hardware, the challenge or the boot
               state, or does not parse, or a device on a `live` middleware sent none, but a terminal
-              of a fleet admitted without attestation. That terminal, as a device on a middleware
-              set to mark, is admitted where its chain fails only checks it records or it sent none,
-              its certificate marked with those checks or `chain_missing` (`DeviceAttestation`).
+              admitted under its fleet's attestation exception. That terminal, as a device on a
+              middleware set to mark, is admitted where its chain fails only checks it records or it
+              sent none, its certificate marked with those checks or `chain_missing` (`DeviceAttestation`).
             - `app_identity_unknown`: the app the chain names is not registered for the vendor and
               the principal's role, or more than one app shares the key.
             - `model_not_allowed`: no row of the allowed list admits what the device attests.
@@ -2523,19 +2523,19 @@ components:
           type: [object, 'null']
           required: [Since, By]
           x-sent-by: mw
-          description: Present while the operator admits the fleet's terminals that send no device proof, and absent while it does not.
+          description: Present while the fleet holds an attestation exception, which FUNDiMO grants on the fleet's request for a limited period, and absent otherwise.
           properties:
             Since:
               type: string
               format: date-time
               x-sent-by: mw
-              description: When the operator admitted them, in RFC 3339 and UTC, kept as first written while they stay admitted.
+              description: When FUNDiMO granted the exception, in RFC 3339 and UTC, kept as first written while it stands.
             By:
               anyOf:
                 - $ref: '#/components/schemas/Actor'
                 - type: 'null'
               x-sent-by: mw
-              description: Who admitted them, or `null` where the middleware holds no record of who did.
+              description: Who granted it, or `null` where the middleware holds no record of who did.
     Actor:
       type: object
       required: [VendorIdentification, Scope, ServerIdentification]
@@ -3864,7 +3864,7 @@ components:
                   type: string
                 AttestationChain:
                   type: 'null'
-      description: What `POST /v1/enrol` takes, a field sent as `null` read as absent. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, which a terminal of a fleet admitted without attestation may leave out, or a terminal its `DeviceCertificate` and `DeviceSignature` together in the chain's place, and a server sends none of them.
+      description: What `POST /v1/enrol` takes, a field sent as `null` read as absent. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, which a terminal admitted under its fleet's attestation exception may leave out, or a terminal its `DeviceCertificate` and `DeviceSignature` together in the chain's place, and a server sends none of them.
       properties:
         PairingCode:
           type: string
@@ -3889,7 +3889,7 @@ components:
           maxLength: 49152
           x-sent-by: vendor
           description: >-
-            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required on `live` of a device with no device proof, but a terminal of a fleet admitted without attestation; checked when a sandbox is offered one.
+            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required on `live` of a device with no device proof, but a terminal admitted under its fleet's attestation exception; checked when a sandbox is offered one.
         DeviceCertificate:
           type: [string, 'null']
           maxLength: 8192
@@ -3932,7 +3932,7 @@ components:
                   type: string
                 AttestationChain:
                   type: 'null'
-      description: What renewal takes, a field sent as `null` read as absent. A device on `live` sends `AttestationChain`, which a terminal whose certificate is marked `failed` may leave out, renewing as on a middleware set to mark whatever its fleet's admission now is, or a terminal `DeviceCertificate` and `DeviceSignature` together in its place, and a server none.
+      description: What renewal takes, a field sent as `null` read as absent. A device on `live` sends `AttestationChain`, which a terminal whose certificate is marked `failed` may leave out, renewing as on a middleware set to mark whether or not its fleet's attestation exception still stands, or a terminal `DeviceCertificate` and `DeviceSignature` together in its place, and a server none.
       properties:
         CertificateSigningRequest:
           type: string

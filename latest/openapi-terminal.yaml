@@ -1,6 +1,6 @@
 openapi: '3.1.0'
 info:
-  title: 'Middleware v1.7.0: what a terminal calls'
+  title: 'Middleware v1.8.0: what a terminal calls'
   version: '1.0.0'
   summary: The relay between a point of sale, a payment terminal and FUNDiMO.
   description: |-
@@ -325,9 +325,9 @@ paths:
             - `attestation_failed`: the device's chain fails a check of the chain, its root, its
               dates, revocation, the extension, the key, the hardware, the challenge or the boot
               state, or does not parse, or a device on a `live` middleware sent none, but a terminal
-              of a fleet admitted without attestation. That terminal, as a device on a middleware
-              set to mark, is admitted where its chain fails only checks it records or it sent none,
-              its certificate marked with those checks or `chain_missing` (`DeviceAttestation`).
+              admitted under its fleet's attestation exception. That terminal, as a device on a
+              middleware set to mark, is admitted where its chain fails only checks it records or it
+              sent none, its certificate marked with those checks or `chain_missing` (`DeviceAttestation`).
             - `app_identity_unknown`: the app the chain names is not registered for the vendor and
               the principal's role, or more than one app shares the key.
             - `model_not_allowed`: no row of the allowed list admits what the device attests.
@@ -1091,11 +1091,11 @@ components:
                 RefundReference:
                   type: [string, 'null']
                   allOf:
-                    - pattern: '^[A-Za-z0-9._:/#-]{1,35}$'
-                    - pattern: '^[^0-9]*([0-9][^0-9]*){0,12}$'
+                    - pattern: '^[A-Za-z0-9._:/#-]{1,36}$'
+                    - pattern: '^([^0-9]*([0-9][^0-9]*){0,12}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$'
                   x-sent-by: terminal
                   description: >-
-                    The host's reference for a later refund, by the reference text rule: 1 to 35 ASCII letters, digits and `. _ : / # -`, with at most 12 digits in total. Not on a receipt: a POS keeps it to refund against.
+                    The host's reference for a later refund, by the reference text rule at 36 characters: 1 to 36 ASCII letters, digits and `. _ : / # -`, with at most 12 digits in total, or a UUID. Not on a receipt: a POS keeps it to refund against.
             Bank:
               type: [object, 'null']
               additionalProperties: false
@@ -1224,9 +1224,9 @@ components:
               presented. A bug: alert someone, and answer the sale `RJCT` with `AB11`.
             - `sign_in_not_available`: the middleware holds no sign-in credential it can use for the
               terminal: none is attached to its store, it is removed, the store or its owner cannot
-              act, sign-in is off, or the terminal, enrolled with no device proof, is linked to no
-              register. Answer the sale `RJCT` with `AB11`, unless a person signs in at it by its
-              fleet's own means, and ask no more on this connection unless a `LoginCheck` comes.
+              act, sign-in is off, or the terminal is marked, as one admitted under its fleet's attestation
+              exception is, and linked to no register. Answer the sale `RJCT` with `AB11`, unless a person
+              signs in at it by its fleet's own means, and ask no more on this connection unless a `LoginCheck` comes.
             - `sign_in_limited`: the terminal was answered a sign-in less than
               `MW_SIGNIN_INTERVAL_SECS` ago, 10 seconds at the middleware's default settings, or has
               been answered `MW_SIGNIN_PER_DAY` times, 50 by default, in the day counted from that
@@ -1558,7 +1558,7 @@ components:
                   type: string
                 AttestationChain:
                   type: 'null'
-      description: What `POST /v1/enrol` takes, a field sent as `null` read as absent. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, which a terminal of a fleet admitted without attestation may leave out, or a terminal its `DeviceCertificate` and `DeviceSignature` together in the chain's place, and a server sends none of them.
+      description: What `POST /v1/enrol` takes, a field sent as `null` read as absent. A device sends its `SerialNumber` and, on `live`, its `AttestationChain`, which a terminal admitted under its fleet's attestation exception may leave out, or a terminal its `DeviceCertificate` and `DeviceSignature` together in the chain's place, and a server sends none of them.
       properties:
         PairingCode:
           type: string
@@ -1583,7 +1583,7 @@ components:
           maxLength: 49152
           x-sent-by: vendor
           description: >-
-            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required on `live` of a device with no device proof, but a terminal of a fleet admitted without attestation; checked when a sandbox is offered one.
+            A device's Android Key Attestation chain for the key of the CSR, as `KeyStore` gives it, in PEM, leaf first. Required on `live` of a device with no device proof, but a terminal admitted under its fleet's attestation exception; checked when a sandbox is offered one.
         DeviceCertificate:
           type: [string, 'null']
           maxLength: 8192
@@ -1626,7 +1626,7 @@ components:
                   type: string
                 AttestationChain:
                   type: 'null'
-      description: What renewal takes, a field sent as `null` read as absent. A device on `live` sends `AttestationChain`, which a terminal whose certificate is marked `failed` may leave out, renewing as on a middleware set to mark whatever its fleet's admission now is, or a terminal `DeviceCertificate` and `DeviceSignature` together in its place, and a server none.
+      description: What renewal takes, a field sent as `null` read as absent. A device on `live` sends `AttestationChain`, which a terminal whose certificate is marked `failed` may leave out, renewing as on a middleware set to mark whether or not its fleet's attestation exception still stands, or a terminal `DeviceCertificate` and `DeviceSignature` together in its place, and a server none.
       properties:
         CertificateSigningRequest:
           type: string

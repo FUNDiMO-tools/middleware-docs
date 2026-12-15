@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-9687da90.js";
+            window.path_to_searchindex_js = "searchindex-321e1286.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,16 +199,16 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.7.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-onboarding-a-device"><a class="header" href="#middleware-onboarding-a-device">Middleware: onboarding a device</a></h1>
-<p>Last changed in v1.6.0.</p>
+<p>Last changed in v1.8.0.</p>
 <p>This is the walk for a vendor writing an Android app for a SUNMI device: a payment terminal,
 or a register, which is a POS app on a device. It is written for SUNMI devices. Before you build
 for a model, ask FUNDiMO to put it on the allowed list (step 3), which starts empty; for a device of
 another maker, ask FUNDiMO.
-Production admits a device on an Android attestation its checks pass, or a payment terminal of a
-fleet FUNDiMO admits without attestation, marked (step 3, Which devices the middleware admits). A
+Production admits a device on an Android attestation its checks pass, or a payment terminal admitted
+under its fleet’s attestation exception, marked (step 3, Which devices the middleware admits). A
 POS app on a till with no such attestation sells as a register of its vendor’s own server, which
 holds the certificate and names the till’s register in <code>Mw-Register</code>
 (<a href="onboarding-server.html"><code>docs/api/onboarding-server.md</code></a>).
@@ -223,8 +223,8 @@ device shows three things: a pairing code an installer typed or scanned, which p
 authorised person is at the device now; the serial its listing holds; and an Android Key
 Attestation chain, which proves the key is in hardware, on an unmodified device of an allowed
 model, held by the app its vendor registered. Nothing is given to a vendor to embed in an app. The
-certificate lasts 30 days and renews from day 15 with a new key. A payment terminal of a fleet
-FUNDiMO admits without attestation enrols with the chain it has, or none, and its certificate is
+certificate lasts 30 days and renews from day 15 with a new key. A payment terminal admitted under
+its fleet’s attestation exception enrols with the chain it has, or none, and its certificate is
 marked with the checks it failed (step 3, Which devices the middleware admits).</p>
 <p>Read it beside <a href="terminal.html"><code>docs/api/terminal.md</code></a>, the terminal’s contract. A vendor with a server
 reads <a href="onboarding-server.html"><code>docs/api/onboarding-server.md</code></a> instead, and linking a register to a terminal at the
@@ -393,7 +393,7 @@ fun bytesOfHex(text: String): ByteArray? {
 }
 </code></pre>
 <h2 id="1-register-the-app-identity"><a class="header" href="#1-register-the-app-identity">1. Register the app identity</a></h2>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>A device that sends its Android attestation enrols only if the app holding its key is one its
 vendor registered. The middleware learns
 which app holds the key from the attestation, which states the app’s Android package and the
@@ -406,14 +406,14 @@ key and certificate. Both listings may carry the device’s one serial, and the 
 their codes apart. Each app enrols with its own principal’s code. Where the app sends its
 attestation, the other app’s attestation on a code is refused <code>403 app_identity_unknown</code>. An
 enrolment with no attestation is not checked for its app: in the sandbox it enrols as whichever
-principal the code and serial name, and so does a payment terminal of a fleet FUNDiMO admits
-without attestation (step 3, Which devices the middleware admits), so the enrolment screen says
+principal the code and serial name, and so does a payment terminal admitted under its fleet’s
+attestation exception (step 3, Which devices the middleware admits), so the enrolment screen says
 which app a code is for. In the sandbox the two
 serials differ, <code>&lt;tester&gt;-yours</code> and <code>&lt;tester&gt;-register</code>, so a code sent with the other app’s
 serial is <code>403 code_not_valid</code>. A row of the operator’s allowed list admits a model for one
 vendor or for every vendor, so a model allowed for a fleet alone does not admit a POS vendor’s
 register on the same device: ask for it for each vendor, or for every vendor (Which devices
-the middleware admits). For a payment terminal of a fleet FUNDiMO admits without attestation,
+the middleware admits). For a payment terminal admitted under its fleet’s attestation exception,
 the middleware records the model’s check rather than refusing.</p>
 <p>On <code>live</code>, the operator or the vendor’s own <code>admin</code> sends
 <code>POST /v1/vendors/{VendorIdentification}/app-identities</code> (in <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a>),
@@ -761,15 +761,15 @@ it, “because TLS/SSL stacks typically generate the necessary digest(s) themsel
 no brand and no model, so only an allowed-list row naming the firmware’s <code>VerifiedBootKey</code>
 alone can admit the device: tell the operator which of your devices this is.</p>
 <h3 id="which-devices-the-middleware-admits"><a class="header" href="#which-devices-the-middleware-admits">Which devices the middleware admits</a></h3>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>On <code>live</code> every enrolment and renewal of a device is attested, and the middleware refuses a chain
 unless: it chains to one of Google’s two attestation roots, and no certificate in it is
 revoked or suspended; the key is the CSR’s, P-256, made in the keystore’s trusted environment
 or StrongBox, for signing; the challenge is this call’s; the bootloader is locked and the boot
 verified; the app is the one registered (step 1); and the device is on the operator’s allowed
 list, by its attested brand and model, its firmware’s boot key, or both. The allowed list
-starts empty, so ask the operator to allow your models before the first live enrolment. A
-payment terminal of a fleet FUNDiMO admits without attestation is the one exception, below.</p>
+starts empty, so ask the operator to allow your models before the first live enrolment. Only an
+attestation exception, below, admits a payment terminal that fails some of these checks.</p>
 <ul>
 <li><strong>The root.</strong> A chain must end at one of Google’s attestation roots. A device not certified for
 Google’s apps may use its maker’s own root, which the middleware does not take, and such a model
@@ -782,10 +782,13 @@ other, and treats it as a model with no attestation. A root of trust the keystor
 hardware did not attest is refused, such as a software keymaster’s, whatever the device’s own
 boot properties say.</li>
 </ul>
-<p>FUNDiMO may admit a fleet’s payment terminals without attestation, one fleet at a time, on staging
-and production alike: ask FUNDiMO before the first live enrolment of a terminal that cannot pass.
-The fleet’s vendor entry then holds <code>UnattestedTerminals</code> (<a href="back-office.html"><code>docs/api/back-office.md</code></a>, An attestation
-mark). For such a terminal, at enrolment, and at the renewal of one enrolled marked, the middleware
+<p>A fleet whose payment terminals cannot pass attestation can ask FUNDiMO for an exception: FUNDiMO
+decides each request, grants it for a limited period that FUNDiMO sets and ends, and the middleware
+marks each terminal that enrols under it. Ask before the first live enrolment of such a terminal. An
+exception covers one fleet in one environment: one granted on staging does not carry over to
+production. While it stands, the fleet’s vendor entry holds <code>UnattestedTerminals</code>
+(<a href="back-office.html"><code>docs/api/back-office.md</code></a>, An attestation mark). For a terminal of that fleet, at enrolment, and at
+the renewal of one enrolled marked, the middleware
 admits a chain that fails only the checks that are the device’s and its maker’s: a chain not ending
 at one of Google’s roots or not one the middleware can follow, a certificate in it out of its dates
 or on Google’s status list, a key not in the trusted environment or StrongBox, a bootloader not
@@ -798,9 +801,11 @@ attested in secure hardware that is not the listed one, and an app its vendor ha
 device whose attestation is at software level, under AOSP’s software attestation root, not Google’s,
 every tag in <code>softwareEnforced</code>, a boot key of 32 zero bytes and its boot <code>Unverified</code>, is admitted
 so, marked as failing the root, the hardware, the boot and the model.</p>
-<p>A terminal enrolled marked keeps renewing so, even once its fleet’s admission has ended, each
-renewal marked by the checks it fails. A renewal that fails none of them is issued unmarked, and
-from then on the terminal is held to the rules of one that passed. A marked terminal connects,
+<p>When the exception ends, a new enrolment of a terminal of the fleet that fails attestation is
+refused. A terminal already enrolled marked keeps working and renewing, each renewal marked by the
+checks it fails, until it is re-paired or removed, by its fleet or by FUNDiMO. A renewal that fails
+none of them is issued unmarked, and from then on the terminal is held to the rules of one that
+passed. A marked terminal connects,
 links and sells as any other, but it is answered a sign-in only while it is linked to a register
 (<a href="terminal.html"><code>docs/api/terminal.md</code></a>, The two cases), and its enrolment on a new code, after a re-pair, ends its
 links: staff link it again at the counter (<a href="linking.html"><code>docs/api/linking.md</code></a>). A register is never admitted
@@ -929,7 +934,7 @@ it exactly as the listing holds it. One that differs is refused with the same
 <code>POST /sandbox/v1/codes</code> answered. The enrolment screen says how the serial is shown, and when
 it is typed (SCREEN-10 and SCREEN-11).</p>
 <h2 id="6-enrol-post-v1enrol"><a class="header" href="#6-enrol-post-v1enrol">6. Enrol: <code>POST /v1/enrol</code></a></h2>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>With the code, the serial, the key and its CSR, the app enrols. The call carries no
 credential, because the code is the credential, so the client presents no certificate.</p>
 <div class="table-wrapper">
@@ -941,7 +946,7 @@ credential, because the code is the credential, so the client presents no certif
 <tr><td><code>PairingCode</code></td><td>The code as the middleware shows it, five words joined by dots, as <code>deviceCode</code> returns it (step 2)</td></tr>
 <tr><td><code>CertificateSigningRequest</code></td><td>The CSR, PEM (step 4)</td></tr>
 <tr><td><code>SerialNumber</code></td><td>The serial (step 5)</td></tr>
-<tr><td><code>AttestationChain</code></td><td>What <code>KeyStore.getCertificateChain</code> gave, PEM, leaf first (step 3). A payment terminal of a fleet FUNDiMO admits without attestation sends the chain it has, or none (Which devices the middleware admits)</td></tr>
+<tr><td><code>AttestationChain</code></td><td>What <code>KeyStore.getCertificateChain</code> gave, PEM, leaf first (step 3). A payment terminal admitted under its fleet’s attestation exception sends the chain it has, or none (Which devices the middleware admits)</td></tr>
 </tbody>
 </table>
 </div>

@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-9687da90.js";
+            window.path_to_searchindex_js = "searchindex-321e1286.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.7.0, 10-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
 
 <h1 id="middleware-a-poss-sales-refunds-and-codes"><a class="header" href="#middleware-a-poss-sales-refunds-and-codes">Middleware: a POS’s sales, refunds and codes</a></h1>
-<p>Last changed in v1.4.0.</p>
+<p>Last changed in v1.8.0.</p>
 <p>This page is for a POS vendor, and for whoever writes the screens a cashier sees: what the
 register shows and what the cashier does at each state of a sale or a refund, cancelling one,
 refunding, the store’s logo, and every code a POS meets, by route. Each route’s fields and answers
@@ -332,16 +332,25 @@ it is, or the cashier cancels at the terminal.</li>
 <p>The sandbox walks a cancel from your own code: <a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 4. The POS journey, Cancel
 a sale.</p>
 <h2 id="refunding"><a class="header" href="#refunding">Refunding</a></h2>
-<p>Changed in v0.5.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>Refund from the POS. A refund is a <code>POST /v1/sales</code> of its own: <code>TransactionType</code> <code>RFND</code>, the
 sale’s <code>TransactionReference</code> in <code>OriginalTransaction</code>, the amount to refund in <code>TotalAmount</code>,
 your own reference for the refund, such as a credit note number, in
 <code>SaleReferenceIdentification</code>, and a new <code>IdempotencyKey</code>. <a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 4. The POS
 journey, A refund, gives the command.</p>
 <p>A sale your vendor’s register made and the terminal approved can be refunded by any of your
-registers at the same store, within its refund window, 90 days at the default settings: the
-whole amount or a part, and more than once, on any terminal there that takes refunds. A refund is
-never refunded.</p>
+registers at the same store, within its refund window, 120 days from its approval at the default
+settings: the whole amount or a part, and more than once, on any terminal there that takes
+refunds. A refund is never refunded.</p>
+<p><strong>Keep what a refund needs.</strong> Keep a sale’s <code>TransactionReference</code>, from the <code>202</code>, in your POS’s
+own record of the sale. When the sale is approved, keep with it every reference
+<code>PaymentReference</code> holds, <code>Card.RetrievalReferenceNumber</code> among them where the terminal gave it,
+and those a receipt never prints. Reads of a sale end long before its refund window does (A sale’s
+states, above), and a refund names its sale by the <code>TransactionReference</code> alone. So when a
+customer brings a receipt, the register finds the sale in your POS’s own records, by the retrieval
+reference or your own sale number, checks that its date and amount are the receipt’s, and refunds
+it by its <code>TransactionReference</code>. Where your POS did not keep that, refund another way, and record
+it in your POS by hand.</p>
 <p>At the terminal, the refund asks for a merchant user’s PIN before it is made: whoever holds that
 PIN at the store types it there. A refund the PIN does not pass refunds nothing: it reads <code>RJCT</code>,
 whatever its <code>Reason</code>. The time spent at the PIN counts toward the refund’s deadline, 120 seconds
@@ -351,9 +360,13 @@ at the default settings and 30 in the sandbox, so a refund still waiting for its
 <code>RJCT</code>: not refunded, whatever its <code>Reason</code>. <code>UNKN</code>: no one knows yet, so the cashier checks the
 terminal before refunding another way, and the register keeps reading and never sends the refund
 again under a new <code>IdempotencyKey</code>.</p>
-<p>The middleware keeps no total of a sale’s refunds, and does not compare a refund’s amount with
-the sale’s. The register shows the cashier what has been refunded already, from your POS’s own
-records.</p>
+<p>The middleware adds up the refunds of each sale that its terminals approved, and refuses a refund
+that would take them past the sale’s <code>TotalAmount</code>, or its <code>AuthorisedAmount</code> where the terminal
+approved more, with <code>409 refund_exceeds_sale</code>. A refund still waiting for its outcome, or reading
+<code>UNKN</code>, is not counted, so two refunds of one sale sent at once can both reach the terminal. A
+refund made at the terminal or another way is not counted either. A sale approved before the
+limit began has no limit. The register shows the cashier what has been refunded already, from
+your POS’s own records.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -361,6 +374,7 @@ records.</p>
 </thead>
 <tbody>
 <tr><td><code>409 sale_not_refundable</code></td><td>The middleware cannot refund that sale here: it is not a sale your vendor’s register made and the terminal approved, it is of another store, or its refund window has closed</td><td>This sale cannot be refunded from the register</td></tr>
+<tr><td><code>409 refund_exceeds_sale</code></td><td>With the sale’s refunds its terminals approved, this refund would refund more than the sale</td><td>This refund is more than is left of the sale</td></tr>
 <tr><td><code>409 terminal_cannot_refund</code></td><td>The terminal has not declared that it takes refunds</td><td>Choose a terminal that takes refunds</td></tr>
 </tbody>
 </table>
@@ -419,7 +433,7 @@ and a world. A device may also run a payment terminal’s app: two apps, each on
 certificate, linked as any register and terminal are, the person reading the word in the
 terminal’s app and typing it into the POS app (<a href="linking.html"><code>/docs/api/linking.md</code></a>).</p>
 <h2 id="the-codes-a-pos-meets-by-route"><a class="header" href="#the-codes-a-pos-meets-by-route">The codes a POS meets, by route</a></h2>
-<p>Changed in v1.4.0.</p>
+<p>Changed in v1.8.0.</p>
 <p>A refusal’s body is <code>{ "Error": { "Code": "...", "Message": "...", "Fields": [] } }</code>; in the
 sandbox, its gate’s <code>404</code> and its <code>503 ca_unavailable</code> add <code>Next</code> beside <code>Error</code>. Ignore a key
 you do not know. Each code’s meaning, and what your code does next, are its row of
@@ -437,7 +451,7 @@ it. The five body codes are <code>400</code> <code>invalid_json</code>, <code>un
 <tr><th>Route</th><th>Its own codes</th></tr>
 </thead>
 <tbody>
-<tr><td><code>POST /v1/sales</code>, a sale or a refund</td><td>the five body codes; <code>409</code> <code>idempotency_conflict</code>, <code>terminal_offline</code>, <code>terminal_busy</code>, and on a refund <code>sale_not_refundable</code> and <code>terminal_cannot_refund</code>; <code>413</code> <code>body_too_large</code></td></tr>
+<tr><td><code>POST /v1/sales</code>, a sale or a refund</td><td>the five body codes; <code>409</code> <code>idempotency_conflict</code>, <code>terminal_offline</code>, <code>terminal_busy</code>, and on a refund <code>sale_not_refundable</code>, <code>refund_exceeds_sale</code> and <code>terminal_cannot_refund</code>; <code>413</code> <code>body_too_large</code></td></tr>
 <tr><td><code>GET /v1/sales/{TransactionReference}</code></td><td><code>400</code> <code>invalid_wait</code>; <code>404</code> <code>sale_not_found</code></td></tr>
 <tr><td><code>POST /v1/sales/{TransactionReference}/abort</code></td><td><code>404</code> <code>sale_not_found</code>; <code>409</code> <code>sale_not_abortable</code>, <code>terminal_cannot_abort</code>, <code>terminal_offline</code>; <code>411</code>, the edge’s, with no <code>Error</code></td></tr>
 <tr><td><code>POST /v1/links</code></td><td>the five body codes; <code>409</code> <code>link_in_progress</code>, <code>no_terminal_to_link</code>, <code>too_many_terminals</code>, <code>register_in_other_store</code>; <code>413</code> <code>body_too_large</code>; <code>429</code> <code>link_rate</code></td></tr>

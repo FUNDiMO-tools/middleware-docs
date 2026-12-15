@@ -55,6 +55,12 @@
   },
   {
     "Channel": "Error.Code",
+    "Code": "refund_exceeds_sale",
+    "Meaning": "With the refunds of the sale its terminals have approved, this refund would refund more than the sale's TotalAmount, or its AuthorisedAmount where the terminal approved more. A refund still waiting for its outcome, or read UNKN, is not counted, and a sale approved before the limit began has no limit. Nothing was created, and the terminal was sent nothing.",
+    "Next": "Refund no more than is left of the sale. A customer still owed a refund is refunded at the terminal or another way, and the refund recorded in your POS by hand. Nothing was created and the key is unspent."
+  },
+  {
+    "Channel": "Error.Code",
     "Code": "terminal_cannot_refund",
     "Meaning": "The terminal named is connected and has not said it takes refunds: it declared no RFND in Mw-Transaction-Types when it connected. Nothing was created, and the terminal was sent nothing.",
     "Next": "Choose another terminal, one that takes refunds, and send the refund there: nothing was created and the key is unspent."
@@ -207,7 +213,7 @@
     "Channel": "Error.Code",
     "Code": "attestation_failed",
     "Meaning": "The device's attestation chain fails a check: the chain, its root, its dates, a revoked certificate, the extension, the leaf's key not the CSR's, the hardware, the challenge or the boot state. A chain that does not parse, and a live device that sent none, are this too.",
-    "Next": "On enrolment the code stays live: fix what the app sends, a key made in the device's hardware with the challenge and the CSR of that key, and enrol again inside the code's 15 minutes. On renewal the current certificate stays good until its NotAfter: ask a new challenge and renew with a new key. A device that cannot pass needs a person, and a payment terminal can enrol without passing only while FUNDiMO admits its fleet without attestation."
+    "Next": "On enrolment the code stays live: fix what the app sends, a key made in the device's hardware with the challenge and the CSR of that key, and enrol again inside the code's 15 minutes. On renewal the current certificate stays good until its NotAfter: ask a new challenge and renew with a new key. A device that cannot pass needs a person. A payment terminal can enrol without passing only while its fleet holds an attestation exception, which FUNDiMO grants on the fleet's request for a limited period."
   },
   {
     "Channel": "Error.Code",
@@ -398,7 +404,7 @@
   {
     "Channel": "ResponseReason",
     "Code": "sign_in_not_available",
-    "Meaning": "The middleware holds no sign-in credential it can use for the terminal's store: none is attached, the credential is removed, the store or its owner is not in a state to act, sign-in is off on this middleware, or the terminal, enrolled with no device proof, is linked to no register. A terminal signed out is normal. Nothing was counted.",
+    "Meaning": "The middleware holds no sign-in credential it can use for the terminal's store: none is attached, the credential is removed, the store or its owner is not in a state to act, sign-in is off on this middleware, or the terminal is marked, as one admitted under its fleet's attestation exception is, and linked to no register. A terminal signed out is normal. Nothing was counted.",
     "Next": "Answer the sale RJCT with AB11, unless a person signs in at the terminal by its fleet's own means, and ask no more on this connection unless a LoginCheck comes."
   },
   {

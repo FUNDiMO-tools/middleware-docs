@@ -59,7 +59,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-9687da90.js";
+            window.path_to_searchindex_js = "../searchindex-321e1286.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-569a1823.js"></script>
@@ -199,7 +199,7 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.7.0, 10-Dec-2026 · <a href="../../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../../versions.html">all releases</a></p>
 
 <p>This guide is also a PDF, to print or keep: <a href="fundimo-middleware-integration-guide-pos.pdf">fundimo-middleware-integration-guide-pos.pdf</a>.</p>
 <div class="mw-guide">
@@ -469,6 +469,7 @@
 <li>A new <code>IdempotencyKey</code>.</li>
 </ul>
 <p>A sale sends no <code>TransactionType</code>, or <code>CRDP</code>. The refund's terminal can be different from the sale's terminal.</p>
+<p><strong>Keep what a refund needs.</strong> Keep the sale's <code>TransactionReference</code> with your record of the sale when you receive the <code>202</code>. When the sale is approved, keep its <code>PaymentReference</code> too. You can refund a sale for 120 days after its approval, but your register can read it for a much shorter time. When a customer brings a receipt, find the sale in your own records. Use the <code>RetrievalReferenceNumber</code> or your own sale number. Make sure that the date and the amount agree with the receipt.</p>
 <pre><code data-lang="sh"><span style="color: #4b69c6">curl</span> -s -X POST <span style="color: #198810">"</span><span style="color: #198810">$</span><span style="color: #198810">SANDBOX</span><span style="color: #198810">/v1/sales</span><span style="color: #198810">"</span> \
   -H <span style="color: #198810">'</span><span style="color: #198810">Authorization: Bearer sbx_...</span><span style="color: #198810">'</span> \
   -H <span style="color: #198810">'</span><span style="color: #198810">Content-Type: application/json</span><span style="color: #198810">'</span> \
@@ -487,7 +488,7 @@
 <li><code>RJCT</code>: not refunded, for any <code>Reason</code>. This includes <code>DS02</code> after a cancel from your register.</li>
 <li><code>UNKN</code>: nobody knows yet. Tell the cashier to check the terminal before a refund by a different method. Continue to read. Never send the refund again with a new idempotency key.</li>
 </ul>
-<p>FUNDiMO keeps no total of the refunds of a sale. Your register shows the cashier the amount that it already refunded, from its own records.</p>
+<p>FUNDiMO adds up the refunds of a sale that its terminals approved. It refuses a refund that would go over the amount of the sale, and nothing is created. A refund that is still waiting for its result, or reads <code>UNKN</code>, is not counted. A sale approved before v1.8.0 has no limit. Your register shows the cashier the amount that it already refunded, from its own records.</p>
 <div>
 <div>Refusals</div>
 <table>
@@ -496,6 +497,7 @@
 </thead>
 <tbody>
 <tr><td><code>409</code></td><td><code>sale_not_refundable</code></td><td>FUNDiMO cannot refund that sale here. Refund at the terminal, or by a different method.</td></tr>
+<tr><td><code>409</code></td><td><code>refund_exceeds_sale</code></td><td>With the refunds of the sale that its terminals approved, this refund is more than the sale. Refund no more than is left.</td></tr>
 <tr><td><code>409</code></td><td><code>terminal_cannot_refund</code></td><td>That terminal did not declare that it does refunds. Select a terminal that did.</td></tr>
 </tbody>
 </table>
@@ -923,6 +925,7 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 <tr><td><code>TransactionStatus</code><br><code>TxSts</code></td><td>"Specifies the status of a transaction, as published in an external payment transaction status code list." Where the sale is now.</td></tr>
 <tr><td><code>StatusReasonInformation</code><br><code>StsRsnInf</code></td><td>"Provides detailed information on the status reason." It holds the <code>Reason</code>.</td></tr>
 <tr><td><code>Reason</code><br><code>Rsn</code></td><td>"Specifies the reason for the status report." With <code>RJCT</code>, why no payment was taken.</td></tr>
+<tr><td><code>RetrievalReferenceNumber</code><br><code>RtrvlRefNb</code></td><td>"Reference supplied by the system retaining the original source information and used to assist in locating that information or a copy thereof." In <code>PaymentReference</code>, <code>Card</code>: find a sale from its receipt by it.</td></tr>
 </tbody>
 </table>
 <h3 id="loc-4">Codes</h3>

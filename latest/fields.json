@@ -2208,7 +2208,7 @@
     "BadExample": null,
     "Refusal": null,
     "WhenMissing": null,
-    "Note": "ISO has no element: this name is the middleware's own, as on an outcome. What the sale's approving outcome carried that passed, under the same group and key, less Card.AcquirerMerchantIdentification, which describes the merchant and is the one card key a card number of 13 to 15 digits fits. Absent when nothing is left.",
+    "Note": "ISO has no element: this name is the middleware's own, as on an outcome. What the sale's approving outcome carried that passed, under the same group and key, less Card.AcquirerMerchantIdentification, which describes the merchant, and which a card number of 13 to 15 digits fits. Absent when nothing is left.",
     "Reference": null
   },
   {
@@ -2856,7 +2856,7 @@
     "BadExample": "A1B2C3",
     "Refusal": "dropped",
     "WhenMissing": null,
-    "Note": "ISO has no element: this name is the middleware's own. Up to four groups, Card, Bank, Wallet and NPP, each holding its own keys. Anything but an object is dropped whole, another key is dropped with its value unread, and one left holding no key reads as absent. Never put card, bank or personal data in a reference: the patterns cannot keep all of it out. A card number of 13 to 19 digits, plain, spaced, dashed, among letters or between marks, or joined to its expiry or to track data, fits no key of Bank or NPP, no Card key but AcquirerMerchantIdentification, which a card number of 13 to 15 digits fits, and no Wallet key but one: a card number padded into a UUID's shape fits Wallet.RecipientTransactionIdentification, which holds a UUID. That takes intent.",
+    "Note": "ISO has no element: this name is the middleware's own. Up to four groups, Card, Bank, Wallet and NPP, each holding its own keys. Anything but an object is dropped whole, another key is dropped with its value unread, and one left holding no key reads as absent. Never put card, bank or personal data in a reference: the patterns cannot keep all of it out. A card number of 13 to 19 digits, plain, spaced, dashed, among letters or between marks, or joined to its expiry or to track data, fits no key of Bank or NPP, no Card key but AcquirerMerchantIdentification, which a card number of 13 to 15 digits fits, and RefundReference, and no Wallet key but RecipientTransactionIdentification: a card number padded into a UUID's shape fits those last two, which hold a UUID. That takes intent.",
     "Reference": null
   },
   {
@@ -3045,15 +3045,15 @@
       "Kind": "pattern",
       "Minimum": null,
       "Maximum": null,
-      "Pattern": "^[A-Za-z0-9._:/#-]{1,35}$",
-      "AlsoPattern": "^[^0-9]*([0-9][^0-9]*){0,12}$",
+      "Pattern": "^[A-Za-z0-9._:/#-]{1,36}$",
+      "AlsoPattern": "^([^0-9]*([0-9][^0-9]*){0,12}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$",
       "Enum": null
     },
     "Example": "klujhadsc9ph87asd",
     "BadExample": "REF-1234567890123",
     "Refusal": "dropped",
     "WhenMissing": null,
-    "Note": "ISO has no element. Closest is caaa RecipientTransactionIdentification (RcptTxId): \"Identification of the transaction assigned by the recipient party for the initiating party.\" The host's reference for a later refund, at most 12 digits in total. Not on a receipt: a POS keeps it to refund against.",
+    "Note": "ISO has no element. Closest is caaa RecipientTransactionIdentification (RcptTxId): \"Identification of the transaction assigned by the recipient party for the initiating party.\" The host's reference for a later refund: up to 36 characters with at most 12 digits in total, or a UUID. Not on a receipt: a POS keeps it to refund against.",
     "Reference": {
       "Kind": "card",
       "SentWhen": "A card terminal, when its card host gave a reference to refund against.",
@@ -3457,6 +3457,7 @@
         "terminal_offline",
         "terminal_busy",
         "sale_not_refundable",
+        "refund_exceeds_sale",
         "terminal_cannot_refund",
         "sale_not_abortable",
         "terminal_cannot_abort",
