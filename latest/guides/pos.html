@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="../theme/site-97f5ba44.css">
+        <link rel="stylesheet" href="../theme/site-341da2d9.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-321e1286.js";
+            window.path_to_searchindex_js = "../searchindex-7b6ee3dc.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-569a1823.js"></script>
@@ -199,7 +199,7 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.9.0, 28-Dec-2026 · <a href="../../versions.html">releases</a></p>
 
 <p>This guide is also a PDF, to print or keep: <a href="fundimo-middleware-integration-guide-pos.pdf">fundimo-middleware-integration-guide-pos.pdf</a>.</p>
 <div class="mw-guide">
@@ -211,7 +211,7 @@
 <tr><th>Stage</th><th>What it is</th><th>What you need</th></tr>
 </thead>
 <tbody>
-<tr><td>1. Integrate</td><td>Section 1, in the sandbox. Build your POS until a conformance run is green</td><td>A sandbox key: one call, with no sign-up<br><a href="#help">Help</a>: an email to <a href="mailto:support@fundimo.com.au"><code>support@fundimo.com.au</code></a></td></tr>
+<tr><td>1. Integrate</td><td>Section 1, in the sandbox. Build your POS until a conformance report shows <code>Result</code> <code>green</code> and <code>Aware</code> <code>true</code></td><td>A sandbox key: one call, with no sign-up<br><a href="#help">Help</a>: an email to <a href="mailto:support@fundimo.com.au"><code>support@fundimo.com.au</code></a></td></tr>
 <tr><td>2. Enrol</td><td>Section 2, on staging, then on production. Your server gets its certificate, and you list your registers</td><td>A first pairing code from FUNDiMO. You cannot enrol alone<br><a href="#help">Help</a>: your Slack Connect channel</td></tr>
 <tr><td>3. Link</td><td>Section 3, at the counter. Link each register to its terminal</td><td>The cashier, with the terminal in their hand. A terminal fleet at a store that accepts your POS vendor<br><a href="#help">Help</a>: your Slack Connect channel</td></tr>
 </tbody>
@@ -311,7 +311,7 @@
 <p><strong>What your software trusts.</strong> FUNDiMO's server certificate is a public certificate. Your software checks it with its default trust store, as any HTTPS client does. Never disable that check.</p>
 <p>Thus our guidance is: automate the renewal in each live instance of your POS software that holds a certificate. Use one renewer for each certificate. A register that runs its own instance, as an app on a device, renews its own certificate. If several registers share one server, one instance renews for all of them (<a href="#s-renew">step 2.4</a>).</p>
 <h2 id="integration">1 Integration</h2>
-<p>The sandbox is FUNDiMO's environment for integration. It is self-help: one call gives you a sandbox key and a test world, and you do not sign up. Nothing in the sandbox is a record. No card is charged, and no money moves. Your test world is valid for 30 days. This section ends when a conformance run is green.</p>
+<p>The sandbox is FUNDiMO's environment for integration. It is self-help: one call gives you a sandbox key and a test world, and you do not sign up. Nothing in the sandbox is a record. No card is charged, and no money moves. Your test world is valid for 30 days. This section ends when a conformance report shows <code>Result</code> <code>green</code> and <code>Aware</code> <code>true</code> (<a href="#s-conformance">step 1.10</a>).</p>
 <p><strong>What you need.</strong> A shell with <code>curl</code> and <code>jq</code>. OpenSSL 3 or later, for <a href="#s-enrol-sandbox">step 1.8</a>.</p>
 <p><strong>The address is a setting.</strong> Keep the address in one setting from the first line of code. Make every call from that setting. Never write an address into code. In this section, the commands read the sandbox's address from <code>$SANDBOX</code>:</p>
 <pre><code data-lang="sh">SANDBOX<span style="color: #d73948">=</span><span style="color: #198810">https://mw.sandbox.fundimo.com.au</span></code></pre>
@@ -602,9 +602,10 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 </table>
 </div>
 <h3 id="s-conformance">1.10 Run the conformance scenarios, and keep the report</h3>
-<p>A conformance run does the ten POS scenarios, one step at a time. It judges each step from your world's log. It needs your certificate, and it counts only the calls that have your certificate. Thus a sale that the MCP server sends does not count. A run of a POS that works correctly takes less than 3 minutes. You operate the run with the tools of the MCP server (<a href="#mcp">The sandbox's MCP server</a>):</p>
+<p>A conformance run does the ten POS scenarios, one step at a time. It judges each step from your world's log. It needs your certificate, and it counts only the calls that have your certificate. Thus a sale that the MCP server sends does not count. A conformance run of a POS that works correctly takes less than 3 minutes. You operate the run with the tools of the MCP server (<a href="#mcp">The sandbox's MCP server</a>):</p>
 <ol>
-<li>Send <code>conformance_start</code> with <code>Side: "pos"</code>, <code>ProductName</code> and <code>ProductVersion</code>. It responds with the <code>RunIdentification</code> and the first <code>Step</code>. The <code>Step</code> gives its <code>Instruction</code>, its <code>Terminal</code>, and what it is <code>Waiting</code> for.</li>
+<li>Tell whoever builds your POS what a person needs from it (<a href="#needs-pos">What a person needs from your POS</a>). <code>mw://conformance</code> lists each need for <code>Side: "pos"</code>, with its id.</li>
+<li>Send <code>conformance_start</code> with <code>Side: "pos"</code>, <code>ProductName</code> and <code>ProductVersion</code>. In <code>Acknowledged</code>, send the ids of the needs that you told them of. It responds with the <code>RunIdentification</code> and the first <code>Step</code>. The <code>Step</code> gives its <code>Instruction</code>, its <code>Terminal</code>, and what it is <code>Waiting</code> for.</li>
 <li>Do what the <code>Instruction</code> says. Use your own code, on your certificate.</li>
 <li>Send <code>conformance_status</code> with the <code>RunIdentification</code>, and <code>WaitSeconds</code> up to 25. It judges the step and goes to the next step. Each step has 300 seconds.</li>
 <li>When <code>Result</code> is no longer <code>running</code>, send <code>conformance_report</code>. It gives the signed report. Save the report.</li>
@@ -628,6 +629,7 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 </table>
 <p>A green report shows the two scenarios that are not run as <code>not_applicable</code>.</p>
 <div>Response: <code>Result</code> <code>green</code>, <code>red</code>, <code>undetermined</code> or <code>partial</code>. <code>Done</code> gives the result of each scenario. The report is <code>Report</code>, <code>Signature</code> and <code>KeyIdentification</code>, signed with Ed25519. <code>sandbox.md</code> § 6 shows how to check it with OpenSSL. A green report is a test result. It is not a certification from a card scheme.</div>
+<p>The report, <code>ReportVersion</code> 4, also says what you told whoever builds your POS. <code>Acknowledged</code> holds the ids that your start sent. <code>NotAcknowledged</code> holds the other needs of your side. Each need is in one of the two lists, in the order of <code>mw://conformance</code>. <code>Aware</code> is <code>true</code> when <code>NotAcknowledged</code> is empty, and <code>false</code> if not, whatever <code>Result</code> shows. These keys say what that person was told. They do not say that any of it is built. No step checks it, and the report's <code>DoesNotProve</code> says so.</p>
 <div>
 <div>Refusals</div>
 <table>
@@ -636,12 +638,13 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 </thead>
 <tbody>
 <tr><td><code></code></td><td><code>certificate_required</code></td><td>Enrol first (<a href="#s-enrol-sandbox">step 1.8</a>).</td></tr>
+<tr><td><code></code></td><td><code>invalid_argument</code></td><td>An argument is missing or not correct, for example an id in <code>Acknowledged</code> that <code>mw://conformance</code> does not list for your side. The error names the argument.</td></tr>
 <tr><td><code></code></td><td><code>run_not_finished</code></td><td>The run has not ended. Read <code>conformance_status</code>.</td></tr>
 </tbody>
 </table>
 </div>
 <p>Sometimes the log lines of a step leave your world's log before FUNDiMO judges the step. The step is then <code>undetermined</code>. Run again with less traffic. A step that fails names its assertion, the <code>seq</code> of the log line, and what to change. <code>mw://conformance</code> holds every assertion.</p>
-<div><strong>A green run ends this section.</strong> Keep the signed report. Its <code>SandboxVersion</code> names the release of the sandbox that ran it. Compare it with staging's release before you start section 2.</div>
+<div><strong>A report with <code>Result</code> <code>green</code> and <code>Aware</code> <code>true</code> ends this section.</strong> Keep the signed report. Its <code>SandboxVersion</code> names the release of the sandbox that ran it. Compare it with staging's release before you start section 2.</div>
 <h2 id="enrolment">2 Enrolment</h2>
 <p>In this section, your server gets its certificate in an environment, and your registers get their ids. Do this section on staging first. Then do it on production. The steps are the same in the two environments. Only the address changes, and with it the pairing code, the private key and the certificate. A credential belongs to the environment that issued it. Thus enrol in each environment with its own pairing code. Never use a copied private key.</p>
 <div><strong>You cannot enrol alone.</strong> Your first server needs a pairing code that only FUNDiMO gives, one time only (<a href="#s-listed">step 2.1</a>). Ask FUNDiMO for it in each environment, and ask for an <code>admin</code> server (<a href="#help">Get help</a>). After that, your <code>admin</code> server can list more servers and each register on a device, and get their pairing codes. FUNDiMO's onboarding team can also list a register for you, and give its first pairing code. The terminals at a store are the store's fleet vendor's. The fleet vendor enrols them, not you.</div>
@@ -806,6 +809,15 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 <li><strong>Renewal is automatic.</strong> Your software renews each certificate from day 15, with one renewer for each certificate (<a href="#s-renew">step 2.4</a>).</li>
 <li><strong>Read what you do not know safely.</strong> Read a status that you do not know as <code>UNKN</code>. Ignore a field that you do not know. <code>RJCT</code> means no payment, for any <code>Reason</code>.</li>
 </ul>
+<h4 id="needs-pos">What a person needs from your POS</h4>
+<p>The store's cashiers and staff use your POS at each register. A person sets up its registers and stores. For a POS on your own server, a person also runs that server. Each need below is something that one of them must be able to do or see. A screen in your POS is the usual way to meet a need. A different way that a person can use is equally good. FUNDiMO checks none of it. A conformance run judges what your POS sends, and sees no screen. <code>pos.md</code> gives the needs in four parts. Each item below has the name of its part, in the page's words:</p>
+<ul>
+<li><strong>"Setting up".</strong> For a POS on your own server, the person who runs the server types its pairing code in your POS. The POS does not show the pairing code, and keeps it out of its history and of every log. It shows the server's state: the name of the environment, if the server is enrolled or not, and its <code>ServerIdentification</code>, <code>NotAfter</code> and <code>RenewFrom</code>. It says each refusal of the server's enrolment in words. It shows <code>403 code_not_valid</code> on a new pairing code as an alarm (<a href="#s-enrol">step 2.2</a>). The settings of each register show its <code>RegisterIdentification</code>, and the <code>MerchantIdentification</code> of its store. Nobody types the register's id. A register with no id says so, and sends no sale. A POS app on a device meets each requirement of its enrolment screen (<code>onboarding-device.md</code>, "The enrolment screen").</li>
+<li><strong>"Linking a till to a terminal".</strong> One tap on the register asks to link (<a href="#s-link">step 3.1</a>). The register then tells the cashier to type the two words that the terminal in their hand shows, and the time that is left. It checks each word against FUNDiMO's word list before it sends it. It says each response in words. It lists its terminals, each with a button that unlinks it.</li>
+<li><strong>"Selling and refunding".</strong> When a register has more than one terminal, the cashier selects the terminal for each sale and each refund. The register shows each status of a sale (<a href="#s-read">step 1.3</a>). It shows "check the terminal" immediately when a sale reads <code>UNKN</code>, and continues to read. It says each refusal in words. The cashier finds the sale of a refund by its <code>RetrievalReferenceNumber</code> or by your own sale number. The refund is for no more than is left of the sale, and goes to a terminal that does refunds (<a href="#s-refund">step 1.6</a>). A person can record a refund that was made by a different method. The receipt has each reference of <code>PaymentReference</code> that is for a receipt. The register reads the store's logo when it starts and after a link, and shows it. <code>pos.md</code>, "The store's logo", says how. A cancel button is the only need that is a should, not a must. A POS with one says each response in words (<a href="#s-cancel">step 1.7</a>).</li>
+<li><strong>"When something needs a person".</strong> When FUNDiMO refuses the register's credential, with a <code>401</code> or with a <code>403</code> whose code starts with <code>certificate_</code>, the register says so in words. The words send the staff member to the person who runs the register. For a POS on your own server, each "tell a person" of <code>onboarding-server.md</code>, step 10, gets to the person who runs the server. The answers on renewal have examples (<a href="#s-renew">step 2.4</a>). Your POS shows each one where it shows the server's state.</li>
+</ul>
+<p><code>pos.md</code>, "What a person needs from your POS", gives each need. It says if each need is a must or a should, and which POS it applies to. It also gives a way to try each one. <code>mw://conformance</code> lists these needs for <code>Side: "pos"</code>, each with its id. Tell whoever builds your POS. Then send the ids in <code>Acknowledged</code> when you start a conformance run (<a href="#s-conformance">step 1.10</a>). The report's <code>Aware</code> is <code>true</code> when you send every id of your side. <code>Aware</code> says what you told. It does not say what is built.</p>
 <h2 id="mcp">The sandbox's MCP server</h2>
 <p><strong>What it is.</strong> The sandbox runs an MCP (Model Context Protocol) server at <code>POST /mcp</code>. With it, an AI coding assistant can read FUNDiMO's pages and check a sale before you send it. The assistant can also send test sales, operate a test terminal and read your world's log.</p>
 <p><strong>Who it is for.</strong> Your developer's AI coding assistant, in the sandbox only. Your register's own code calls the HTTP routes of section 1. A conformance run counts only the calls that have your certificate.</p>
@@ -832,9 +844,9 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 <tr><td><code>mw://fields</code></td><td>No</td><td>The field catalogue: one row for each field of each message</td></tr>
 <tr><td><code>mw://fields/{Message}/{Path}</code></td><td>No</td><td>One row, for example <code>mw://fields/Sale/TransactionDetails.TotalAmount</code></td></tr>
 <tr><td><code>mw://refusals</code></td><td>No</td><td>Every code that FUNDiMO and the sandbox give, what it means, and what to do next</td></tr>
-<tr><td><code>mw://conformance</code></td><td>No</td><td>The conformance scenarios, and the assertions that judge each</td></tr>
+<tr><td><code>mw://conformance</code></td><td>No</td><td>The conformance scenarios, and the assertions that judge each. Also what a person needs from each side's product: each need, and its id, which <code>Acknowledged</code> takes</td></tr>
 <tr><td><code>mw://docs/openapi-pos.yaml</code><br><code>mw://docs/terminal.md</code><br><code>mw://docs/llms.txt</code></td><td>No</td><td>The OpenAPI document for a POS, the terminal contract and the index</td></tr>
-<tr><td><code>mw://docs/pos.md</code></td><td>No</td><td>What your register shows at each status, cancel and refund, and every code by route</td></tr>
+<tr><td><code>mw://docs/pos.md</code></td><td>No</td><td>What your register shows at each status, cancel and refund, every code by route, and what a person needs from your POS</td></tr>
 <tr><td><code>mw://onboarding/server</code><br><code>mw://onboarding/device</code><br><code>mw://onboarding/linking</code></td><td>No</td><td>Enrolment of a server, enrolment of an app on a device, and linking at the counter</td></tr>
 <tr><td><code>mw://report-key</code></td><td>No</td><td>The public key that verifies a conformance report's signature</td></tr>
 </tbody>
@@ -852,7 +864,7 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 <tr><td><code>terminal_next_instruction</code></td><td>Yes</td><td>The next instruction, <code>StatusRequest</code> or <code>Abort</code> that FUNDiMO sent to your <code>-manual</code> terminal</td></tr>
 <tr><td><code>terminal_send_outcome</code></td><td>Yes</td><td>Sends an outcome as your <code>-manual</code> terminal</td></tr>
 <tr><td><code>read_log</code></td><td>Yes</td><td>The log lines of the sales that a <code>TransactionReference</code> or a <code>SaleReferenceIdentification</code> names: the newest five, each in <code>seq</code> order</td></tr>
-<tr><td><code>conformance_start</code><br><code>conformance_status</code><br><code>conformance_report</code></td><td>Yes</td><td>Start a conformance run, judge and read it, and get its signed report (<a href="#s-conformance">step 1.10</a>)</td></tr>
+<tr><td><code>conformance_start</code><br><code>conformance_status</code><br><code>conformance_report</code></td><td>Yes</td><td>Start a conformance run, judge and read it, and get its signed report. <code>conformance_start</code> takes <code>Acknowledged</code>, the ids of the needs that you told (<a href="#s-conformance">step 1.10</a>)</td></tr>
 </tbody>
 </table>
 <h3 id="loc-2">An example</h3>
@@ -883,13 +895,13 @@ status<span style="color: #d73948">=</span><span style="color: #198810">$</span>
 <tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/sandbox.md"><code>/docs/api/sandbox.md</code></a></td><td>Start here. Your sandbox key and test world, the POS journey, the MCP server, conformance, and every code that the sandbox adds</td></tr>
 <tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/environments.md"><code>/docs/api/environments.md</code></a></td><td>The sandbox and staging: the address of each, the differences, and how to move from the sandbox to staging</td></tr>
 <tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/openapi-pos.yaml"><code>/docs/api/openapi-pos.yaml</code></a></td><td>The calls, the sale and its statuses, and every refusal with what to do</td></tr>
-<tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/pos.md"><code>/docs/api/pos.md</code></a></td><td>What your register shows at each status, cancel and refund, and every code by route</td></tr>
+<tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/pos.md"><code>/docs/api/pos.md</code></a></td><td>What your register shows at each status, cancel and refund, every code by route, and what a person needs from your POS</td></tr>
 <tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/onboarding-server.md"><code>/docs/api/onboarding-server.md</code></a></td><td>Your server's pairing code, private key and certificate, with code for curl, Rust and Java. Also <code>Mw-Register</code>, the listing of registers, and renewal</td></tr>
 <tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/linking.md"><code>/docs/api/linking.md</code></a></td><td>Linking a register to a terminal at the counter. What your register shows for each response</td></tr>
 <tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/onboarding-device.md"><code>/docs/api/onboarding-device.md</code></a></td><td>For a register that is an app on a device</td></tr>
 <tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/fields.json"><code>/docs/api/fields.json</code></a></td><td>Every field: who sends it, its ISO 20022 element if ISO has one, its limits, and an example</td></tr>
 <tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/refusals.json"><code>/docs/api/refusals.json</code></a></td><td>Every code that FUNDiMO and the sandbox give, what it means, and what to do next</td></tr>
-<tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/conformance.json"><code>/docs/api/conformance.json</code></a></td><td>The conformance scenarios, and how FUNDiMO judges each</td></tr>
+<tr><td><a href="https://mw.sandbox.fundimo.com.au/docs/api/conformance.json"><code>/docs/api/conformance.json</code></a></td><td>The conformance scenarios, how FUNDiMO judges each, and what a person needs from each side's product</td></tr>
 <tr><td><code>POST /mcp</code></td><td>The sandbox's MCP server, for your AI coding assistant</td></tr>
 </tbody>
 </table>

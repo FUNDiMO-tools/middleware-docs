@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/site-97f5ba44.css">
+        <link rel="stylesheet" href="theme/site-341da2d9.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-321e1286.js";
+            window.path_to_searchindex_js = "searchindex-7b6ee3dc.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.9.0, 28-Dec-2026 · <a href="../versions.html">releases</a></p>
 
 <h1 id="middleware-onboarding-a-server"><a class="header" href="#middleware-onboarding-a-server">Middleware: onboarding a server</a></h1>
-<p>Last changed in v1.4.0.</p>
+<p>Last changed in v1.9.0.</p>
 <p>This is the walk for a vendor whose POS, or whose back office, runs on its own server and calls
 the middleware host to host. It goes from the listing that gives the server its code to a certificate
 the server renews by itself, with code to paste at each step. You can build the server’s side
@@ -276,7 +276,7 @@ an <code>Error</code> (step 4, When enrolment is refused). Where a table here sa
 normal backoff, wait 1 second, double the wait after each failure up to 30 seconds, and add a
 little randomness.</p>
 <h2 id="1-the-listing-and-the-code"><a class="header" href="#1-the-listing-and-the-code">1. The listing and the code</a></h2>
-<p>Changed in v1.0.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>Every server starts with one human act. On <code>live</code>, the operator lists a vendor’s first server,
 and the vendor’s own <code>admin</code> server may list more, with
 <code>POST /v1/vendors/{VendorIdentification}/servers</code> and the <code>Scope</code> its certificate will reach
@@ -313,7 +313,10 @@ words of <a href="words.txt"><code>docs/api/words.txt</code></a> instead, and a 
 it to whoever runs the server, by a path no one else reads, and it is kept out of every log, the
 server’s own among them. A code that lapses unspent is not renewed:
 remove the listed server with
-<code>DELETE /v1/vendors/{VendorIdentification}/servers/{ServerIdentification}</code>, and list a new one.</p>
+<code>DELETE /v1/vendors/{VendorIdentification}/servers/{ServerIdentification}</code>, and list a new one.
+A back office that lists servers shows each code once, and a POS on its own server takes its
+code from whoever runs it: what a person needs of each is in (<a href="back-office.html"><code>/docs/api/back-office.md</code></a>, What a
+person needs from your back office) and (<a href="pos.html"><code>/docs/api/pos.md</code></a>, What a person needs from your POS).</p>
 <p>An <code>admin</code> server must send <code>IdempotencyKey</code>, 8 to 64 ASCII letters, digits, <code>.</code>, <code>_</code>, <code>:</code>, <code>/</code>
 and <code>-</code> that it chooses, one for each server it lists. A listing sent again under it after a lost
 answer is answered <code>200</code> with the server the first made, and never lists a second, which would

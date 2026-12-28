@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/site-97f5ba44.css">
+        <link rel="stylesheet" href="theme/site-341da2d9.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-321e1286.js";
+            window.path_to_searchindex_js = "searchindex-7b6ee3dc.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.9.0, 28-Dec-2026 · <a href="../versions.html">releases</a></p>
 
 <h1 id="middleware-linking-a-register-to-a-terminal"><a class="header" href="#middleware-linking-a-register-to-a-terminal">Middleware: linking a register to a terminal</a></h1>
-<p>Last changed in v1.6.0.</p>
+<p>Last changed in v1.9.0.</p>
 <p>This is the walk for a POS vendor linking a register to a payment terminal at the counter, and
 for whoever writes the screen staff see while they do it. A register is one till of a POS: an
 app on a device, or a name a vendor’s server gives. Linking binds it to a terminal of the store
@@ -377,9 +377,10 @@ terminals and its unlink button all name it.</p>
 <p>A register may bind several terminals of one store, one request each, and a terminal binds one
 register. A register bound at one store cannot link at another until its bindings there end.</p>
 <h2 id="what-the-pos-shows-at-each-answer"><a class="header" href="#what-the-pos-shows-at-each-answer">What the POS shows at each answer</a></h2>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>The POS never shows a word, because it never has one. At each answer it tells the staff member
-what happened and what to do next, in its own words.</p>
+what happened and what to do next, in its own words. What else a person needs of the POS’s link
+step, and of the rest of the POS, is in (<a href="pos.html"><code>/docs/api/pos.md</code></a>, What a person needs from your POS).</p>
 <div class="table-wrapper">
 <table>
 <thead>

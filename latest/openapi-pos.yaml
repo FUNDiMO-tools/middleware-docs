@@ -1,6 +1,6 @@
 openapi: '3.1.0'
 info:
-  title: 'Middleware v1.8.0: what a POS calls'
+  title: 'Middleware v1.9.0: what a POS calls'
   version: '1.0.0'
   summary: The relay between a point of sale, a payment terminal and FUNDiMO.
   description: |-
@@ -139,8 +139,7 @@ paths:
             - `missing_field`: a required field is absent.
             - `invalid_field`: a field breaks its rule, a required field sent as `null` and an item
               that is not an object included.
-            - `body_unreadable`: the body could not be read to its end, such as a chunked body that
-              breaks off.
+            - `body_unreadable`: the body's end could not be read, as when a chunked one breaks off.
           content:
             application/json:
               schema:
@@ -194,6 +193,9 @@ paths:
               created and the key is unspent: retry with the same key.
             - `terminal_busy`: the terminal is claimed by another sale. Nothing is created
               and the key is unspent.
+            - `currency_not_accepted`: the sale or refund is not in its store's currency, and every
+              store takes `AUD` today. Nothing is created and the key is unspent: send it in the
+              store's currency, and never change the code and leave the amount.
             - `sale_not_refundable`: a refund whose `OriginalTransaction` names no sale the
               middleware can refund here, one approved as a sale, of the caller's vendor, at the
               store of the terminal's binding and with its refund window open: any other id, one
@@ -202,10 +204,9 @@ paths:
               another way, since the same refund sent again is refused again.
             - `refund_exceeds_sale`: with the sale's approved refunds, it is more than the sale.
               Nothing is created and the key is unspent: refund no more than is left of the sale.
-            - `terminal_cannot_refund`: a refund for a terminal that is connected and has not
-              said it takes refunds, as it declares `RFND` in `Mw-Transaction-Types` when it
-              connects. Nothing is created, the terminal is sent nothing, and the key is
-              unspent: choose another terminal, one that takes refunds, and send the refund there.
+            - `terminal_cannot_refund`: a refund for a connected terminal that did not declare
+              `RFND` in `Mw-Transaction-Types` when it connected. Nothing is created or sent, and
+              the key is unspent: send the refund to another terminal, one that takes refunds.
           content:
             application/json:
               schema:
@@ -217,6 +218,8 @@ paths:
                   value: {"Error": {"Code": "terminal_offline", "Message": "The terminal is not connected.", "Fields": []}}
                 terminal_busy:
                   value: {"Error": {"Code": "terminal_busy", "Message": "The terminal is busy with another sale.", "Fields": []}}
+                currency_not_accepted:
+                  value: {"Error": {"Code": "currency_not_accepted", "Message": "This sale or refund cannot be made in this currency.", "Fields": []}}
                 sale_not_refundable:
                   value: {"Error": {"Code": "sale_not_refundable", "Message": "The sale cannot be refunded here.", "Fields": []}}
                 refund_exceeds_sale:
@@ -1547,9 +1550,9 @@ components:
       properties:
         Currency:
           type: string
-          enum: [AUD]
+          enum: [AED, AFN, ALL, AMD, AOA, ARS, AUD, AWG, AZN, BAM, BBD, BDT, BMD, BND, BOB, BRL, BSD, BTN, BWP, BYN, BZD, CAD, CDF, CHF, CNY, COP, CRC, CUP, CVE, CZK, DKK, DOP, DZD, EGP, ERN, ETB, EUR, FJD, FKP, GBP, GEL, GHS, GIP, GMD, GTQ, GYD, HKD, HNL, HTG, HUF, IDR, ILS, INR, IRR, JMD, KES, KGS, KHR, KPW, KYD, KZT, LAK, LBP, LKR, LRD, LSL, MAD, MDL, MGA, MKD, MMK, MNT, MOP, MRU, MUR, MVR, MWK, MXN, MYR, MZN, NAD, NGN, NIO, NOK, NPR, NZD, PAB, PEN, PGK, PHP, PKR, PLN, QAR, RON, RSD, RUB, SAR, SBD, SCR, SDG, SEK, SGD, SHP, SLE, SOS, SRD, SSP, STN, SVC, SYP, SZL, THB, TJS, TMT, TOP, TRY, TTD, TWD, TZS, UAH, USD, UYU, UZS, VED, VES, WST, XCD, XCG, YER, ZAR, ZMW, ZWG]
           x-sent-by: pos
-          description: Exactly `AUD`. It governs every amount in the sale.
+          description: The store's currency, today `AUD` at every store. It governs every amount in the sale.
         TotalAmount:
           allOf:
             - $ref: '#/components/schemas/Amount'
@@ -1724,7 +1727,7 @@ components:
             Currency:
               type: string
               x-sent-by: mw
-              description: The sale's currency, `AUD`.
+              description: The sale's currency.
             TotalAmount:
               $ref: '#/components/schemas/Amount'
               x-sent-by: mw

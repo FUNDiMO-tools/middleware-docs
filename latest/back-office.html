@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/site-97f5ba44.css">
+        <link rel="stylesheet" href="theme/site-341da2d9.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-321e1286.js";
+            window.path_to_searchindex_js = "searchindex-7b6ee3dc.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.9.0, 28-Dec-2026 · <a href="../versions.html">releases</a></p>
 
 <h1 id="middleware-your-back-office"><a class="header" href="#middleware-your-back-office">Middleware: your back office</a></h1>
-<p>Last changed in v1.8.0.</p>
+<p>Last changed in v1.9.0.</p>
 <p>This page is for the developer of a fleet’s or a POS vendor’s own <code>admin</code> server, and for the
 coding assistant beside them: how your back office lists and manages what the middleware trusts
 for your vendor. Your vendor’s own roles and state; your servers and your apps; for a fleet, its
@@ -1210,6 +1210,67 @@ fresh code. Its certificates are retired, and its bindings and its store stand.<
 vendor holds at most two servers of a scope that are not removed, so list the new one before you
 remove the old only while one slot is free. Every binding stands: any of your <code>pos</code> servers names
 your server’s registers in <code>Mw-Register</code>.</p>
+<h2 id="what-a-person-needs-from-your-back-office"><a class="header" href="#what-a-person-needs-from-your-back-office">What a person needs from your back office</a></h2>
+<p>Added in v1.9.0.</p>
+<p>A back office is used by a fleet’s operator, who sets up the fleet’s stores, their terminals and
+their sign-in, and by a POS vendor’s staff, who list the vendor’s servers and a register for each
+till. The codes it shows go on to whoever installs a device or runs a server. Each row below is
+something one of them must be able to do or see. What each step takes, shows and answers is in
+the step the row names; the row adds what a person needs of it. A screen in your back office is
+the usual way to meet a row, and another way a person can use is as good. FUNDiMO checks none of
+it: a conformance run judges what your back office sends, and sees no screen
+(<a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, What a green run does not check).</p>
+<p>A <strong>Must</strong> is one a back office is not ready for a store without, and every row here is one.
+<code>Applies</code> says which back office a row is for: <code>always</code>, every back office of the part’s vendor;
+<code>optional</code>, a row a fleet’s back office may leave out where the fleet’s terminals sign in to no
+payment system (A fleet’s back office, in order, step 4, above), and meets as any other where
+they do. The parts say whose back office a row is for: a fleet’s, a POS vendor’s, or both, so a
+vendor that holds both roles meets every row. The last column is yours: a way to try the row,
+which no one at FUNDiMO runs.</p>
+<h3 id="for-a-fleet"><a class="header" href="#for-a-fleet">For a fleet</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>ADMIN-UI-1</td><td>Create a store, give it its number at your payment system, and take it live, each refusal said in words (A fleet’s back office, in order, steps 1, 2 and 9, above)</td><td>always</td><td>Must</td><td>In the sandbox, create a store, and take it live</td></tr>
+<tr><td>ADMIN-UI-2</td><td>List a terminal at a store by its serial, as printed on the device, and its code shown once, to be given to the installer by a path no one else reads: the code is never logged and never shown again. Re-pair, suspend and remove a terminal, saying before the tap that <code>removed</code> has no exit (A fleet’s back office, in order, steps 3 and 11, above; <a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, What a green run does not check)</td><td>always</td><td>Must</td><td>In the sandbox, list a terminal at a store of your own, read its code once, and see it gone on the next read of the store’s terminals</td></tr>
+<tr><td>ADMIN-UI-3</td><td>Set and read the fleet’s sign-in profile, a merchant’s key pair, and the key pair’s attachment to a store, the key pair’s <code>Secret</code> kept out of every log (A fleet’s back office, in order, steps 4 to 6, above)</td><td>optional</td><td>Must</td><td>In the sandbox, set the profile, make a key pair, and attach it to a store of your own</td></tr>
+<tr><td>ADMIN-UI-4</td><td>The POS vendors a store accepts, an alias proposed for a POS vendor, and a binding ended, such as one you never made (A fleet’s back office, in order, steps 7, 8 and 10, above)</td><td>always</td><td>Must</td><td>In the sandbox, at a store of your own, accept your own vendor alone, propose it an alias, and end a terminal’s binding</td></tr>
+<tr><td>ADMIN-UI-5</td><td>A store’s logo, set and cleared (A fleet’s back office, in order, step 12, above)</td><td>always</td><td>Must</td><td>Set a logo, then clear it</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="for-a-pos-vendor"><a class="header" href="#for-a-pos-vendor">For a POS vendor</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>ADMIN-UI-6</td><td>List a <code>pos</code> server, its code shown once to whoever runs it, by a path no one else reads; and replace a server (A POS vendor’s back office, in order, steps 1 and 8, above)</td><td>always</td><td>Must</td><td>In the sandbox, list a <code>pos</code> server, and read its code once</td></tr>
+<tr><td>ADMIN-UI-7</td><td>A register listed for each till, and the till given its register’s id (<a href="pos.html"><code>/docs/api/pos.md</code></a>, What a person needs from your POS); registers read and removed; and a register on a device listed by its serial, its code shown once, to be given to the installer by a path no one else reads, and never logged (A POS vendor’s back office, in order, steps 2 to 4 and 8, above)</td><td>always</td><td>Must</td><td>In the sandbox, add a till, and see its register listed; list a register on a device by its serial, and read its code once</td></tr>
+<tr><td>ADMIN-UI-8</td><td>Each alias a fleet proposes for your vendor, shown, and accepted or rejected within its 14 days (A POS vendor’s back office, in order, step 5, above)</td><td>always</td><td>Must</td><td>Show the example answer of step 5, above, in your back office, and decide it. The sandbox has none to show: your world is one vendor, so no fleet proposes one there</td></tr>
+<tr><td>ADMIN-UI-9</td><td>The stores set up for your vendor, and the logo of a store one of your registers sits at, set (A POS vendor’s back office, in order, steps 6 and 7, above)</td><td>always</td><td>Must</td><td>In the sandbox, read the stores set up for you, and set your world’s store’s logo</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="for-both"><a class="header" href="#for-both">For both</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>ADMIN-UI-10</td><td>Your vendor’s servers and their certificates: each server’s <code>SpkiDigest</code>, compared with the key the server made when its enrolment answers <code>403 code_not_valid</code> on a fresh code (<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, 4. Enrol, When enrolment is refused); and a certificate revoked (Your servers, and Certificates, Revoking a certificate, below)</td><td>always</td><td>Must</td><td>In the sandbox, read your servers’ digests, and revoke the certificate of a terminal your back office listed, once it has enrolled</td></tr>
+<tr><td>ADMIN-UI-11</td><td>A <code>403 not_permitted</code> stops the act it answers: your back office does not send it again on a timer, and says to ask FUNDiMO, since one code answers every reason, a suspension among them (When FUNDiMO suspends your vendor, or cancels a go-live, below)</td><td>always</td><td>Must</td><td>In the sandbox, name a vendor not your own in the accepted vendors of a store of your own, and read what your back office says to its <code>403 not_permitted</code></td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="your-servers-and-your-apps"><a class="header" href="#your-servers-and-your-apps">Your servers and your apps</a></h2>
 <p>Added in v1.0.0.</p>
 <h3 id="your-servers"><a class="header" href="#your-servers">Your servers</a></h3>
@@ -1289,14 +1350,15 @@ holding a kind a later version adds validates. Ignore a row of a kind you do not
 <h2 id="certificates"><a class="header" href="#certificates">Certificates</a></h2>
 <p>Added in v1.0.0.</p>
 <h3 id="enrolling"><a class="header" href="#enrolling">Enrolling</a></h3>
-<p>Changed in v1.8.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>Each principal listed with a <code>PairingCode</code>, a terminal, a register on a device or a server,
 spends it once for its first certificate. The code is the credential, so the call carries no
 other: no certificate and no <code>Authorization</code> header. It sends a CSR for a P-256 key it made and
-keeps, and a device also sends its <code>SerialNumber</code> and its key attestation chain, or, for a
-payment terminal admitted under its fleet’s attestation exception, the chain it has or none
-(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 6). Your <code>admin</code> server enrolled
-so, and so does each server it lists, here with its CSR in <code>admin.csr</code>:</p>
+keeps, and a device also sends its <code>SerialNumber</code> and its key attestation chain
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 6). A payment terminal whose keystore cannot attest leaves
+the chain out, and is admitted so at enrolment where its fleet holds an attestation exception
+(<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 3, A keystore that cannot attest). Your <code>admin</code> server
+enrolled so, and so does each server it lists, here with its CSR in <code>admin.csr</code>:</p>
 <pre><code class="language-sh"># The code is a secret: read it, so it stays out of the shell's history.
 read -r -s -p 'Pairing code: ' CODE; echo
 status=$(jq -n --arg code "$CODE" --rawfile csr admin.csr \
@@ -1481,17 +1543,18 @@ the sale. A sale open on a removed terminal, or on a re-paired one that never en
 <code>UNKN</code>, and a payment may exist that no sale records. The middleware is not the record of a
 payment: FUNDiMO reconciles such a sale against the acquirer’s record.</p>
 <h3 id="an-attestation-mark"><a class="header" href="#an-attestation-mark">An attestation mark</a></h3>
-<p>Changed in v1.8.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>A <code>live</code> middleware refuses a device whose key attestation fails, unless it is a payment terminal
-admitted under its fleet’s attestation exception: it then issues the certificate all the same and
-records on it which checks failed, its mark. A fleet whose payment terminals cannot pass
-attestation can ask FUNDiMO for an exception: FUNDiMO decides each request, grants it for a limited
-period that FUNDiMO sets and ends, and the middleware marks each terminal that enrols under it. An
-exception covers one fleet in one environment, staging or production. Your vendor’s entry,
+admitted at enrolment under its fleet’s attestation exception: it then issues the certificate all
+the same and records on it which checks failed, its mark. A fleet whose payment terminals cannot
+pass attestation can ask FUNDiMO for an exception: FUNDiMO decides each request, grants it for a
+limited period that FUNDiMO sets and ends, and the middleware marks each terminal that enrols under
+it. An exception covers one fleet in one environment, staging or production. Your vendor’s entry,
 <code>GET /v1/vendors/{VendorIdentification}</code>, holds <code>UnattestedTerminals</code> while the exception stands:
 <code>Since</code>, when FUNDiMO granted it, and <code>By</code>, who did. A register is never admitted so, and a sandbox
-marks nothing. A mark grants nothing else: a marked terminal connects,
-links, sells and renews as any other, but it is answered a sign-in only while it is linked to a
+marks nothing. A marked terminal may renew with no chain, whatever its fleet’s exception is by
+then (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 10). A mark grants nothing else: a marked terminal
+connects, links and sells as any other, but it is answered a sign-in only while it is linked to a
 register (<a href="terminal.html"><code>/docs/api/terminal.md</code></a>, The two cases), and its enrolment on a new code, after a
 re-pair, ends its binding (11. Re-pair, suspend or remove a terminal, above).</p>
 <p>A terminal’s or a register’s entry holds <code>Attestation</code> when its newest certificate is marked: its

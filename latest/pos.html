@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/site-97f5ba44.css">
+        <link rel="stylesheet" href="theme/site-341da2d9.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-321e1286.js";
+            window.path_to_searchindex_js = "searchindex-7b6ee3dc.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.9.0, 28-Dec-2026 · <a href="../versions.html">releases</a></p>
 
 <h1 id="middleware-a-poss-sales-refunds-and-codes"><a class="header" href="#middleware-a-poss-sales-refunds-and-codes">Middleware: a POS’s sales, refunds and codes</a></h1>
-<p>Last changed in v1.8.0.</p>
+<p>Last changed in v1.9.0.</p>
 <p>This page is for a POS vendor, and for whoever writes the screens a cashier sees: what the
 register shows and what the cashier does at each state of a sale or a refund, cancelling one,
 refunding, the store’s logo, and every code a POS meets, by route. Each route’s fields and answers
@@ -433,7 +433,7 @@ and a world. A device may also run a payment terminal’s app: two apps, each on
 certificate, linked as any register and terminal are, the person reading the word in the
 terminal’s app and typing it into the POS app (<a href="linking.html"><code>/docs/api/linking.md</code></a>).</p>
 <h2 id="the-codes-a-pos-meets-by-route"><a class="header" href="#the-codes-a-pos-meets-by-route">The codes a POS meets, by route</a></h2>
-<p>Changed in v1.8.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>A refusal’s body is <code>{ "Error": { "Code": "...", "Message": "...", "Fields": [] } }</code>; in the
 sandbox, its gate’s <code>404</code> and its <code>503 ca_unavailable</code> add <code>Next</code> beside <code>Error</code>. Ignore a key
 you do not know. Each code’s meaning, and what your code does next, are its row of
@@ -451,7 +451,7 @@ it. The five body codes are <code>400</code> <code>invalid_json</code>, <code>un
 <tr><th>Route</th><th>Its own codes</th></tr>
 </thead>
 <tbody>
-<tr><td><code>POST /v1/sales</code>, a sale or a refund</td><td>the five body codes; <code>409</code> <code>idempotency_conflict</code>, <code>terminal_offline</code>, <code>terminal_busy</code>, and on a refund <code>sale_not_refundable</code>, <code>refund_exceeds_sale</code> and <code>terminal_cannot_refund</code>; <code>413</code> <code>body_too_large</code></td></tr>
+<tr><td><code>POST /v1/sales</code>, a sale or a refund</td><td>the five body codes; <code>409</code> <code>idempotency_conflict</code>, <code>terminal_offline</code>, <code>terminal_busy</code>, <code>currency_not_accepted</code>, and on a refund <code>sale_not_refundable</code>, <code>refund_exceeds_sale</code> and <code>terminal_cannot_refund</code>; <code>413</code> <code>body_too_large</code></td></tr>
 <tr><td><code>GET /v1/sales/{TransactionReference}</code></td><td><code>400</code> <code>invalid_wait</code>; <code>404</code> <code>sale_not_found</code></td></tr>
 <tr><td><code>POST /v1/sales/{TransactionReference}/abort</code></td><td><code>404</code> <code>sale_not_found</code>; <code>409</code> <code>sale_not_abortable</code>, <code>terminal_cannot_abort</code>, <code>terminal_offline</code>; <code>411</code>, the edge’s, with no <code>Error</code></td></tr>
 <tr><td><code>POST /v1/links</code></td><td>the five body codes; <code>409</code> <code>link_in_progress</code>, <code>no_terminal_to_link</code>, <code>too_many_terminals</code>, <code>register_in_other_store</code>; <code>413</code> <code>body_too_large</code>; <code>429</code> <code>link_rate</code></td></tr>
@@ -488,6 +488,81 @@ and every other caller <code>404</code> <code>not_found</code> (<a href="back-of
 The hosted sandbox answers <code>GET /v1/register/logo</code> with your world’s logo.</p>
 <p>A request too malformed to be read as HTTP at all is answered by the HTTP server itself, with
 <code>400</code>, <code>414</code> or <code>431</code> and no <code>Error</code> body. A later version may add codes to these lists.</p>
+<p>Every store takes <code>AUD</code> today: a sale or a refund in another currency <code>TransactionDetails.Currency</code>
+lists is <code>409</code> <code>currency_not_accepted</code>, and one in a currency it does not list is <code>400</code>
+<code>invalid_field</code>.</p>
+<h2 id="what-a-person-needs-from-your-pos"><a class="header" href="#what-a-person-needs-from-your-pos">What a person needs from your POS</a></h2>
+<p>Added in v1.9.0.</p>
+<p>A POS is used by a store’s cashiers and staff at the till, by whoever sets up its tills and
+stores, and, for a POS on its own server, by whoever runs that server. Each row below is something
+one of them must be able to do or see. What each step takes, shows and answers is in the section
+the row names; the row adds what a person needs of it. A screen in your POS is the usual way to
+meet a row, and another way a person can use is as good. FUNDiMO checks none of it: a conformance
+run judges what your POS sends, and sees no screen (<a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, What a green run does
+not check).</p>
+<p>A <strong>Must</strong> is one a POS is not ready for a store without. A <strong>Should</strong> is one a POS meets unless
+its vendor can say why it does not. <code>Applies</code> says which POS a row is for: <code>always</code>, every POS;
+<code>server</code>, a POS on its own server; <code>device</code>, a POS app on a till that holds its register’s own
+certificate (An app on a till, above); <code>optional</code>, a POS the contract lets leave it out. The last
+column is yours: a way to try the row, which no one at FUNDiMO runs.</p>
+<h3 id="setting-up"><a class="header" href="#setting-up">Setting up</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>POS-UI-1</td><td>Whoever runs a server enters its pairing code in your POS, which reads it hidden, never echoes it, keeps it out of its history and every log, drops spaces and hyphens, and reads either case. One tap sends one enrolment, and after no answer the POS sends the same body again while the code is valid (<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, 1. The listing and the code, and 4. Enrol)</td><td>server</td><td>Must</td><td>List a server in the sandbox, enter its code, and see it enrolled</td></tr>
+<tr><td>POS-UI-2</td><td>The server’s state, where its code was entered: the environment by name, whether it is enrolled, its <code>ServerIdentification</code>, <code>NotAfter</code> and <code>RenewFrom</code>; and each refusal of its enrolment in words (<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, 4. Enrol, When enrolment is refused), a <code>403 code_not_valid</code> on a fresh code shown as an alarm</td><td>server</td><td>Must</td><td>Enter a wrong code and read the words; read the state of an enrolled server</td></tr>
+<tr><td>POS-UI-3</td><td>Each till’s settings show the <code>RegisterIdentification</code> it sells under, set when your <code>admin</code> server lists the till’s register or chosen from those <code>GET /v1/registers</code> lists, and never typed. One till, one register: a till with none says so, and sends no sale (<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, 6. Name the register, and 7. List a server’s register)</td><td>always</td><td>Must</td><td>Add a till, and see its register’s id shown, not typed; remove the register, and see the till say it cannot sell</td></tr>
+<tr><td>POS-UI-4</td><td>The store each till sells at, by the <code>MerchantIdentification</code> the merchant gives you, entered once for each store and shown in the till’s settings (<a href="pos-start.html"><code>/docs/api/pos-start.md</code></a>, 1. A key and a world; <a href="linking.html"><code>/docs/api/linking.md</code></a>, Before you start)</td><td>always</td><td>Must</td><td>Set a store’s id, and read it on a till of that store</td></tr>
+<tr><td>POS-UI-5</td><td>A POS app on a till meets every requirement of the enrolment screen (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, The enrolment screen)</td><td>device</td><td>Must</td><td>As each of that section’s rows says</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="linking-a-till-to-a-terminal"><a class="header" href="#linking-a-till-to-a-terminal">Linking a till to a terminal</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>POS-UI-6</td><td>A link step on the till: one tap asks (<a href="linking.html"><code>/docs/api/linking.md</code></a>, 1. The register asks), and the till says to type the two words the terminal in hand shows, with the time left. Each word is checked against the word list before it is sent (<a href="pos-start.html"><code>/docs/api/pos-start.md</code></a>, 8. Link a register to a terminal), and each answer is said as <a href="linking.html"><code>/docs/api/linking.md</code></a>, What the POS shows at each answer, gives it</td><td>always</td><td>Must</td><td>In the sandbox, link a till to <code>-yours</code>, then type a wrong pair and read the words</td></tr>
+<tr><td>POS-UI-7</td><td>The till’s terminals, as <a href="linking.html"><code>/docs/api/linking.md</code></a>, The register’s terminals, gives them, each with an unlink button (<a href="linking.html"><code>/docs/api/linking.md</code></a>, Unlinking)</td><td>always</td><td>Must</td><td>Read the list; unlink one, and see its next sale refused</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="selling-and-refunding"><a class="header" href="#selling-and-refunding">Selling and refunding</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>POS-UI-8</td><td>Where more than one terminal is bound to a till, the cashier chooses the terminal for a sale or a refund (<a href="linking.html"><code>/docs/api/linking.md</code></a>, The register’s terminals; Refunding, above)</td><td>always</td><td>Must</td><td>Bind two terminals, and choose each</td></tr>
+<tr><td>POS-UI-9</td><td>Each state of a sale shown as A sale’s states, above, gives it, with Unknown: check the terminal shown at once on <code>UNKN</code> while the till reads on; and each refusal of the sale in words (When the terminal cannot take a sale, above)</td><td>always</td><td>Must</td><td>Sell to <code>-approve</code>, <code>-decline</code>, <code>-technical</code> and <code>-late</code>, and read each screen</td></tr>
+<tr><td>POS-UI-10</td><td>A cancel button while a sale or a refund reads <code>PDNG</code>, or <code>UNKN</code> within its terminal’s hold, and each answer in words (Cancelling a sale or a refund, above)</td><td>optional</td><td>Should</td><td>Cancel a sale on <code>-slow</code> while it reads <code>PDNG</code>, and read Cancelled: nothing was taken; cancel one on <code>-silent</code>, and read its refusal in words</td></tr>
+<tr><td>POS-UI-11</td><td>A refund found by the sale’s retrieval reference or your POS’s own sale number, for no more than is left of the sale, to a terminal that takes refunds, each answer in words; and a refund made another way recorded by hand (Refunding, and A payment made at the terminal, above)</td><td>always</td><td>Must</td><td>Refund a sale twice, the second for more than is left, and read the words</td></tr>
+<tr><td>POS-UI-12</td><td>The receipt carries each reference <code>PaymentReference</code> holds for a receipt, as the <code>ACSP</code> row of A sale’s states, above, says (<a href="pos-start.html"><code>/docs/api/pos-start.md</code></a>, 4. The four states)</td><td>always</td><td>Must</td><td>Print both copies of an approved sale</td></tr>
+<tr><td>POS-UI-13</td><td>The store’s logo, read when the till starts and after a link binds, and shown (The store’s logo, above)</td><td>always</td><td>Must</td><td>Set a logo, link, and see it</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="when-something-needs-a-person"><a class="header" href="#when-something-needs-a-person">When something needs a person</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>POS-UI-14</td><td>A till whose credential is refused, a <code>401</code> or a <code>403</code> whose code begins <code>certificate_</code>, says so in words that send the staff member to whoever runs the register (<a href="linking.html"><code>/docs/api/linking.md</code></a>, What the POS shows at each answer; The codes a POS meets, by route, above). Each “tell a person” of a server’s holder’s table (<a href="onboarding-server.html"><code>/docs/api/onboarding-server.md</code></a>, 10. What a holder of a dead certificate does) reaches whoever runs the server, where POS-UI-2 shows the server’s state</td><td>always</td><td>Must</td><td>Revoke a till’s certificate in the sandbox, and read the till</td></tr>
+</tbody>
+</table>
+</div>
 
                     </main>
 

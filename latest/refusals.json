@@ -49,6 +49,12 @@
   },
   {
     "Channel": "Error.Code",
+    "Code": "currency_not_accepted",
+    "Meaning": "The sale or refund is in a currency its store does not take. Every store takes AUD today. Nothing was created, and the terminal was sent nothing.",
+    "Next": "Send the sale in the store's currency: the key is unspent. Never change the code and leave the amount: 12.50 in one currency is not 12.50 in another."
+  },
+  {
+    "Channel": "Error.Code",
     "Code": "sale_not_refundable",
     "Meaning": "OriginalTransaction names no sale the middleware can refund here. A sale is refundable when it was approved as a sale, its vendor is the caller's, its store is the store of the terminal's binding and its refund window is open. Every other id, one never issued included, gets this one code, so a caller cannot probe what exists. Nothing was created.",
     "Next": "Refund at the terminal directly, or another way: sent again, the same refund is refused again. Nothing was created and the key is unspent."
@@ -212,8 +218,8 @@
   {
     "Channel": "Error.Code",
     "Code": "attestation_failed",
-    "Meaning": "The device's attestation chain fails a check: the chain, its root, its dates, a revoked certificate, the extension, the leaf's key not the CSR's, the hardware, the challenge or the boot state. A chain that does not parse, and a live device that sent none, are this too.",
-    "Next": "On enrolment the code stays live: fix what the app sends, a key made in the device's hardware with the challenge and the CSR of that key, and enrol again inside the code's 15 minutes. On renewal the current certificate stays good until its NotAfter: ask a new challenge and renew with a new key. A device that cannot pass needs a person. A payment terminal can enrol without passing only while its fleet holds an attestation exception, which FUNDiMO grants on the fleet's request for a limited period."
+    "Meaning": "The device's attestation chain fails a check: the chain, its root, its dates, a revoked certificate, the extension, the leaf's key not the CSR's, the hardware, the challenge or the boot state. A chain that does not parse is this too, and so is one whose leaf holds no attestation extension, such as the one certificate of a key made without a challenge. So is no chain from a device on a live middleware not set to mark: a register, a terminal enrolling while its fleet holds no attestation exception, or a terminal renewing a certificate that is verified, not marked.",
+    "Next": "On enrolment the code stays live: fix what the app sends, a key made in the device's hardware with the challenge and the CSR of that key, and enrol again inside the code's 15 minutes. On renewal the current certificate stays good until its NotAfter: ask a new challenge and renew with a new key. A device that cannot pass needs a person. A payment terminal can enrol without passing only while its fleet holds an attestation exception, which FUNDiMO grants on the fleet's request for a limited period: one whose keystore cannot attest then sends no chain, never its key's one self-signed certificate, and is enrolled marked. A live middleware not set to mark takes a renewal with no chain only for a certificate that is marked, as one enrolled marked is."
   },
   {
     "Channel": "Error.Code",
@@ -248,7 +254,7 @@
   {
     "Channel": "Error.Code",
     "Code": "challenge_not_valid",
-    "Meaning": "A device's renewal came when no challenge of this certificate's was live: none was asked, it was spent, or its 10 minutes passed; or its chain was made with another. A renewal with no chain, which the sandbox and a middleware set to mark take, needs the challenge all the same.",
+    "Meaning": "A device's renewal came when no challenge of this certificate's was live: none was asked, it was spent, or its 10 minutes passed; or its chain was made with another. A renewal with no chain, which the sandbox and a middleware set to mark take, and any middleware for a terminal whose certificate is marked failed, needs the challenge all the same.",
     "Next": "Ask a new challenge with POST /v1/certificates/challenge, make a new key with it, and renew with that key. The current certificate stays good until its NotAfter."
   },
   {

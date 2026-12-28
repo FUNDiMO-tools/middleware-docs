@@ -841,5 +841,322 @@
       "AppliesIfDeclared": null,
       "NotApplicable": null
     }
+  ],
+  "Needs": [
+    {
+      "Side": "pos",
+      "About": "What a run tests is the integration your POS's people use. Each element below is needed there, met by a screen in your POS or another way a person can use. Tell whoever builds your POS, then pass the ids you told them of in Acknowledged.",
+      "Elements": [
+        {
+          "Id": "server_enrolment",
+          "Strength": "Must",
+          "Applies": "server",
+          "Need": "Whoever runs a server enters its pairing code in your POS, read hidden and kept out of every log, and sees there the server's state and each refusal of its enrolment in words: `/docs/api/pos.md`, What a person needs from your POS, Setting up.",
+          "Covers": [
+            "POS-UI-1",
+            "POS-UI-2"
+          ]
+        },
+        {
+          "Id": "register_and_store",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Each till shows the register it sells under, set or chosen and never typed, and the store it sells at, and a till with no register says so and sends no sale: `/docs/api/pos.md`, What a person needs from your POS, Setting up.",
+          "Covers": [
+            "POS-UI-3",
+            "POS-UI-4"
+          ]
+        },
+        {
+          "Id": "device_enrolment",
+          "Strength": "Must",
+          "Applies": "device",
+          "Need": "A POS app on a till meets every requirement of the enrolment screen (`/docs/api/onboarding-device.md`, The enrolment screen): `/docs/api/pos.md`, What a person needs from your POS, Setting up.",
+          "Covers": [
+            "POS-UI-5",
+            "SCREEN-1",
+            "SCREEN-2",
+            "SCREEN-3",
+            "SCREEN-4",
+            "SCREEN-5",
+            "SCREEN-6",
+            "SCREEN-7",
+            "SCREEN-8",
+            "SCREEN-9",
+            "SCREEN-10",
+            "SCREEN-11",
+            "SCREEN-12",
+            "SCREEN-13",
+            "SCREEN-14",
+            "SCREEN-15",
+            "SCREEN-16",
+            "SCREEN-17",
+            "SCREEN-18",
+            "SCREEN-19",
+            "SCREEN-20",
+            "SCREEN-21",
+            "SCREEN-22",
+            "SCREEN-23",
+            "SCREEN-24"
+          ]
+        },
+        {
+          "Id": "link",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "A till asks a link at one tap, says to type the two words the terminal in hand shows with the time left, says each answer in words, and lists its terminals, each with an unlink button: `/docs/api/pos.md`, What a person needs from your POS, Linking a till to a terminal.",
+          "Covers": [
+            "POS-UI-6",
+            "POS-UI-7"
+          ]
+        },
+        {
+          "Id": "sale",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "The cashier chooses the terminal for each sale or refund where a till has more than one, and the till shows each state of a sale, an unknown result at once, and each refusal in words: `/docs/api/pos.md`, What a person needs from your POS, Selling and refunding.",
+          "Covers": [
+            "POS-UI-8",
+            "POS-UI-9"
+          ]
+        },
+        {
+          "Id": "cancel",
+          "Strength": "Should",
+          "Applies": "optional",
+          "Need": "Your POS should offer a cancel button while a sale or a refund is pending, or unknown within its terminal's hold, and say each answer in words: `/docs/api/pos.md`, What a person needs from your POS, Selling and refunding.",
+          "Covers": [
+            "POS-UI-10"
+          ]
+        },
+        {
+          "Id": "refund",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "A refund is found by the sale's retrieval reference or your POS's own sale number, for no more than is left of the sale, sent to a terminal that takes refunds with each answer said in words, and a refund made another way is recorded by hand: `/docs/api/pos.md`, What a person needs from your POS, Selling and refunding.",
+          "Covers": [
+            "POS-UI-11"
+          ]
+        },
+        {
+          "Id": "receipt_and_logo",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "The receipt carries each reference the payment holds for a receipt, and the till shows the store's logo, read when it starts and after a link binds: `/docs/api/pos.md`, What a person needs from your POS, Selling and refunding.",
+          "Covers": [
+            "POS-UI-12",
+            "POS-UI-13"
+          ]
+        },
+        {
+          "Id": "needs_a_person",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "A till whose credential is refused says so in words that send the staff member to whoever runs the register, and what a server's holder must be told reaches whoever runs the server: `/docs/api/pos.md`, What a person needs from your POS, When something needs a person.",
+          "Covers": [
+            "POS-UI-14"
+          ]
+        }
+      ]
+    },
+    {
+      "Side": "terminal",
+      "About": "What a run tests is the integration your terminal's people use. Each element below is needed there, met by a screen in your terminal's app or another way a person can use. Tell whoever builds your terminal's app, then pass the ids you told them of in Acknowledged.",
+      "Elements": [
+        {
+          "Id": "enrolment",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your app's enrolment screen meets every requirement of its section (`/docs/api/onboarding-device.md`, The enrolment screen), and says what came of a key the device could not make: `/docs/api/terminal.md`, What a person needs from your terminal's app, Enrolling.",
+          "Covers": [
+            "TERMINAL-UI-1",
+            "SCREEN-1",
+            "SCREEN-2",
+            "SCREEN-3",
+            "SCREEN-4",
+            "SCREEN-5",
+            "SCREEN-6",
+            "SCREEN-7",
+            "SCREEN-8",
+            "SCREEN-9",
+            "SCREEN-10",
+            "SCREEN-11",
+            "SCREEN-12",
+            "SCREEN-13",
+            "SCREEN-14",
+            "SCREEN-15",
+            "SCREEN-16",
+            "SCREEN-17",
+            "SCREEN-18",
+            "SCREEN-19",
+            "SCREEN-20",
+            "SCREEN-21",
+            "SCREEN-22",
+            "SCREEN-23",
+            "SCREEN-24"
+          ]
+        },
+        {
+          "Id": "link_word",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "While a register links, the terminal shows the link word, large enough to read across a counter, until the link ends or the word expires, then shows whether it linked, and never logs the word: `/docs/api/terminal.md`, What a person needs from your terminal's app, Linking and paying.",
+          "Covers": [
+            "TERMINAL-UI-2"
+          ]
+        },
+        {
+          "Id": "payment",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "The terminal shows a sale's total and its items, a refund as a refund, and the result of each payment until the next payment or a person clears it, so a cashier sent to check the terminal reads it there: `/docs/api/terminal.md`, What a person needs from your terminal's app, Linking and paying.",
+          "Covers": [
+            "TERMINAL-UI-3",
+            "TERMINAL-UI-4"
+          ]
+        },
+        {
+          "Id": "wake",
+          "Strength": "Must",
+          "Applies": "sasq",
+          "Need": "A sale that comes while the terminal sleeps turns its screen on and brings the payment screen to the front, over the lock screen: `/docs/api/terminal.md`, What a person needs from your terminal's app, Linking and paying.",
+          "Covers": [
+            "TERMINAL-UI-5"
+          ]
+        },
+        {
+          "Id": "logo",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "The terminal shows the store's logo, read once a change and kept: `/docs/api/terminal.md`, What a person needs from your terminal's app, Linking and paying.",
+          "Covers": [
+            "TERMINAL-UI-6"
+          ]
+        },
+        {
+          "Id": "needs_a_person",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Each notice the holder of a dead certificate gives the installer or a person, and a renewal refused because the keystore can no longer attest, is shown where the store's staff look, saying who to ask and for what, such as a new code: `/docs/api/terminal.md`, What a person needs from your terminal's app, When something needs a person.",
+          "Covers": [
+            "TERMINAL-UI-7"
+          ]
+        },
+        {
+          "Id": "sign_in_trouble",
+          "Strength": "Must",
+          "Applies": "sasq",
+          "Need": "Each sign-in failure your terminal must tell someone of is shown where the store's staff look, with its reason in small type: `/docs/api/terminal.md`, What a person needs from your terminal's app, When something needs a person.",
+          "Covers": [
+            "TERMINAL-UI-8"
+          ]
+        }
+      ]
+    },
+    {
+      "Side": "fleet",
+      "About": "What a run tests is the integration your back office's people use as a fleet. Each element below is needed there, met by a screen in your back office or another way a person can use. Tell whoever builds your back office, then pass the ids you told them of in Acknowledged.",
+      "Elements": [
+        {
+          "Id": "stores",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your operator creates a store, gives it its number at your payment system, takes it live, and sets and clears its logo, each refusal said in words: `/docs/api/back-office.md`, What a person needs from your back office, For a fleet.",
+          "Covers": [
+            "ADMIN-UI-1",
+            "ADMIN-UI-5"
+          ]
+        },
+        {
+          "Id": "terminals",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your operator lists a terminal at a store by its serial and reads its code once, for the installer alone, and re-pairs, suspends and removes a terminal, told before the tap that a removed one has no way back: `/docs/api/back-office.md`, What a person needs from your back office, For a fleet.",
+          "Covers": [
+            "ADMIN-UI-2"
+          ]
+        },
+        {
+          "Id": "sign_in",
+          "Strength": "Must",
+          "Applies": "optional",
+          "Need": "Where your terminals sign in to a payment system, your operator sets the sign-in profile, makes a merchant's key pair and attaches it to a store, its secret kept out of every log: `/docs/api/back-office.md`, What a person needs from your back office, For a fleet.",
+          "Covers": [
+            "ADMIN-UI-3"
+          ]
+        },
+        {
+          "Id": "pos_vendors",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your operator sets the POS vendors a store accepts, proposes an alias for a POS vendor, and ends a binding: `/docs/api/back-office.md`, What a person needs from your back office, For a fleet.",
+          "Covers": [
+            "ADMIN-UI-4"
+          ]
+        },
+        {
+          "Id": "certificates",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff read each server's digest and revoke a certificate, and a `403 not_permitted` stops the act it answers and says to ask FUNDiMO: `/docs/api/back-office.md`, What a person needs from your back office, For both.",
+          "Covers": [
+            "ADMIN-UI-10",
+            "ADMIN-UI-11"
+          ]
+        }
+      ]
+    },
+    {
+      "Side": "pos_vendor",
+      "About": "What a run tests is the integration your back office's people use as a POS vendor. Each element below is needed there, met by a screen in your back office or another way a person can use. Tell whoever builds your back office, then pass the ids you told them of in Acknowledged.",
+      "Elements": [
+        {
+          "Id": "servers",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff list a `pos` server and read its code once, to give to whoever runs it, and replace a server: `/docs/api/back-office.md`, What a person needs from your back office, For a POS vendor.",
+          "Covers": [
+            "ADMIN-UI-6"
+          ]
+        },
+        {
+          "Id": "registers",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff list a register for each till and give the till its id, read and remove registers, and list a register on a device by its serial, its code read once for the installer: `/docs/api/back-office.md`, What a person needs from your back office, For a POS vendor.",
+          "Covers": [
+            "ADMIN-UI-7"
+          ]
+        },
+        {
+          "Id": "aliases",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff see each alias a fleet proposes for your vendor, and accept or reject it within its 14 days: `/docs/api/back-office.md`, What a person needs from your back office, For a POS vendor.",
+          "Covers": [
+            "ADMIN-UI-8"
+          ]
+        },
+        {
+          "Id": "stores",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff read the stores set up for your vendor, and set the logo of a store one of your registers sits at: `/docs/api/back-office.md`, What a person needs from your back office, For a POS vendor.",
+          "Covers": [
+            "ADMIN-UI-9"
+          ]
+        },
+        {
+          "Id": "certificates",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff read each server's digest and revoke a certificate, and a `403 not_permitted` stops the act it answers and says to ask FUNDiMO: `/docs/api/back-office.md`, What a person needs from your back office, For both.",
+          "Covers": [
+            "ADMIN-UI-10",
+            "ADMIN-UI-11"
+          ]
+        }
+      ]
+    }
   ]
 }

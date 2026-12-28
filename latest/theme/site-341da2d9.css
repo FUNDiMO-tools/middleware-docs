@@ -722,8 +722,8 @@ ul#mdbook-searchresults span.teaser em {
 
 /* ---- The site's own parts -------------------------------------------------------------------- */
 
-/* The banner at the top of each page: its release, and a link to every release, as the main
-   site's monospace label, over a hairline. */
+/* The banner at the top of each page: its release, and a link to the list of releases, as the
+   main site's monospace label, over a hairline. */
 .mw-release {
     display: block;
     margin: 0 0 24px;

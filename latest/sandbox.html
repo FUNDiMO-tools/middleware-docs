@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/site-97f5ba44.css">
+        <link rel="stylesheet" href="theme/site-341da2d9.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-321e1286.js";
+            window.path_to_searchindex_js = "searchindex-7b6ee3dc.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.9.0, 28-Dec-2026 · <a href="../versions.html">releases</a></p>
 
 <h1 id="middleware-the-sandbox"><a class="header" href="#middleware-the-sandbox">Middleware: the sandbox</a></h1>
-<p>Last changed in v1.8.0.</p>
+<p>Last changed in v1.9.0.</p>
 <p>The sandbox is a middleware of its own for testing a point of sale (POS) or a payment terminal
 against the middleware’s one schema, with no one from FUNDiMO in the room. It runs the same relay as
 <code>live</code>, beside simulated terminals, an MCP server for an agent, and conformance runs whose
@@ -524,7 +524,7 @@ middleware this sandbox runs, in <code>serverInfo.version</code> and in the firs
 states its own release and reads no other: it never calls staging or production. Each one’s
 own <code>GET /v1/health</code> names the release it runs, at the base URL <code>mw://environments</code> gives.</p>
 <h3 id="resources"><a class="header" href="#resources">Resources</a></h3>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.9.0.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -537,14 +537,14 @@ own <code>GET /v1/health</code> names the release it runs, at the base URL <code
 <tr><td><code>mw://fields</code></td><td><code>application/json</code></td><td>No</td><td>The field catalogue: one row for each field of each message</td></tr>
 <tr><td><code>mw://fields/{Message}/{Path}</code></td><td><code>application/json</code></td><td>No</td><td>One row, such as <code>mw://fields/Sale/TransactionDetails.TotalAmount</code>. A resource template</td></tr>
 <tr><td><code>mw://refusals</code></td><td><code>application/json</code></td><td>No</td><td>Every code the middleware and the sandbox answer with, and <code>sandbox_fault</code>, which a log line alone carries: what it means, and what to do next. Also served as <a href="refusals.json"><code>/docs/api/refusals.json</code></a></td></tr>
-<tr><td><code>mw://conformance</code></td><td><code>application/json</code></td><td>No</td><td>The conformance scenarios, and the assertions each is judged by</td></tr>
+<tr><td><code>mw://conformance</code></td><td><code>application/json</code></td><td>No</td><td>The conformance scenarios of each side, and the assertions each is judged by. Beside them, what a person needs from each side’s product: each element’s need, and its id, which <code>Acknowledged</code> takes</td></tr>
 <tr><td><code>mw://docs/openapi-pos.yaml</code></td><td><code>application/yaml</code></td><td>No</td><td>The OpenAPI document for a POS: the routes a POS calls, the five its own <code>admin</code> server calls on its registers among them</td></tr>
 <tr><td><code>mw://docs/openapi-terminal.yaml</code></td><td><code>application/yaml</code></td><td>No</td><td>The OpenAPI document for a terminal: the routes a terminal calls over HTTP, and the schemas of the frames on its WebSocket</td></tr>
 <tr><td><code>mw://docs/pos-start.md</code></td><td><code>text/markdown</code></td><td>No</td><td>For a POS, read first: the path from a sandbox key to a conformance run, in one page</td></tr>
-<tr><td><code>mw://docs/pos.md</code></td><td><code>text/markdown</code></td><td>No</td><td>For a POS: what the register shows at each state, cancelling, refunding, and every code by route</td></tr>
-<tr><td><code>mw://docs/terminal.md</code></td><td><code>text/markdown</code></td><td>No</td><td>The terminal contract</td></tr>
+<tr><td><code>mw://docs/pos.md</code></td><td><code>text/markdown</code></td><td>No</td><td>For a POS: what the register shows and what the cashier does at each state of a sale and a refund, cancelling, refunding, and every code a POS meets, by route. Its section What a person needs from your POS lists what the people who use your POS must be able to do or see</td></tr>
+<tr><td><code>mw://docs/terminal.md</code></td><td><code>text/markdown</code></td><td>No</td><td>The terminal contract: the WebSocket a terminal holds, and what it sends. Its section What a person needs from your terminal’s app lists what the people who use your terminal’s app must be able to do or see</td></tr>
 <tr><td><code>mw://docs/openapi-admin.yaml</code></td><td><code>application/yaml</code></td><td>No</td><td>The OpenAPI document for a back office: the routes your own admin server calls. This sandbox passes its Operator API routes to your world’s own admin server</td></tr>
-<tr><td><code>mw://docs/back-office.md</code></td><td><code>text/markdown</code></td><td>No</td><td>For a back office: your own admin server’s routes, a fleet’s walk and a POS vendor’s, in order. This sandbox passes its Operator API routes to your world’s own admin server</td></tr>
+<tr><td><code>mw://docs/back-office.md</code></td><td><code>text/markdown</code></td><td>No</td><td>For a back office: your own admin server’s routes, a fleet’s walk and a POS vendor’s, in order. This sandbox passes its Operator API routes to your world’s own admin server. Its section What a person needs from your back office lists what the people who use your back office must be able to do or see</td></tr>
 <tr><td><code>mw://docs/llms.txt</code></td><td><code>text/plain</code></td><td>No</td><td>The index of these documents</td></tr>
 <tr><td><code>mw://docs/words.txt</code></td><td><code>text/plain</code></td><td>No</td><td>The word list, one word a line: a device’s pairing code is five of its words, and a terminal’s word when linking a pair of them</td></tr>
 <tr><td><code>mw://onboarding/device</code></td><td><code>text/markdown</code></td><td>No</td><td>Enrolling an app on a device for its certificate, and the requirements of its enrolment screen</td></tr>
@@ -567,7 +567,7 @@ at <code>/</code>, <a href="sandbox.html"><code>/docs/api/sandbox.md</code></a> 
 <code>mw://refusals</code>’s rows are served at <a href="refusals.json"><code>/docs/api/refusals.json</code></a>, with this sandbox’s own address
 in each <code>Next</code> that names one.</p>
 <h3 id="tools"><a class="header" href="#tools">Tools</a></h3>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.9.0.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -583,7 +583,7 @@ in each <code>Next</code> that names one.</p>
 <tr><td><code>terminal_send_outcome</code></td><td>Yes</td><td><code>Outcome</code></td><td>Sends an outcome frame as your <code>-manual</code> terminal, and says whether it was <code>Sent</code>, any <code>Refusal</code>, and what was <code>Dropped</code></td></tr>
 <tr><td><code>read_log</code></td><td>Yes</td><td><code>Reference</code></td><td>The log lines of your sales a <code>TransactionReference</code> or a <code>SaleReferenceIdentification</code> names: the newest five, each with its lines in <code>seq</code> order, and in <code>SignInLines</code> its terminal’s sign-in lines from the sale’s instruction until the sale settled or its hold let the terminal go, refused asks among them, and a <code>LoginNeeded</code> refused <code>unknown_frame_type</code> on a connection that did not declare <code>SASQ</code>. A <code>LoginReference</code> names one sign-in instead: <code>SignIn</code> holds the ask that drew it, its <code>LoginRequest</code>, and the report of it once taken. A reference of the <code>sal_</code> shape is read as a <code>TransactionReference</code>, and one of the <code>lgn_</code> shape as a <code>LoginReference</code>. A <code>sale_state</code> line names the state in the middleware’s words, and <code>timed_out</code> is its word for <code>RJCT</code> with <code>AB11</code>, after ISO’s name for that code, whatever stopped the payment</td></tr>
 <tr><td><code>read_back_office</code></td><td>Yes</td><td>Optional <code>Limit</code> from 1 to 50, 20 when absent</td><td>The newest requests your world’s back office sent, newest first, as the log holds them: each with its <code>Kind</code>, <code>ReceivedDateTime</code>, the <code>Status</code> and <code>Code</code> of its <code>out</code> line, <code>null</code> where that line is not held, and its <code>Lines</code> in <code>seq</code> order, where a pairing code reads <code>&lt;withheld&gt;</code>. The middleware’s lines of a request whose caller it resolved name who acted in <code>actor</code>, and a <code>2xx</code>’s <code>out</code> line the ids its path names in <code>object</code>; the sandbox’s own refusals and the certificate routes hold <code>null</code> in both. <code>LinesLost</code> and <code>Evicted</code> say whether lines are missing. A back office that sent nothing reads <code>"Requests": []</code></td></tr>
-<tr><td><code>conformance_start</code></td><td>Yes</td><td><code>Side</code>, <code>ProductName</code>, <code>ProductVersion</code>, optional <code>Only</code> and <code>Amounts</code></td><td>Starts a conformance run of one side (step 6): <code>Side</code> is <code>pos</code>, your POS; <code>terminal</code>, your terminal; <code>fleet</code>, a fleet’s back office; or <code>pos_vendor</code>, a POS vendor’s. A back office’s run judges the newest live certificate of your world’s <code>admin</code> servers. <code>ProductName</code> and <code>ProductVersion</code> are each 1 to 40 characters: ASCII letters, digits, the space and <code>. , ' &amp; ( ) / + % # -</code>, no space at either end, and at most 8 digits, as <code>tools/list</code> states them. Another is <code>invalid_argument</code>, naming it. On <code>Side: terminal</code>, <code>Amounts</code> sets the <code>TotalAmount</code> of the sale of each scenario it names</td></tr>
+<tr><td><code>conformance_start</code></td><td>Yes</td><td><code>Side</code>, <code>ProductName</code>, <code>ProductVersion</code>, optional <code>Only</code>, <code>Amounts</code> and <code>Acknowledged</code></td><td>Starts a conformance run of one side (step 6): <code>Side</code> is <code>pos</code>, your POS; <code>terminal</code>, your terminal; <code>fleet</code>, a fleet’s back office; or <code>pos_vendor</code>, a POS vendor’s. A back office’s run judges the newest live certificate of your world’s <code>admin</code> servers. <code>ProductName</code> and <code>ProductVersion</code> are each 1 to 40 characters: ASCII letters, digits, the space and <code>. , ' &amp; ( ) / + % # -</code>, no space at either end, and at most 8 digits, as <code>tools/list</code> states them. Another is <code>invalid_argument</code>, naming it. On <code>Side: terminal</code>, <code>Amounts</code> sets the <code>TotalAmount</code> of the sale of each scenario it names. <code>Acknowledged</code> takes the ids <code>mw://conformance</code> lists for your <code>Side</code>, each of a need you have told whoever builds your product of, and the report alone says what it took (step 6). An id it does not list for your <code>Side</code> is <code>invalid_argument</code> naming <code>Acknowledged</code>, never the id</td></tr>
 <tr><td><code>conformance_status</code></td><td>Yes</td><td><code>RunIdentification</code>, optional <code>WaitSeconds</code></td><td>Judges the current step and reads the run, with its verdicts so far and the <code>TransactionReferences</code> each step judged. A step not yet met stays waiting (step 6)</td></tr>
 <tr><td><code>conformance_report</code></td><td>Yes</td><td><code>RunIdentification</code></td><td>The signed report of a finished run</td></tr>
 </tbody>
@@ -595,7 +595,7 @@ in a text block. An argument absent, or of the wrong type, is <code>invalid_argu
 argument and never its value. A message <code>validate_message</code> refuses is not a failure:
 <code>Accepted: false</code> is its answer. A tool’s arguments are never logged.</p>
 <h2 id="4-the-pos-journey"><a class="header" href="#4-the-pos-journey">4. The POS journey</a></h2>
-<p>Changed in v1.8.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>For any POS: a cloud POS on its own server, or an app on a till. A POS sends nothing for a
 terminal’s sign-in, which the terminal journey walks, and a sale to a terminal that signs in
 reads as any sale.</p>
@@ -692,10 +692,13 @@ is issued 16 days back: it ends 14 days on, its <code>RenewFrom</code> has passe
 <code>GET /v1/certificates/self</code> answers <code>RenewNow</code> <code>true</code>. Renew it as the walk says
 (<code>mw://onboarding/server</code>, step 9, or <code>mw://onboarding/device</code>, step 10). A device asks its
 challenge first, as on <code>live</code>, though it need send no chain here: a device’s renewal with no
-challenge asked is <code>403 challenge_not_valid</code>. The new certificate is
-issued now, for 30 days. The old one stays good until the new one is first used, and for an hour
-after: from that first use a renewal on the old one is <code>403 certificate_retired</code>, and past the
-hour so is any call on it. An identity is issued at most 5 certificates in 24 hours, its
+challenge asked is <code>403 challenge_not_valid</code>. A terminal can try an enrolment and a renewal with
+no chain here, and the sandbox marks nothing, so the mark, a sign-in only while linked and links
+ended at a new code are first met on staging; a <code>verified</code> certificate’s renewal with no chain
+is refused only on a <code>live</code> middleware not set to mark (<code>mw://onboarding/device</code>, step 3, A
+keystore that cannot attest). The new certificate is issued now, for 30 days. The old one stays
+good until the new one is first used, and for an hour after: from that first use a renewal on the
+old one is <code>403 certificate_retired</code>, and past the hour so is any call on it. An identity is issued at most 5 certificates in 24 hours, its
 enrolments and renewals together, so to meet <code>429 renewal_rate</code>, renew the due certificate again
 before any newer one is used, with a new key each time, and on a device a new challenge: each
 renewal retires the unused one before it, and on an identity enrolled once that day the fifth is
@@ -716,9 +719,12 @@ payment app on the same device. To try linking on that one screen, the POS app u
 world’s <code>MerchantIdentification</code> (<code>POST /v1/links</code>): the payment app shows two words, and the
 person reads them there and types them into the POS app, which sends them
 (<a href="linking.html"><code>/docs/api/linking.md</code></a>). The two apps pass the word to each other by no other path.</p>
-<p>A conformance run of a working POS takes under 3 minutes.</p>
+<p>A conformance run of a working POS takes under 3 minutes. Its report reads <code>Result</code> <code>green</code> for
+what your POS sent, and <code>Aware</code> <code>true</code> once you have told whoever builds your POS what a person
+needs from it (<a href="pos.html"><code>/docs/api/pos.md</code></a>, What a person needs from your POS) and passed the ids of what
+you told them in <code>Acknowledged</code>.</p>
 <h2 id="5-the-terminal-journey"><a class="header" href="#5-the-terminal-journey">5. The terminal journey</a></h2>
-<p>Changed in v1.5.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>For any terminal. Steps 1 to 4 of the POS journey come first, then:</p>
 <div class="table-wrapper">
 <table>
@@ -837,13 +843,17 @@ minutes. Once it has, connect on the certificate at once, whatever wait the key�
 (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, step 7).
 <code>mw://onboarding/device</code>, also served as <a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, walks the
 enrolment on an Android device. No attestation is required here, so an emulator or a debug
-build can enrol. Build the screen a person enrols on to its section The enrolment screen, which
+build can enrol. A terminal can try an enrolment and a renewal with no chain here, and the
+sandbox marks nothing, so the mark, a sign-in only while linked and links ended at a new code are
+first met on staging; a <code>verified</code> certificate’s renewal with no chain is refused only on a <code>live</code>
+middleware not set to mark (<code>mw://onboarding/device</code>, step 3, A keystore that cannot attest).
+Build the screen a person enrols on to its section The enrolment screen, which
 says how a person reaches that screen and what it must be. A run sees your terminal’s
 connection, never that screen.</p>
 <p>A conformance run of a working terminal takes under 3 minutes, or 4 where your terminal declares
 <code>LoginCheck</code>, whose step waits out the sign-in interval.</p>
 <h2 id="6-conformance"><a class="header" href="#6-conformance">6. Conformance</a></h2>
-<p>Changed in v1.5.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>A run walks its side’s scenarios in order, ten for a POS, thirteen for a terminal, five for a
 fleet’s back office and four for a POS vendor’s, one step at a time, and judges each from the log
 alone. Each step has 300 seconds. A step that fails does not end the run: the next step opens as
@@ -1145,6 +1155,13 @@ part: it is not a card scheme’s certification. A POS’s or a terminal’s rep
 was simulated, and a restart was simulated for you alone. A back office’s says in <code>Simulated</code>
 “FUNDiMO’s part was the sandbox’s: it listed the admin server when asked.” and “The lost answer
 was staged for this tester.”</p>
+<p>A report also says what you told whoever builds your product. <code>Acknowledged</code> holds the ids the
+run’s start named in its <code>Acknowledged</code>, and <code>NotAcknowledged</code> the rest of those <code>mw://conformance</code>
+lists for your side: between them every element of your side, each once, in the order
+<code>mw://conformance</code> gives them. <code>Aware</code> is <code>true</code> when <code>NotAcknowledged</code> is empty, and <code>false</code>
+otherwise, whatever <code>Result</code> reads. They say what that person was told, not that any of it is
+built: no step judges it, and the report’s <code>DoesNotProve</code> says so. Your side is done in the sandbox
+when a run’s report reads <code>Result</code> <code>green</code> and <code>Aware</code> <code>true</code>.</p>
 <p><code>ContractVersion</code> in a report is the family of paths the run’s routes were under: <code>v1</code>, as in
 <code>/v1/sales</code> on the relay and <code>/sandbox/v1/keys</code> on the sandbox. It is not the release. It moves
 only when the middleware serves a new family of paths, so many releases may share one
@@ -1156,12 +1173,18 @@ ended one go as it starts. Within those 32, an ended run is kept at least 24 hou
 ends; once 24 hours have passed since your last run ended, all of them may go. A restart loses
 every run. A run gone any of these ways is <code>run_not_found</code>. Keep each report you need with
 <code>conformance_report</code> once its run ends.</p>
-<p><code>ReportVersion</code> counts the report’s own shape, not the release.</p>
+<p><code>ReportVersion</code> counts the report’s own shape, not the release: <code>ReportVersion</code> 4 is the shape
+that holds <code>Aware</code>, <code>Acknowledged</code> and <code>NotAcknowledged</code>.</p>
 <h3 id="what-a-green-run-does-not-check"><a class="header" href="#what-a-green-run-does-not-check">What a green run does not check</a></h3>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>A green run proves your integration did what each step asked, once. It cannot see what your
 code would do on a day no step stages, so each rule below binds you and no scenario checks it.
 Each is stated where the link says.</p>
+<p>Nor does a run check what a person needs from your product. <code>mw://conformance</code> lists it beside the
+scenarios, each element naming the section of your product’s page that states it. The elements are
+acknowledged, not built: a start’s <code>Acknowledged</code> names those you told whoever builds your product
+of, and the report’s <code>Aware</code> says whether that was every one of your side’s, but each is judged by
+no step, and a run sees no screen.</p>
 <p>For a POS:</p>
 <ul>
 <li><strong><code>UNKN</code> tells the cashier to check the terminal before another tender</strong>, as soon as the

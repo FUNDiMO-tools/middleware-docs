@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/site-97f5ba44.css">
+        <link rel="stylesheet" href="theme/site-341da2d9.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-321e1286.js";
+            window.path_to_searchindex_js = "searchindex-7b6ee3dc.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.9.0, 28-Dec-2026 · <a href="../versions.html">releases</a></p>
 
 <h1 id="middleware-the-terminal-contract"><a class="header" href="#middleware-the-terminal-contract">Middleware: the terminal contract</a></h1>
-<p>Last changed in v1.8.0. Its frames are at version 5, the last of this page’s own count, which
+<p>Last changed in v1.9.0. Its frames are at version 5, the last of this page’s own count, which
 numbers the frames of this page alone and ends at 5. From now on, the frames change with a
 release of the middleware, and that release is not this count. Read the release in
 <code>serverInfo.version</code> from the sandbox’s MCP server, or in <code>SandboxVersion</code> in a conformance
@@ -303,7 +303,7 @@ boot, may choose one instead. A listed terminal may connect once it is <code>pai
 sandbox, a seed pairs it. It must not be a card or account number: the middleware cannot detect one
 in it, and the id is logged.</p>
 <h2 id="connect"><a class="header" href="#connect">Connect</a></h2>
-<p>Changed in v1.8.0.</p>
+<p>Changed in v1.9.0.</p>
 <p><code>GET /v1/terminals/{POIIdentification}/connect</code> with a WebSocket upgrade (RFC 6455):
 <code>Connection: Upgrade</code>, <code>Upgrade: websocket</code>, <code>Sec-WebSocket-Version: 13</code> and a
 <code>Sec-WebSocket-Key</code>. Every message either way is a text frame holding one JSON object in
@@ -313,9 +313,11 @@ Close.</p>
 the upgrade, with the issuing certificate beside it, as <code>CertificateChain</code> gave them, and
 sends no <code>Authorization</code> header. The middleware’s own CA issues it when the terminal enrols:
 <code>POST /v1/enrol</code> with the <code>PairingCode</code> its listing showed, a CSR for a P-256 key the
-terminal made in its keystore, its <code>SerialNumber</code>, and its Android Key Attestation chain, or
-none where its fleet holds an attestation exception (<a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a>, step 6).
-A terminal’s code is five words of <a href="words.txt"><code>docs/api/words.txt</code></a>, such as
+terminal made in its keystore, its <code>SerialNumber</code>, and its Android Key Attestation chain
+(<a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a>, step 6). On a <code>live</code> middleware not set to mark, the chain
+may be left out where the terminal’s keystore cannot attest: at enrolment where its fleet holds an attestation exception, and at
+renewal only where its certificate is marked (<a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a>, step 3, A
+keystore that cannot attest). A terminal’s code is five words of <a href="words.txt"><code>docs/api/words.txt</code></a>, such as
 <code>bronze.farm.loop.prism.tempo</code>, and <a href="onboarding-device.html"><code>docs/api/onboarding-device.md</code></a> walks how an app reads
 them. The certificate names the terminal’s <code>POIIdentification</code>, which must be <code>paired</code>, and lasts
 30 days. Once a day, <code>GET /v1/certificates/self</code> under it answers <code>RenewNow</code>. When that is
@@ -1694,6 +1696,60 @@ code that fits. On a <code>FAIL</code>, ask again as Signing in, above, says.</l
 <li>On a <code>Refusal</code> of the ask, a <code>LoginRequest</code> that does not open, or no answer in 20 seconds,
 answer the sale <code>RJCT</code> with <code>AB11</code>, and ask again as Signing in, above, says for each.</li>
 </ol>
+<h2 id="what-a-person-needs-from-your-terminals-app"><a class="header" href="#what-a-person-needs-from-your-terminals-app">What a person needs from your terminal’s app</a></h2>
+<p>Added in v1.9.0.</p>
+<p>A terminal’s app is used by the store’s staff at the counter, the cashier a POS sends to check
+the terminal among them, and by the installer, who enrols the terminal and brings it a new code
+when it needs one. Each row below is something one of them must be able to do or see. What each
+step takes, shows and answers is in the section the row names; the row adds what a person needs
+of it. A screen in your terminal’s app is the usual way to meet a row, and another way a person
+can use is as good. FUNDiMO checks none of it: a conformance run judges the frames your terminal
+sends, and sees no screen (Testing, below).</p>
+<p>A <strong>Must</strong> is one a terminal’s app is not ready for a store without, and every row here is one.
+<code>Applies</code> says which terminal a row is for: <code>always</code>, every terminal; <code>sasq</code>, a terminal that
+declares <code>SASQ</code> in <code>Mw-Message-Functions</code> on its upgrade (Connect, and Signing in, above). The last
+column is yours: a way to try the row, which no one at FUNDiMO runs.</p>
+<h3 id="enrolling"><a class="header" href="#enrolling">Enrolling</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>TERMINAL-UI-1</td><td>Your app’s enrolment screen meets every requirement of its section (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, The enrolment screen), and says what came of a key the device could not make, as that section’s What it says to each refusal gives it for a keystore that made no key</td><td>always</td><td>Must</td><td>As each of that section’s rows says</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="linking-and-paying"><a class="header" href="#linking-and-paying">Linking and paying</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>TERMINAL-UI-2</td><td>While a register links, the word of a <code>LinkWord</code>, large enough to read across a counter, shown until a <code>LinkEnded</code> comes or its <code>ExpiresInSeconds</code> pass, a later <code>LinkWord</code>’s word in its place. The word is cleared on <code>LinkEnded</code>, which shows that the terminal linked where <code>Linked</code> is <code>true</code>, and the word is never logged (Linking to a register, above)</td><td>always</td><td>Must</td><td>Ask a link from a register, and read the word from across the counter</td></tr>
+<tr><td>TERMINAL-UI-3</td><td>The sale’s <code>TotalAmount</code>, shown as its total, and its items where the screen can show them (Instruction, above); and a refund, an <code>Instruction</code> with <code>TransactionType</code> <code>RFND</code>, shown as a refund, never as a sale (A refund, above)</td><td>always</td><td>Must</td><td>Send a sale and a refund to <code>-yours</code>, and read each</td></tr>
+<tr><td>TERMINAL-UI-4</td><td>The result of each payment, until the next payment or a person clears it: approved, not paid, cancelled, or still finding out while the terminal asks its host (The paths, step by step, above, the unknown-result path). So a cashier a POS sends to check the terminal reads there what came of the payment (<a href="pos.html"><code>/docs/api/pos.md</code></a>, A sale’s states)</td><td>always</td><td>Must</td><td>Take a sale on <code>-yours</code> to each result, and read the terminal’s screen after each</td></tr>
+<tr><td>TERMINAL-UI-5</td><td>On an <code>Instruction</code> that comes while the terminal sleeps, the screen turned on and the payment screen brought to the front, over the lock screen (Signing in, above, When to ask)</td><td>sasq</td><td>Must</td><td>With the screen off, send a sale, and see the payment screen</td></tr>
+<tr><td>TERMINAL-UI-6</td><td>The store’s logo, read once a change and kept, and shown (The store’s logo, above)</td><td>always</td><td>Must</td><td>Set a logo, and see it after the terminal’s next connection</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="when-something-needs-a-person"><a class="header" href="#when-something-needs-a-person">When something needs a person</a></h3>
+<p>Added in v1.9.0.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Id</th><th>Requirement</th><th>Applies</th><th>Strength</th><th>How you can try it</th></tr>
+</thead>
+<tbody>
+<tr><td>TERMINAL-UI-7</td><td>Each “tell the installer” and “tell a person” of the holder’s table (What a holder of a dead certificate does, above), and a renewal refused <code>403 attestation_failed</code> because the terminal’s keystore can no longer attest (<a href="onboarding-device.html"><code>/docs/api/onboarding-device.md</code></a>, 10. Renew, When renewal is refused), shown where the store’s staff look, saying who to ask and for what, such as a new code. After that renewal’s refusal, the new code re-pairs the terminal and ends its links, so staff link it again at the counter</td><td>always</td><td>Must</td><td>In the sandbox, revoke the certificate of a terminal your back office listed (<a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 2. Your world), and read the notice</td></tr>
+<tr><td>TERMINAL-UI-8</td><td>Each sign-in failure Signing in, above, says to tell someone of, shown where the store’s staff look, with its <code>ResponseReason</code> in small type: a report’s <code>FAIL</code> with <code>not_covered</code>, <code>key_unknown</code>, <code>signature_refused</code> or <code>application_unknown</code> (The report), and an ask refused <code>recipient_key_invalid</code> (The two cases, and the other refusals)</td><td>sasq</td><td>Must</td><td>Sign in with a key your fleet’s payment system does not know, report its <code>FAIL</code>, and read the notice</td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="testing"><a class="header" href="#testing">Testing</a></h2>
 <p>Changed in v1.0.0.</p>
 <p>In the middleware’s sandbox, whose start page is <code>mw://start</code>, also served as

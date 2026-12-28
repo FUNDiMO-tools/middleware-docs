@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/site-97f5ba44.css">
+        <link rel="stylesheet" href="theme/site-341da2d9.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-321e1286.js";
+            window.path_to_searchindex_js = "searchindex-7b6ee3dc.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.9.0, 28-Dec-2026 · <a href="../versions.html">releases</a></p>
 
 <h1 id="middleware-a-pos-in-one-page"><a class="header" href="#middleware-a-pos-in-one-page">Middleware: a POS in one page</a></h1>
-<p>Last changed in v1.8.0.</p>
+<p>Last changed in v1.9.0.</p>
 <p>Read this page first if you build a point of sale (POS): a cloud POS on its own server, or a POS
 app on a till. It takes one register from a sandbox key to a signed conformance report, in order,
 and each step names the page that holds its detail. The sandbox needs no credential and no one from
@@ -408,7 +408,7 @@ POS app on a till with no such attestation sells as a register of your own serve
 the certificate and names the till’s register in <code>Mw-Register</code>.</li>
 </ul>
 <h2 id="11-run-conformance-and-keep-the-report"><a class="header" href="#11-run-conformance-and-keep-the-report">11. Run conformance, and keep the report</a></h2>
-<p>Added in v1.2.0.</p>
+<p>Changed in v1.9.0.</p>
 <p><code>conformance_start</code> with <code>Side</code> <code>pos</code> walks ten scenarios, each step from your own code on your
 certificate: a sale sent with the MCP server’s <code>send_sale</code> does not count. Over plain HTTP it is a
 <code>tools/call</code>, sent as <a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 3. The MCP server, sends <code>resources/read</code>:</p>
@@ -418,8 +418,13 @@ certificate: a sale sent with the MCP server’s <code>send_sale</code> does not
 <code>Instruction</code> says what to send. Some steps ask for what a POS never sends in service, such as
 <code>duplicate_key</code>’s third create under one key with another body, another <code>TotalAmount</code> for one:
 send those from a test harness that drives your own integration, as expected. Keep the signed report
-from <code>conformance_report</code> (<a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 6. Conformance). A run of a working POS takes
-under 3 minutes. A green run is not a card scheme’s certification.</p>
+from <code>conformance_report</code> (<a href="sandbox.html"><code>/docs/api/sandbox.md</code></a>, 6. Conformance). A green run is not a card
+scheme’s certification.</p>
+<p>A run’s report also says what you told whoever builds the POS: pass in <code>conformance_start</code>’s
+<code>Acknowledged</code> the id, as <code>mw://conformance</code> lists it, of each need you told them of. That says
+they were told, not that any of it is built, and no step checks it. Go on to staging once a run’s
+report reads <code>Result</code> <code>green</code> for what the POS sent, and <code>Aware</code> <code>true</code> once you have told whoever
+builds the POS what a person needs from it (<a href="pos.html"><code>/docs/api/pos.md</code></a>, What a person needs from your POS).</p>
 <h2 id="12-then-staging-then-production"><a class="header" href="#12-then-staging-then-production">12. Then staging, then production</a></h2>
 <p>Added in v1.2.0.</p>
 <p>On staging, FUNDiMO lists your first server and gives you its pairing code once, and you enrol with

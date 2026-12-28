@@ -51,7 +51,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/site-97f5ba44.css">
+        <link rel="stylesheet" href="theme/site-341da2d9.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -59,7 +59,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-321e1286.js";
+            window.path_to_searchindex_js = "searchindex-7b6ee3dc.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-569a1823.js"></script>
@@ -199,10 +199,10 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <p class="mw-release">Release v1.8.0, 15-Dec-2026 · <a href="../versions.html">all releases</a></p>
+                        <p class="mw-release">Release v1.9.0, 28-Dec-2026 · <a href="../versions.html">releases</a></p>
 
 <h1 id="middleware-onboarding-a-device"><a class="header" href="#middleware-onboarding-a-device">Middleware: onboarding a device</a></h1>
-<p>Last changed in v1.8.0.</p>
+<p>Last changed in v1.9.0.</p>
 <p>This is the walk for a vendor writing an Android app for a SUNMI device: a payment terminal,
 or a register, which is a POS app on a device. It is written for SUNMI devices. Before you build
 for a model, ask FUNDiMO to put it on the allowed list (step 3), which starts empty; for a device of
@@ -224,8 +224,9 @@ authorised person is at the device now; the serial its listing holds; and an And
 Attestation chain, which proves the key is in hardware, on an unmodified device of an allowed
 model, held by the app its vendor registered. Nothing is given to a vendor to embed in an app. The
 certificate lasts 30 days and renews from day 15 with a new key. A payment terminal admitted under
-its fleet’s attestation exception enrols with the chain it has, or none, and its certificate is
-marked with the checks it failed (step 3, Which devices the middleware admits).</p>
+its fleet’s attestation exception enrols with its attestation chain, or with none where its
+keystore cannot attest, and its certificate is marked with the checks it failed (step 3, Which
+devices the middleware admits).</p>
 <p>Read it beside <a href="terminal.html"><code>docs/api/terminal.md</code></a>, the terminal’s contract. A vendor with a server
 reads <a href="onboarding-server.html"><code>docs/api/onboarding-server.md</code></a> instead, and linking a register to a terminal at the
 counter is <a href="linking.html"><code>docs/api/linking.md</code></a>. <a href="openapi-terminal.yaml"><code>docs/api/openapi-terminal.yaml</code></a> holds the schema of every
@@ -259,7 +260,7 @@ menu or settings opens, with the device alone, and again after the first enrolme
 enrolment screen).</li>
 </ol>
 <h2 id="in-the-sandbox"><a class="header" href="#in-the-sandbox">In the sandbox</a></h2>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>The same file is served in the sandbox, where five things differ.</p>
 <ul>
 <li>The sandbox passes the Operator API routes of <a href="openapi-admin.yaml"><code>/docs/api/openapi-admin.yaml</code></a> to your world’s
@@ -277,7 +278,11 @@ listed with the serial <code>&lt;tester&gt;-register</code>, as every world’s 
 checked all the same, for its key, its challenge and its app, against app identities where
 a debug build counts, so you can prove your package and signing digest before you have a
 device. A renewal needs its challenge here whether or not it sends a chain (step 10): one sent
-with no challenge of the certificate’s live is <code>403 challenge_not_valid</code>.</li>
+with no challenge of the certificate’s live is <code>403 challenge_not_valid</code>. A terminal can try an
+enrolment and a renewal with no chain here, and the sandbox marks nothing, so the mark, a sign-in
+only while linked and links ended at a new code are first met on staging; a <code>verified</code>
+certificate’s renewal with no chain is refused only on a <code>live</code> middleware not set to mark (step
+3, A keystore that cannot attest).</li>
 <li>Enrolment needs a sandbox with an issuing certificate. A sandbox run without one answers
 <code>POST /v1/enrol</code> with <code>503 ca_unavailable</code>.</li>
 <li>A code can make a certificate due at once: <code>POST /sandbox/v1/codes</code> with <code>"Due": true</code> beside
@@ -687,12 +692,14 @@ reads a host from it: the middleware’s address is the app’s own. A text that
 refused, as a typed one is. A photograph of the QR is a photograph of the words: good for 15
 minutes, once, and of no use without the listed serial.</p>
 <h2 id="3-the-key-in-the-android-keystore"><a class="header" href="#3-the-key-in-the-android-keystore">3. The key, in the Android keystore</a></h2>
+<p>Changed in v1.9.0.</p>
 <p>The device’s key is P-256, made in the Android keystore under an alias of your choosing, and
 it never leaves the keystore. It is made with an attestation challenge, so the attestation
 the keystore writes for it carries that challenge, and the middleware can tell the key was made for
 this enrolment and no other. Ask for the device’s brand and model in the attestation with
 <code>setDevicePropertiesAttestationIncluded</code> where the API has it, API 31 and later: the
-operator’s allowed list admits a device by them.</p>
+operator’s allowed list admits a device by them. A keystore that cannot attest makes the key with
+no challenge, and the app sends no chain for it (A keystore that cannot attest, below).</p>
 <p>The challenge is fixed before the key exists. At enrolment it is the SHA-256 of
 <code>mw-enrol-v1</code>, the code as the middleware shows it, its five words in lower case joined by
 dots as <code>deviceCode</code> returns them (step 2), and the device’s serial as step 5 reads it, so read
@@ -707,12 +714,20 @@ import java.security.ProviderException
 import java.security.spec.ECGenParameterSpec
 
 /**
- * Makes a P-256 key in the Android keystore under [alias], attested with [challenge], with the
- * device's brand and model in the attestation where the platform can put them there. Returns
- * whether it did.
+ * The key [makeKey] made: attested with the device's brand and model, attested without them, or
+ * made with no challenge and not attested.
  */
-fun makeKey(alias: String, challenge: ByteArray): Boolean {
-    fun spec(deviceProperties: Boolean): KeyGenParameterSpec {
+enum class KeyMade { ATTESTED_WITH_DEVICE, ATTESTED, NOT_ATTESTED }
+
+/**
+ * Makes a P-256 key in the Android keystore under [alias]: attested with [challenge], with the
+ * device's brand and model in the attestation where the platform can put them there; else
+ * attested without them; else, where the keystore cannot attest, with no challenge. Returns
+ * which it made. A keystore that makes no key at all throws `ProviderException` from the last
+ * try, which is not caught here: the device cannot make the key the middleware needs.
+ */
+fun makeKey(alias: String, challenge: ByteArray): KeyMade {
+    fun spec(attested: Boolean, deviceProperties: Boolean): KeyGenParameterSpec {
         val builder = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
             .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
             .setDigests(
@@ -721,7 +736,9 @@ fun makeKey(alias: String, challenge: ByteArray): Boolean {
                 KeyProperties.DIGEST_SHA384,
                 KeyProperties.DIGEST_SHA512,
             )
-            .setAttestationChallenge(challenge)
+        if (attested) {
+            builder.setAttestationChallenge(challenge)
+        }
         if (deviceProperties &amp;&amp; Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S) {
             builder.setDevicePropertiesAttestationIncluded(true)
         }
@@ -730,16 +747,24 @@ fun makeKey(alias: String, challenge: ByteArray): Boolean {
     val generator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, "AndroidKeyStore")
     if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S) {
         try {
-            generator.initialize(spec(deviceProperties = true))
+            generator.initialize(spec(attested = true, deviceProperties = true))
             generator.generateKeyPair()
-            return true
+            return KeyMade.ATTESTED_WITH_DEVICE
         } catch (unsupported: ProviderException) {
             // This device cannot attest its brand and model: made again without them.
         }
     }
-    generator.initialize(spec(deviceProperties = false))
+    try {
+        generator.initialize(spec(attested = true, deviceProperties = false))
+        generator.generateKeyPair()
+        return KeyMade.ATTESTED
+    } catch (cannotAttest: ProviderException) {
+        // This keystore cannot attest: made again with no challenge, below.
+    }
+    // Not caught: a keystore that makes no key at all leaves a device that cannot enrol.
+    generator.initialize(spec(attested = false, deviceProperties = false))
     generator.generateKeyPair()
-    return false
+    return KeyMade.NOT_ATTESTED
 }
 
 /** What `KeyStore.getCertificateChain` gives for [alias], leaf first, as one PEM text. */
@@ -749,17 +774,35 @@ fun attestationChainOf(alias: String): String {
     return chain.joinToString("") { pem("CERTIFICATE", it.encoded) }
 }
 </code></pre>
-<p><code>KeyStore.getCertificateChain</code> gives the attestation: the key’s own certificate first, then
-the certificates the keystore’s attestation key chains through, to Google’s root. Send all of
-it, as it comes, in <code>AttestationChain</code>. Do not check it on the device: the middleware checks it, on
-the server, as Google’s guidance says. The key allows signing with no digest of its own,
-<code>DIGEST_NONE</code>, beside SHA-256 to SHA-512, for the handshake of step 8: Google’s reference for
-<code>setDigests</code>, read on 10-Nov-2026, says a key used for TLS client authentication usually needs
-it, “because TLS/SSL stacks typically generate the necessary digest(s) themselves”.</p>
+<p>For an attested key, <code>KeyStore.getCertificateChain</code> gives the attestation: the key’s own
+certificate first, then the certificates the keystore’s attestation key chains through, to
+Google’s root. Send all of it, as it comes, in <code>AttestationChain</code>. Do not check it on the device:
+the middleware checks it, on the server, as Google’s guidance says. The key allows signing with no
+digest of its own, <code>DIGEST_NONE</code>, beside SHA-256 to SHA-512, for the handshake of step 8: Google’s
+reference for <code>setDigests</code>, read on 10-Nov-2026, says a key used for TLS client authentication
+usually needs it, “because TLS/SSL stacks typically generate the necessary digest(s) themselves”.</p>
 <p>Where <code>setDevicePropertiesAttestationIncluded</code> is not supported, key generation throws
-<code>ProviderException</code>, and <code>makeKey</code> makes the key without them. Such a key’s attestation names
-no brand and no model, so only an allowed-list row naming the firmware’s <code>VerifiedBootKey</code>
-alone can admit the device: tell the operator which of your devices this is.</p>
+<code>ProviderException</code>, and <code>makeKey</code> makes the key without them, <code>KeyMade.ATTESTED</code>. Such a key’s
+attestation names no brand and no model, so only an allowed-list row naming the firmware’s
+<code>VerifiedBootKey</code> alone can admit the device: tell the operator which of your devices this is.</p>
+<h3 id="a-keystore-that-cannot-attest"><a class="header" href="#a-keystore-that-cannot-attest">A keystore that cannot attest</a></h3>
+<p>Added in v1.9.0.</p>
+<p>A keystore that cannot attest throws <code>ProviderException</code> at each try with a challenge. <code>makeKey</code>
+then makes the key once more with no <code>setAttestationChallenge</code>, and returns
+<code>KeyMade.NOT_ATTESTED</code>. The key is still made in the keystore and never leaves it, but nothing
+attests it: <code>KeyStore.getCertificateChain</code> gives one certificate, which the key signed itself.</p>
+<p>Send no <code>AttestationChain</code> for that key, at enrolment and at renewal (steps 6 and 10). Never send
+its one self-signed certificate in its place: it holds no attestation extension, and the middleware
+refuses it <code>403 attestation_failed</code> on every environment, the sandbox among them.</p>
+<p>The app cannot read whether its fleet holds an attestation exception, so it sends no chain either
+way. The middleware answers a payment terminal <code>201</code>, its certificate marked, where its fleet holds
+the exception. On a <code>live</code> middleware not set to mark, it refuses the enrolment
+<code>403 attestation_failed</code> where the fleet holds no exception, and always for a register (Which
+devices the middleware admits, below). The sandbox
+requires no attestation: there it answers <code>201</code> and marks nothing.</p>
+<p>A keystore that makes no key at all throws <code>ProviderException</code> at the last try too, which
+<code>makeKey</code> does not catch. That device cannot make the key the middleware needs, and cannot enrol
+in any environment: no key made outside the keystore stands in for it.</p>
 <h3 id="which-devices-the-middleware-admits"><a class="header" href="#which-devices-the-middleware-admits">Which devices the middleware admits</a></h3>
 <p>Changed in v1.8.0.</p>
 <p>On <code>live</code> every enrolment and renewal of a device is attested, and the middleware refuses a chain
@@ -934,7 +977,7 @@ it exactly as the listing holds it. One that differs is refused with the same
 <code>POST /sandbox/v1/codes</code> answered. The enrolment screen says how the serial is shown, and when
 it is typed (SCREEN-10 and SCREEN-11).</p>
 <h2 id="6-enrol-post-v1enrol"><a class="header" href="#6-enrol-post-v1enrol">6. Enrol: <code>POST /v1/enrol</code></a></h2>
-<p>Changed in v1.8.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>With the code, the serial, the key and its CSR, the app enrols. The call carries no
 credential, because the code is the credential, so the client presents no certificate.</p>
 <div class="table-wrapper">
@@ -946,7 +989,7 @@ credential, because the code is the credential, so the client presents no certif
 <tr><td><code>PairingCode</code></td><td>The code as the middleware shows it, five words joined by dots, as <code>deviceCode</code> returns it (step 2)</td></tr>
 <tr><td><code>CertificateSigningRequest</code></td><td>The CSR, PEM (step 4)</td></tr>
 <tr><td><code>SerialNumber</code></td><td>The serial (step 5)</td></tr>
-<tr><td><code>AttestationChain</code></td><td>What <code>KeyStore.getCertificateChain</code> gave, PEM, leaf first (step 3). A payment terminal admitted under its fleet’s attestation exception sends the chain it has, or none (Which devices the middleware admits)</td></tr>
+<tr><td><code>AttestationChain</code></td><td>What <code>KeyStore.getCertificateChain</code> gave for an attested key, PEM, leaf first (step 3). None for a key not attested. On a <code>live</code> middleware not set to mark, a payment terminal whose fleet holds an attestation exception is then enrolled marked, and any other device refused <code>403 attestation_failed</code>; a sandbox enrols any device that sends none, and marks nothing (step 3, A keystore that cannot attest)</td></tr>
 </tbody>
 </table>
 </div>
@@ -965,22 +1008,23 @@ class Enrolment(val alias: String, val request: Request)
 
 /**
  * Builds the enrolment of this device with the code the installer typed and its serial: a new
- * keystore key under a new alias, its CSR and its attestation. Build a new one for a new code,
- * or after a `400` or a `403` of the table below, a verdict on this very enrolment. Never after
- * no answer, a `429` or a `5xx`, which may follow an enrolment that spent the code.
+ * keystore key under a new alias, its CSR and, for an attested key, its attestation. Build a new
+ * one for a new code, or after a `400` or a `403` of the table below, a verdict on this very
+ * enrolment. Never after no answer, a `429` or a `5xx`, which may follow an enrolment that spent
+ * the code. Throws `ProviderException` where the keystore makes no key at all (step 3).
  */
 fun enrolment(typedCode: String, serial: String): Enrolment {
     val code = requireNotNull(deviceCode(typedCode, WORDS)) { "not five words of the list: type it again" }
     require(SERIAL.matches(serial)) { "not a serial a listing holds" }
     val alias = "mw-" + UUID.randomUUID()
-    makeKey(alias, enrolmentChallenge(code, serial))
-    val body = JSONObject()
+    val made = makeKey(alias, enrolmentChallenge(code, serial))
+    val fields = JSONObject()
         .put("PairingCode", code)
         .put("CertificateSigningRequest", csrFor(alias))
         .put("SerialNumber", serial)
-        .put("AttestationChain", attestationChainOf(alias))
-        .toString()
-        .toRequestBody(JSON)
+    // A key made with no challenge sends no chain (step 3, A keystore that cannot attest).
+    if (made != KeyMade.NOT_ATTESTED) fields.put("AttestationChain", attestationChainOf(alias))
+    val body = fields.toString().toRequestBody(JSON)
     // No certificate yet: the code is the credential.
     return Enrolment(alias, Request.Builder().url("$MW/v1/enrol").post(body).build())
 }
@@ -1012,7 +1056,7 @@ sees the call, as it would for any HTTPS client: set the device’s date and tim
 again. Nothing the middleware decides rests on the device’s clock.</li>
 </ul>
 <h3 id="when-enrolment-is-refused"><a class="header" href="#when-enrolment-is-refused">When enrolment is refused</a></h3>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>Each refusal from the middleware has the body
 <code>{ "Error": { "Code": "...", "Message": "...", "Fields": [] } }</code>. The edge’s <code>429</code> is the one
 that differs: the edge in front of a hosted middleware sends it, and its body is the edge’s own.
@@ -1031,7 +1075,7 @@ fails answers alone, with <code>Fields</code> naming every field of it, sorted.<
 <tr><td><code>400</code></td><td><code>invalid_json</code>, <code>unknown_field</code>, <code>missing_field</code></td><td>The body is not a JSON object, holds another field the route does not name, or lacks one, and <code>Fields</code> names each</td><td>A bug in the app: fix it. Retrying will not help</td></tr>
 <tr><td><code>400</code></td><td><code>invalid_field</code></td><td>A field breaks its rule, and <code>Fields</code> names it. For <code>CertificateSigningRequest</code>: its signature does not verify, or its key is not P-256</td><td>Fix the field. For the CSR, make a new P-256 key under a new alias, with the same challenge, and a CSR from it</td></tr>
 <tr><td><code>403</code></td><td><code>code_not_valid</code></td><td>The code is wrong, unknown, expired, spent or burned, the serial is not the listing’s, the device is not <code>listed</code>, or its vendor is suspended. One answer for every reason, so the route tells a stranger nothing</td><td>Check the serial against the listing, then ask the listing party for a new code</td></tr>
-<tr><td><code>403</code></td><td><code>attestation_failed</code></td><td>The chain fails a check of Which devices the middleware admits (step 3), other than the app’s and the model’s, or does not parse. The middleware’s log, not the answer, says which</td><td>Fix the cause and try again: the code stays live for its 15 minutes. Check the challenge against the worked one, and that the key was made in the keystore with it. A device rooted, unlocked or revoked does not pass</td></tr>
+<tr><td><code>403</code></td><td><code>attestation_failed</code></td><td>The chain fails a check of Which devices the middleware admits (step 3), other than the app’s and the model’s, or does not parse, or holds no attestation extension, as a key made with no challenge has; or no chain came, from a device of a fleet that holds no exception. The middleware’s log, not the answer, says which</td><td>Fix the cause and try again: the code stays live for its 15 minutes. Check the challenge against the worked one, and that the key was made in the keystore with it. A device rooted, unlocked or revoked does not pass. For a key not attested, send no chain: on a <code>live</code> middleware not set to mark, only a payment terminal whose fleet holds an attestation exception is admitted with none (step 3, A keystore that cannot attest)</td></tr>
 <tr><td><code>403</code></td><td><code>app_identity_unknown</code></td><td>The attestation names a package or a signing digest not registered for this vendor and role, or more than one package</td><td>Register the app’s package and signing digest (step 1), then try again inside the 15 minutes</td></tr>
 <tr><td><code>403</code></td><td><code>model_not_allowed</code></td><td>No row of the allowed list admits what the device attested</td><td>Ask the operator to allow the model, then try again inside the 15 minutes, or later with a new code</td></tr>
 <tr><td><code>429</code></td><td>None: the body is the edge’s own, not an <code>Error</code></td><td>Sent by the edge in front of a hosted middleware, never by the middleware itself: more enrolments came from this address in a minute than the edge allows. The code was not read, and no attempt is counted against it</td><td>Wait a minute, then try again with the same body. Do not read the body as an <code>Error</code></td></tr>
@@ -1283,7 +1327,7 @@ fun scheduleDailyCheck(context: Context) {
 <p>A refusal of the daily check is read by the holder’s table (What a holder of a dead
 certificate does, below). A call that gets no answer is tried again later.</p>
 <h2 id="10-renew-a-new-key-under-a-new-alias"><a class="header" href="#10-renew-a-new-key-under-a-new-alias">10. Renew: a new key under a new alias</a></h2>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>A certificate renews from day 15, always with a new key. So a device proves its state again
 every 15 days, and a device rooted after it enrolled loses its identity within one lifetime of
 a certificate, but a terminal enrolled marked keeps renewing, each renewal marked by the checks
@@ -1297,10 +1341,13 @@ without that header, with a <code>411</code> of its own. The <code>201</code> ho
 characters, and <code>ExpiresInSeconds</code>, 600.</li>
 <li>Make a new key under a new alias with those 32 bytes as its attestation challenge
 (step 3), and a CSR for it (step 4).</li>
-<li>Send <code>POST /v1/certificates/renew</code> with <code>CertificateSigningRequest</code> and <code>AttestationChain</code>,
-the chain it has, or none for a terminal admitted without one (step 3, Which devices the
-middleware admits), on the current certificate, inside the challenge’s 10 minutes, and keep
-the body and the new key’s alias until a verdict on them. The <code>201</code> is enrolment’s. If an
+<li>Send <code>POST /v1/certificates/renew</code> with <code>CertificateSigningRequest</code>, and <code>AttestationChain</code>
+unless the new key is not attested (step 3, A keystore that cannot attest), on the current
+certificate, inside the challenge’s 10 minutes, and keep the body and the new key’s alias
+until a verdict on them. A renewal with no chain is taken where the current certificate is
+marked, as one enrolled marked is, and where it is <code>verified</code> is refused
+<code>403 attestation_failed</code> on a <code>live</code> middleware not set to mark, whatever the fleet’s
+admission. The <code>201</code> is enrolment’s. If an
 answer is lost, or a <code>2xx</code> comes that the device cannot read or keep, send the same body
 again, at the next daily check if not before, and ask no new challenge meanwhile: a CSR of
 the key the middleware issued for last answers <code>200</code> with that certificate, whatever became
@@ -1335,12 +1382,11 @@ fun renew(client: OkHttpClient, identities: Identities): Answer {
             "a challenge is 64 hex characters"
         }
         val alias = "mw-" + UUID.randomUUID()
-        makeKey(alias, challenge)
-        val body = JSONObject()
-            .put("CertificateSigningRequest", csrFor(alias))
-            .put("AttestationChain", attestationChainOf(alias))
-            .toString()
-        (alias to body).also { identities.renewal = it }
+        val made = makeKey(alias, challenge)
+        val body = JSONObject().put("CertificateSigningRequest", csrFor(alias))
+        // A key made with no challenge sends no chain (step 3, A keystore that cannot attest).
+        if (made != KeyMade.NOT_ATTESTED) body.put("AttestationChain", attestationChainOf(alias))
+        (alias to body.toString()).also { identities.renewal = it }
     }
     val request = Request.Builder()
         .url("$MW/v1/certificates/renew")
@@ -1405,7 +1451,7 @@ the sign of an identity copied.
 So renew only while no next certificate waits for its first use, and send a renewal that waits
 for a verdict again as it was, never a new one in its place.</p>
 <h3 id="when-renewal-is-refused"><a class="header" href="#when-renewal-is-refused">When renewal is refused</a></h3>
-<p>Changed in v1.6.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>A refusal of a renewal leaves the current certificate as it was.</p>
 <p>Of <code>invalid_json</code>, <code>unknown_field</code>, <code>missing_field</code> and <code>invalid_field</code>, the first class that
 fails answers alone, with <code>Fields</code> naming every field of it, sorted.</p>
@@ -1418,7 +1464,8 @@ fails answers alone, with <code>Fields</code> naming every field of it, sorted.<
 <tr><td><code>409</code></td><td><code>renewal_not_due</code></td><td>Before <code>RenewFrom</code></td><td>Wait: renew when the daily check’s <code>RenewNow</code> is <code>true</code></td></tr>
 <tr><td><code>403</code></td><td><code>challenge_not_valid</code></td><td>No challenge of this certificate’s was live when the renewal came: none asked, one past its 10 minutes, or one spent; or the chain was made with another</td><td>Ask a new challenge, and make a new key with it under another new alias</td></tr>
 <tr><td><code>400</code></td><td><code>invalid_field</code></td><td>The CSR’s signature does not verify, its key is not P-256, or its key was used before</td><td>Make a new P-256 key under a new alias, with a new challenge</td></tr>
-<tr><td><code>403</code></td><td><code>attestation_failed</code>, <code>app_identity_unknown</code>, <code>model_not_allowed</code></td><td>The new key’s attestation fails, as at enrolment (step 6)</td><td>The current certificate is good until its <code>NotAfter</code>, and the operator is warned. Fix the cause, and try again with a new challenge at the next daily check</td></tr>
+<tr><td><code>403</code></td><td><code>attestation_failed</code></td><td>The new key’s attestation fails, as at enrolment (step 6); or no chain came, and the current certificate is <code>verified</code>, not marked, on a <code>live</code> middleware not set to mark</td><td>The current certificate is good until its <code>NotAfter</code>, and the operator is warned. Fix the cause, and try again with a new challenge at the next daily check. A <code>verified</code> terminal whose keystore can no longer attest needs a new code, which re-pairs it, enrols it marked while its fleet holds an attestation exception, and ends its links (step 11)</td></tr>
+<tr><td><code>403</code></td><td><code>app_identity_unknown</code>, <code>model_not_allowed</code></td><td>The new key’s attestation fails, as at enrolment (step 6)</td><td>The current certificate is good until its <code>NotAfter</code>, and the operator is warned. Fix the cause, and try again with a new challenge at the next daily check</td></tr>
 <tr><td><code>429</code></td><td><code>renewal_rate</code></td><td>5 certificates for this identity in 24 hours</td><td>Back off, and try again tomorrow</td></tr>
 <tr><td><code>403</code></td><td><code>not_permitted</code></td><td>The device or its vendor is not in good standing: removed, suspended or re-paired</td><td>Back off to one hour. The certificate was good and the row refused it</td></tr>
 <tr><td><code>403</code></td><td><code>certificate_retired</code></td><td>The certificate presented is retired</td><td>Move to the newer certificate if the device holds one, by its first use (step 10). On its newest, stop and tell a person: something else holds a newer certificate of this identity</td></tr>
@@ -1524,7 +1571,7 @@ links to terminals stand: a re-pair ends none. A payment terminal that enrols ma
 code (step 3, Which devices the middleware admits) is the exception: that enrolment ends its
 links, and staff link it again at the counter (<a href="linking.html"><code>docs/api/linking.md</code></a>).</p>
 <h2 id="the-enrolment-screen"><a class="header" href="#the-enrolment-screen">The enrolment screen</a></h2>
-<p>Changed in v0.4.0.</p>
+<p>Changed in v1.9.0.</p>
 <p>The enrolment screen is the screen of your app on which a person enrols the device: it takes the
 code (step 2), shows the serial (step 5), sends the enrolment (step 6) and says what came of it.
 An installer or a store’s staff uses it at the first enrolment and at each re-enrolment
@@ -1533,9 +1580,13 @@ person can make at the device: most with the device alone, and the few that need
 sent to the device, or the app’s own log or tests, say so. A <strong>Must</strong> is one an app is not ready
 for a store without. A <strong>Should</strong> is one an app meets unless its vendor can say why it does not.
 A register’s app tries its screen in the sandbox, in a world of a register on a device (step 2),
-as a terminal’s app does on <code>-yours</code>.</p>
+as a terminal’s app does on <code>-yours</code>. The rest of what a person needs of the app is in its own
+section: for a POS app on a till, (<a href="pos.html"><code>/docs/api/pos.md</code></a>, What a person needs from your POS), and
+for a terminal’s app, (<a href="terminal.html"><code>/docs/api/terminal.md</code></a>, What a person needs from your terminal’s app).</p>
 <p>A conformance run does not check this screen. It judges what a terminal sends on its connection,
-and sees no screen (<a href="sandbox.html"><code>docs/api/sandbox.md</code></a>, What a green run does not check).</p>
+and sees no screen (<a href="sandbox.html"><code>docs/api/sandbox.md</code></a>, What a green run does not check). A run’s report lists
+the element that covers this screen under <code>Acknowledged</code> or <code>NotAcknowledged</code>, as the tester said
+when it started the run, and no step of the run checks the screen.</p>
 <h3 id="how-a-person-reaches-it"><a class="header" href="#how-a-person-reaches-it">How a person reaches it</a></h3>
 <div class="table-wrapper">
 <table>
@@ -1557,7 +1608,7 @@ take, would enrol a device in service as something else. So the screen of a devi
 certificate takes a code only behind what the store’s staff hold (SCREEN-6), and never moves the
 device to another environment (SCREEN-13).</p>
 <h3 id="what-it-shows-and-takes"><a class="header" href="#what-it-shows-and-takes">What it shows and takes</a></h3>
-<p>Changed in v1.2.0.</p>
+<p>Changed in v1.9.0.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -1573,19 +1624,19 @@ device to another environment (SCREEN-13).</p>
 <tr><td>SCREEN-13</td><td>On a device that holds a certificate, the screen offers no other environment. Moving a device to another environment is clearing the app’s data, a deliberate act, as <a href="environments.html"><code>docs/api/environments.md</code></a> says, and never a choice on this screen, so no code from another environment, a sandbox code anyone can take among them, moves a device in service</td><td>Must</td><td>On a device enrolled, open the screen, and find no way to choose another environment</td></tr>
 <tr><td>SCREEN-14</td><td>The state the device is in: not enrolled; or enrolled, as which terminal by its <code>POIIdentification</code>, or which register by its <code>RegisterIdentification</code>, in which environment, and its certificate’s dates, <code>NotAfter</code> and <code>RenewFrom</code>, as the last <code>201</code> or daily check answered them</td><td>Must</td><td>Read the state on a device not enrolled, and on one enrolled</td></tr>
 <tr><td>SCREEN-15</td><td>The store the device is enrolled at, by the name its staff know, where the app has it from its fleet’s own records. The middleware’s answers name the terminal, not its store</td><td>Should</td><td>Read the store’s name on a device enrolled</td></tr>
-<tr><td>SCREEN-16</td><td>Each refusal is shown in words a person can act on, saying what to do next, as What it says to each refusal gives them: never a status number alone, nor the middleware’s <code>Message</code> alone</td><td>Must</td><td>Enrol with five words of the list that are not the code you were given, and read what the screen says</td></tr>
+<tr><td>SCREEN-16</td><td>Each refusal, and a key the device could not make, is shown in words a person can act on, saying what to do next, as What it says to each refusal gives them: never a status number alone, the middleware’s <code>Message</code> alone, or an exception as it was thrown</td><td>Must</td><td>Enrol with five words of the list that are not the code you were given, and read what the screen says</td></tr>
 <tr><td>SCREEN-17</td><td>Beside those words, the refusal’s <code>Error.Code</code>, in small type, for whoever supports the app</td><td>Should</td><td>Read the code under the words of a refusal</td></tr>
 <tr><td>SCREEN-18</td><td>One tap sends one enrolment, and while it waits the screen says so and takes no second tap. The app keeps the enrolment it built, <code>enrolment</code> (step 6), while the screen is open, and while it keeps one the words and the serial cannot be edited: the screen offers to send it again, or to start over. It sends the same enrolment again, with the same key, after no answer, a <code>429</code>, a <code>5xx</code> or an answer it cannot read, any of which may follow an enrolment that spent the code: a spent code refuses any key but the one it was spent with, and inside the code’s 15 minutes answers that one <code>200</code> (step 6). A <code>201</code> or its <code>200</code>, a <code>400</code> or a <code>403</code> of step 6’s table, starting over, or the screen closing ends it, and after a <code>400</code> or a <code>403</code>, a verdict on this very enrolment, the next tap builds a new one from the words shown</td><td>Must</td><td>Tap to enrol twice, quickly, and see one enrolment answered. That a tap after no answer sends the same key, the vendor shows with a test of its own that loses the answer</td></tr>
 </tbody>
 </table>
 </div>
 <h3 id="what-it-says-to-each-refusal"><a class="header" href="#what-it-says-to-each-refusal">What it says to each refusal</a></h3>
-<p>Changed in v1.6.0.</p>
-<p>Each refusal of step 6, in words a person at the device can act on. Put them in your own words,
-saying the same. As step 6 says, a refusal of a code the middleware found uses one of its five
-tries, unless the code was already spent or burned. The edge’s <code>429</code>, <code>503 ca_unavailable</code> and
-<code>503 attestation_status_unavailable</code> use none, and a <code>503 store_unavailable</code> whose commit landed
-may have used one, or spent the code.</p>
+<p>Changed in v1.9.0.</p>
+<p>Each refusal of step 6, and a key the keystore could not make (step 3), in words a person at the
+device can act on. Put them in your own words, saying the same. As step 6 says, a refusal of a
+code the middleware found uses one of its five tries, unless the code was already spent or
+burned. The edge’s <code>429</code>, <code>503 ca_unavailable</code> and <code>503 attestation_status_unavailable</code> use none,
+and a <code>503 store_unavailable</code> whose commit landed may have used one, or spent the code.</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -1593,7 +1644,7 @@ may have used one, or spent the code.</p>
 </thead>
 <tbody>
 <tr><td><code>403 code_not_valid</code></td><td>The code or the serial was not taken. Check that the serial on the screen is the one the code was given for, then ask whoever gave you the code for a new one</td></tr>
-<tr><td><code>403 attestation_failed</code></td><td>This device did not pass the middleware’s check of its hardware and software. Tell the app’s support. The code stays good for its 15 minutes, less this try</td></tr>
+<tr><td><code>403 attestation_failed</code></td><td>This device did not pass the middleware’s check of its hardware and software, or could not prove it. Tell the app’s support. The code stays good for its 15 minutes, less this try</td></tr>
 <tr><td><code>403 app_identity_unknown</code></td><td>This build of the app is not registered in this environment. Tell the app’s support. The code stays good for its 15 minutes, less this try. On a device that runs two apps, check first that the code was given for this app</td></tr>
 <tr><td><code>403 model_not_allowed</code></td><td>This model of device is not yet allowed. Ask whoever gave you the code to have it allowed, then try again within the code’s 15 minutes, or later with a new code</td></tr>
 <tr><td><code>400 invalid_json</code>, <code>unknown_field</code>, <code>missing_field</code> or <code>invalid_field</code></td><td>The app could not make its request. Tell the app’s support</td></tr>
@@ -1601,6 +1652,7 @@ may have used one, or spent the code.</p>
 <tr><td><code>503 ca_unavailable</code>, <code>attestation_status_unavailable</code> or <code>store_unavailable</code></td><td>The middleware cannot enrol a device just now. Wait, then tap to enrol again: the app sends the same enrolment, with the same key (SCREEN-18)</td></tr>
 <tr><td>No answer, or a handshake that failed</td><td>The middleware did not answer. Check the network, and the device’s date and time, then tap to enrol again: the app sends the same enrolment, with the same key (SCREEN-18)</td></tr>
 <tr><td>Any other answer, such as a <code>502</code> or a <code>504</code> from in front of the middleware</td><td>The middleware’s answer could not be read. Wait, then tap to enrol again: the app sends the same enrolment, with the same key (SCREEN-18). If it comes again, tell the app’s support</td></tr>
+<tr><td>The keystore made no key: building the enrolment threw <code>ProviderException</code> at the last try of <code>makeKey</code> (step 3)</td><td>This device cannot make the key the middleware needs, so it cannot enrol, here or in any other environment. Tell the app’s support. Nothing was sent, so the code was not read</td></tr>
 </tbody>
 </table>
 </div>

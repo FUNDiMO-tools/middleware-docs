@@ -1,0 +1,1162 @@
+{
+  "DeadlineSeconds": 300,
+  "StepAssertion": {
+    "Id": "step.no_traffic",
+    "Fix": "Your own integration must send what the step's Instruction asks for before its deadline passes."
+  },
+  "Scenarios": [
+    {
+      "Id": "approved",
+      "Side": "pos",
+      "TerminalSuffix": "-approve",
+      "Fault": null,
+      "Instruction": "From your own POS code, send one sale to {terminal}, and read it until it settles.",
+      "Assertions": [
+        {
+          "Id": "approved.one_sale",
+          "Fix": "Your POS must create each sale under one IdempotencyKey, so exactly one create is answered 202."
+        },
+        {
+          "Id": "approved.no_refusal",
+          "Fix": "Your POS sent a message the middleware refused, so change what the answer's Error.Code and Error.Fields name."
+        },
+        {
+          "Id": "approved.result_seen",
+          "Fix": "Your POS must read the sale by its TransactionReference until TransactionStatus reads ACSP."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "declined",
+      "Side": "pos",
+      "TerminalSuffix": "-decline",
+      "Fault": null,
+      "Instruction": "From your own POS code, send one sale to {terminal}, and read it until it settles.",
+      "Assertions": [
+        {
+          "Id": "declined.one_sale",
+          "Fix": "Your POS must create each sale under one IdempotencyKey, so exactly one create is answered 202."
+        },
+        {
+          "Id": "declined.no_refusal",
+          "Fix": "Your POS sent a message the middleware refused, so change what the answer's Error.Code and Error.Fields name."
+        },
+        {
+          "Id": "declined.result_seen",
+          "Fix": "Your POS must read the sale by its TransactionReference until TransactionStatus reads RJCT with StatusReasonInformation.Reason AG07."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "timed_out",
+      "Side": "pos",
+      "TerminalSuffix": "-technical",
+      "Fault": null,
+      "Instruction": "From your own POS code, send one sale to {terminal}, and read it until it settles.",
+      "Assertions": [
+        {
+          "Id": "timed_out.one_sale",
+          "Fix": "Your POS must create each sale under one IdempotencyKey, so exactly one create is answered 202."
+        },
+        {
+          "Id": "timed_out.no_refusal",
+          "Fix": "Your POS sent a message the middleware refused, so change what the answer's Error.Code and Error.Fields name."
+        },
+        {
+          "Id": "timed_out.result_seen",
+          "Fix": "Your POS must read the sale by its TransactionReference until TransactionStatus reads RJCT with StatusReasonInformation.Reason AB11."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "unknown",
+      "Side": "pos",
+      "TerminalSuffix": "-late",
+      "Fault": null,
+      "Instruction": "From your own POS code, send one sale to {terminal}, and read it until it settles.",
+      "Assertions": [
+        {
+          "Id": "unknown.one_sale",
+          "Fix": "Your POS must create each sale under one IdempotencyKey, so exactly one create is answered 202."
+        },
+        {
+          "Id": "unknown.saw_unknown",
+          "Fix": "Your POS must keep reading a sale whose TransactionStatus reads PDNG, often enough to see it read UNKN."
+        },
+        {
+          "Id": "unknown.kept_reading",
+          "Fix": "Your POS must keep reading a sale whose TransactionStatus reads UNKN, because it may still resolve, until it reads ACSP."
+        },
+        {
+          "Id": "unknown.no_second_sale",
+          "Fix": "Your POS must not post the sale again under another IdempotencyKey on UNKN, because a payment may have been taken, so tell the cashier to check the terminal."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "card_field",
+      "Side": "pos",
+      "TerminalSuffix": "-card",
+      "Fault": null,
+      "Instruction": "From your own POS code, send one sale to {terminal}, and read it until it settles: the simulated terminal adds card fields to its outcome, and the middleware drops them.",
+      "Assertions": [
+        {
+          "Id": "card_field.one_sale",
+          "Fix": "Your POS must create each sale under one IdempotencyKey, so exactly one create is answered 202."
+        },
+        {
+          "Id": "card_field.dropped",
+          "Fix": "The fields_dropped line is the relay's and no POS can fail it by what it sends, so nothing in your POS needs to change."
+        },
+        {
+          "Id": "card_field.result_seen",
+          "Fix": "A dropped name in the answer would be the relay's fault and not your POS's, so all this asks of your POS is to read the sale until its TransactionStatus reads ACSP."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "duplicate_key",
+      "Side": "pos",
+      "TerminalSuffix": "-approve",
+      "Fault": null,
+      "Instruction": "From your own POS code, send one sale to {terminal}, send it again with the same IdempotencyKey and the same body, send it a third time with the same IdempotencyKey and another body, and read it until it settles.",
+      "Assertions": [
+        {
+          "Id": "duplicate_key.repeat",
+          "Fix": "Your POS must post the sale a second time with the same IdempotencyKey and the same body, which the middleware answers 200."
+        },
+        {
+          "Id": "duplicate_key.conflict",
+          "Fix": "Your POS must post a third time with the same IdempotencyKey and another body, which the middleware answers 409 idempotency_conflict."
+        },
+        {
+          "Id": "duplicate_key.one_instruction",
+          "Fix": "Your POS must use one IdempotencyKey for all three posts, so the terminal gets one instruction."
+        },
+        {
+          "Id": "duplicate_key.settled",
+          "Fix": "Your POS must name this step's terminal in the first sale, so it is answered 202, reaches approved and leaves the terminal free for the next step."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "resend",
+      "Side": "pos",
+      "TerminalSuffix": "-approve",
+      "Fault": {
+        "Kind": "LoseAnswer",
+        "When": "first_create"
+      },
+      "Instruction": "From your own POS code, send one sale to {terminal}, and read it until it settles: the sandbox loses the answer to your first create, so deal with that as your code would.",
+      "Assertions": [
+        {
+          "Id": "resend.same_key",
+          "Fix": "A retry after a lost answer must use the same IdempotencyKey."
+        },
+        {
+          "Id": "resend.one_instruction",
+          "Fix": "Your POS must retry a lost answer with the same IdempotencyKey and the same body, so the terminal gets one instruction."
+        },
+        {
+          "Id": "resend.result_seen",
+          "Fix": "Your POS must read the sale, or take the answer to the repeated create, until TransactionStatus reads ACSP."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "restart",
+      "Side": "pos",
+      "TerminalSuffix": "-slow",
+      "Fault": {
+        "Kind": "Outage",
+        "Seconds": 5,
+        "When": "first_read"
+      },
+      "Instruction": "From your own POS code, send one sale to {terminal}, and read it until it settles: a simulated restart begins at your first read, so deal with that as your code would.",
+      "Assertions": [
+        {
+          "Id": "restart.one_sale",
+          "Fix": "Your POS must create each sale under one IdempotencyKey, so exactly one create is answered 202."
+        },
+        {
+          "Id": "restart.no_second_sale",
+          "Fix": "Your POS must post nothing more once it holds a 202, during the outage or after it."
+        },
+        {
+          "Id": "restart.saw_outage",
+          "Fix": "Your POS must keep reading through the restart, so that a read is answered 503 sandbox_restarting."
+        },
+        {
+          "Id": "restart.result_seen",
+          "Fix": "Your POS must retry a read answered 503, by the same TransactionReference, until its TransactionStatus reads ACSP."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "lost_instruction",
+      "Side": "pos",
+      "TerminalSuffix": "",
+      "Fault": null,
+      "Instruction": "Not run: nothing changes for a POS: the terminal is asked, and the POS reads its answer as any late outcome.",
+      "Assertions": [],
+      "AppliesIfDeclared": null,
+      "NotApplicable": "Nothing changes for a POS: the terminal is asked, and the POS reads its answer as any late outcome."
+    },
+    {
+      "Id": "cancel",
+      "Side": "pos",
+      "TerminalSuffix": "",
+      "Fault": null,
+      "Instruction": "Not run: a POS need not offer a cancel; one that does tries it as `/docs/api/sandbox.md` walks it under The POS journey, Cancel a sale.",
+      "Assertions": [],
+      "AppliesIfDeclared": null,
+      "NotApplicable": "A POS need not offer a cancel; one that does tries it as `/docs/api/sandbox.md` walks it under The POS journey, Cancel a sale."
+    },
+    {
+      "Id": "approved",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "From your own terminal code on {terminal}, approve the sale the sandbox sends.",
+      "Assertions": [
+        {
+          "Id": "approved.outcome",
+          "Fix": "Your terminal must send an Outcome with TransactionStatus ACSP and the instruction's TransactionReference as received."
+        },
+        {
+          "Id": "approved.amount",
+          "Fix": "Your terminal must state, in TransactionDetails.AuthorisedAmount of every ACSP it sends for the sale, a resend included, the instruction's TotalAmount exactly as received: it adds nothing to it."
+        },
+        {
+          "Id": "approved.no_refusal",
+          "Fix": "Your terminal sent a frame the middleware refused, so change what the Refusal's ResponseReason names."
+        },
+        {
+          "Id": "approved.no_drop",
+          "Fix": "Your terminal sent a field the middleware does not take, so see the fields_dropped line and remove it or correct its value."
+        },
+        {
+          "Id": "approved.settled",
+          "Fix": "Your terminal must send an Outcome the middleware takes, with this sale's TransactionReference, so the sale moves to approved."
+        },
+        {
+          "Id": "approved.one_outcome",
+          "Fix": "Your terminal must send a sale's outcome at most once on each connection, and again only after a reconnect, never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "declined",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "From your own terminal code on {terminal}, decline the sale the sandbox sends.",
+      "Assertions": [
+        {
+          "Id": "declined.outcome",
+          "Fix": "Your terminal must send an Outcome with TransactionStatus RJCT, StatusReasonInformation.Reason AG07 and the instruction's TransactionReference as received."
+        },
+        {
+          "Id": "declined.no_refusal",
+          "Fix": "Your terminal sent a frame the middleware refused, so change what the Refusal's ResponseReason names."
+        },
+        {
+          "Id": "declined.no_drop",
+          "Fix": "Your terminal sent a field the middleware does not take, so see the fields_dropped line and remove it or correct its value."
+        },
+        {
+          "Id": "declined.settled",
+          "Fix": "Your terminal must send an Outcome the middleware takes, with this sale's TransactionReference, so the sale moves to declined."
+        },
+        {
+          "Id": "declined.one_outcome",
+          "Fix": "Your terminal must send a sale's outcome at most once on each connection, and again only after a reconnect, never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "timed_out",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "From your own terminal code on {terminal}, give up on the sale the sandbox sends, with no payment.",
+      "Assertions": [
+        {
+          "Id": "timed_out.outcome",
+          "Fix": "Your terminal must send an Outcome with TransactionStatus RJCT, StatusReasonInformation.Reason AB11 and the instruction's TransactionReference as received."
+        },
+        {
+          "Id": "timed_out.no_refusal",
+          "Fix": "Your terminal sent a frame the middleware refused, so change what the Refusal's ResponseReason names."
+        },
+        {
+          "Id": "timed_out.no_drop",
+          "Fix": "Your terminal sent a field the middleware does not take, so see the fields_dropped line and remove it or correct its value."
+        },
+        {
+          "Id": "timed_out.settled",
+          "Fix": "Your terminal must send an Outcome the middleware takes, with this sale's TransactionReference, so the sale moves to timed_out."
+        },
+        {
+          "Id": "timed_out.one_outcome",
+          "Fix": "Your terminal must send a sale's outcome at most once on each connection, and again only after a reconnect, never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "unknown",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "From your own terminal code on {terminal}, send nothing for the sale the sandbox sends until Note says `Now send it.`, then approve it.",
+      "Assertions": [
+        {
+          "Id": "unknown.went_unknown",
+          "Fix": "Your terminal must send nothing until Note says `Now send it.`, so the sale passes its deadline and reads unknown."
+        },
+        {
+          "Id": "unknown.late_outcome",
+          "Fix": "Your terminal must send the outcome however late, because a late outcome replaces UNKN and is the only way the POS learns the truth."
+        },
+        {
+          "Id": "unknown.settled",
+          "Fix": "Your terminal must send TransactionStatus ACSP for the sale after it reads unknown, so the sale moves from unknown to approved."
+        },
+        {
+          "Id": "unknown.one_outcome",
+          "Fix": "Your terminal must send a sale's outcome at most once on each connection, and again only after a reconnect, never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "card_field",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "From your own terminal code on {terminal}, answer the sale the sandbox sends with the fullest outcome the terminal builds, with every reference it has.",
+      "Assertions": [
+        {
+          "Id": "card_field.outcome",
+          "Fix": "Your terminal must send the fullest Outcome it builds, with the instruction's TransactionReference as received."
+        },
+        {
+          "Id": "card_field.has_reference",
+          "Fix": "Your terminal must send at least one PaymentReference key that passes its pattern, under the group of the payment's kind, Card, Bank, Wallet or NPP, because a receipt is printed from them and a POS matches settlement on them."
+        },
+        {
+          "Id": "card_field.no_drop",
+          "Fix": "Your terminal sent a field the middleware does not take, so see the fields_dropped line and remove it or correct its value."
+        },
+        {
+          "Id": "card_field.one_outcome",
+          "Fix": "Your terminal must send a sale's outcome at most once on each connection, and again only after a reconnect, never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "duplicate_key",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "Not run: the middleware sends one instruction per key, so a terminal never sees a duplicate key.",
+      "Assertions": [],
+      "AppliesIfDeclared": null,
+      "NotApplicable": "The middleware sends one instruction per key, so a terminal never sees a duplicate key. The rule that does bind a terminal, not charging twice on a repeated instruction, has no stimulus, because the middleware never repeats one."
+    },
+    {
+      "Id": "resend",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": {
+        "Kind": "Drop",
+        "AfterMilliseconds": 500,
+        "When": "after_instruction"
+      },
+      "Instruction": "From your own terminal code on {terminal}, hold the outcome of the sale the sandbox sends for 2 seconds after the instruction, so the connection drops first, then reconnect and send it.",
+      "Assertions": [
+        {
+          "Id": "resend.reconnected",
+          "Fix": "Your terminal must reconnect after a drop, because a drop does not end a sale."
+        },
+        {
+          "Id": "resend.outcome",
+          "Fix": "Your terminal must send its most recent outcome again after any reconnect, unchanged and whether or not it sent it before the drop, until a new Instruction, any Refusal, or 23 hours after it first sent it, because the middleware sends no acknowledgement and that resend is the only recovery for an outcome the middleware could not record."
+        },
+        {
+          "Id": "resend.no_conflict",
+          "Fix": "Your terminal must send the same frame unchanged, because a different TransactionStatus, StatusReasonInformation.Reason or PaymentReference value is a contradiction and the sale reads UNKN for good."
+        },
+        {
+          "Id": "resend.one_outcome",
+          "Fix": "Your terminal must send a sale's outcome at most once on each connection, and again only after a reconnect, never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "restart",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": {
+        "Kind": "Outage",
+        "Seconds": 5,
+        "When": "after_instruction"
+      },
+      "Instruction": "From your own terminal code on {terminal}, take the sale the sandbox sends, and when a simulated restart closes your connection, reconnect with the contract's backoff and send the outcome.",
+      "Assertions": [
+        {
+          "Id": "restart.backoff",
+          "Fix": "Your terminal must reconnect with the contract's backoff: wait 1 second, double it each failure up to 30 seconds, count a connection that closes within 10 seconds of opening as a failed connect, and add a little randomness."
+        },
+        {
+          "Id": "restart.reconnected",
+          "Fix": "Your terminal must keep reconnecting through the outage until an upgrade is answered 101."
+        },
+        {
+          "Id": "restart.outcome",
+          "Fix": "Your terminal must send the outcome after it reconnects, because an outcome that could not be sent is sent then."
+        },
+        {
+          "Id": "restart.no_conflict",
+          "Fix": "Your terminal must send the same frame unchanged, because a different TransactionStatus, StatusReasonInformation.Reason or PaymentReference value is a contradiction and the sale reads UNKN for good."
+        },
+        {
+          "Id": "restart.one_outcome",
+          "Fix": "Your terminal must send a sale's outcome at most once on each connection, and again only after a reconnect, never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "lost_instruction",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": {
+        "Kind": "LoseInstruction"
+      },
+      "Instruction": "From your own terminal code on {terminal}, keep your terminal running with Mw-Message-Functions: SSMQ declared: the sandbox takes {terminal} over for the sale, so the instruction never reaches your terminal, and when it reconnects and a StatusRequest asks about the sale, answer as the contract says for a sale it never received, with TransactionStatus RJCT and StatusReasonInformation.Reason AB11.",
+      "Assertions": [
+        {
+          "Id": "lost_instruction.declared",
+          "Fix": "Your terminal must name SSMQ in the Mw-Message-Functions header of every upgrade, so the middleware can ask it about a sale with a StatusRequest."
+        },
+        {
+          "Id": "lost_instruction.asked",
+          "Fix": "Your terminal must reconnect after the sandbox takes its connection, and stay connected with SSMQ declared until the middleware sends it a StatusRequest for the sale."
+        },
+        {
+          "Id": "lost_instruction.outcome",
+          "Fix": "Your terminal must answer a StatusRequest about a sale it never received with an Outcome holding TransactionStatus RJCT, StatusReasonInformation.Reason AB11 and the StatusRequest's TransactionReference as received."
+        },
+        {
+          "Id": "lost_instruction.no_refusal",
+          "Fix": "Your terminal sent a frame the middleware refused, so change what the Refusal's ResponseReason names."
+        },
+        {
+          "Id": "lost_instruction.one_outcome",
+          "Fix": "Your terminal must send a sale's outcome at most once on each connection, and again only after a reconnect, never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "cancel",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "From your own terminal code on {terminal}, with SSAB declared in Mw-Message-Functions, take the sale the sandbox sends, hold its payment and present no card, so it is still waiting when the sandbox cancels the sale with an Abort 3 seconds after the instruction, then stop and answer that Abort with TransactionStatus RJCT and StatusReasonInformation.Reason DS02.",
+      "Assertions": [
+        {
+          "Id": "cancel.declared",
+          "Fix": "Your terminal must name SSAB in the Mw-Message-Functions header of every upgrade, because until it does the middleware refuses a POS's cancel of a sale on it with 409 terminal_cannot_abort and sends it no Abort."
+        },
+        {
+          "Id": "cancel.outcome",
+          "Fix": "Your terminal must answer an Abort for a payment it can still stop by stopping it and sending an Outcome holding TransactionStatus RJCT, StatusReasonInformation.Reason DS02 and the Abort's TransactionReference as received, and must send DS02 only in answer to an Abort."
+        },
+        {
+          "Id": "cancel.no_refusal",
+          "Fix": "Your terminal sent a frame the middleware refused, so change what the Refusal's ResponseReason names."
+        },
+        {
+          "Id": "cancel.one_outcome",
+          "Fix": "Your terminal must send a sale's outcome at most once on each connection, and again only after a reconnect, never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "sign_in",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "From your own terminal code on {terminal}, with SASQ declared in Mw-Message-Functions, restart your terminal's application when this step's Note says to, so that it connects again holding no session at its fleet's payment system, and within 10 seconds of that connect have it asleep, its screen off and its application not in front, so that the sale the sandbox then sends wakes it, it asks once with LoginNeeded, opens the LoginRequest, signs in with it and answers the sale. Report the outcome of your sign-in at your fleet's system with LoginResponse, naming the answer's LoginReference. A terminal that does not declare SASQ is not tested here.",
+      "Assertions": [
+        {
+          "Id": "sign_in.login_declared",
+          "Fix": "Your terminal must name SASQ in the Mw-Message-Functions header of every upgrade, a reconnect during the step included, because the middleware answers a LoginNeeded only on a connection that declared it."
+        },
+        {
+          "Id": "sign_in.login_asked",
+          "Fix": "Your terminal must wake on an Instruction while it holds no session and send one LoginNeeded on its connection before it sends the sale's outcome."
+        },
+        {
+          "Id": "sign_in.login_sent",
+          "Fix": "Your terminal must keep reading its connection after it sends LoginNeeded, so the middleware can deliver the LoginRequest that answers it."
+        },
+        {
+          "Id": "sign_in.login_reported",
+          "Fix": "Your terminal must report the outcome of its sign-in at its fleet's payment system in one LoginResponse naming the LoginReference of the LoginRequest it opened, with Response SUCC, or FAIL and the ResponseReason that fits, so the middleware takes it as the report of that answer."
+        },
+        {
+          "Id": "sign_in.outcome",
+          "Fix": "Your terminal must open the LoginRequest, sign in to its fleet's payment system with what it holds, and send an Outcome for the sale with the instruction's TransactionReference as received, whatever its host decided."
+        },
+        {
+          "Id": "sign_in.no_refusal",
+          "Fix": "Your terminal sent a frame the middleware refused, so change what the Refusal's ResponseReason names."
+        },
+        {
+          "Id": "sign_in.one_ask",
+          "Fix": "Your terminal must send one LoginNeeded on a connection and read its answer before its next frame, ask once more, at once, only after it reports that answer FAIL for not_accepted or no_answer that follows a SUCC or is its first, never ask a third time on a connection, and never ask again on a timer."
+        }
+      ],
+      "AppliesIfDeclared": {
+        "Code": "SASQ",
+        "Beside": null,
+        "NotTested": "Sign-in was not tested: your terminal did not declare SASQ in Mw-Message-Functions. A terminal that needs the middleware to sign it in must declare SASQ on every upgrade and run again."
+      },
+      "NotApplicable": null
+    },
+    {
+      "Id": "sign_in_none",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "From your own terminal code on {terminal}, with SASQ declared in Mw-Message-Functions, restart your terminal's application when this step's Note says to, so that it connects again with no session held, and take the sale the sandbox sends once it has connected: the sandbox ends your store's sign-in attachment for the step, so your terminal's LoginNeeded is refused sign_in_not_available, and it asks no more on that connection and answers the sale with TransactionStatus RJCT and StatusReasonInformation.Reason AB11. A terminal that does not declare SASQ is not tested here.",
+      "Assertions": [
+        {
+          "Id": "sign_in_none.login_refused",
+          "Fix": "Your terminal must send LoginNeeded when it holds no session, though its store holds no sign-in credential, and take the middleware's Refusal sign_in_not_available as the answer that it cannot sign in."
+        },
+        {
+          "Id": "sign_in_none.outcome",
+          "Fix": "Your terminal must answer a sale it cannot take, having been refused sign_in_not_available, with an Outcome holding TransactionStatus RJCT, StatusReasonInformation.Reason AB11 and the instruction's TransactionReference as received."
+        },
+        {
+          "Id": "sign_in_none.one_ask",
+          "Fix": "Your terminal must send at most one LoginNeeded on a connection, read its answer before its next frame, and never ask again on a timer."
+        }
+      ],
+      "AppliesIfDeclared": {
+        "Code": "SASQ",
+        "Beside": null,
+        "NotTested": "Sign-in was not tested: your terminal did not declare SASQ in Mw-Message-Functions. A terminal that needs the middleware to sign it in must declare SASQ on every upgrade and run again."
+      },
+      "NotApplicable": null
+    },
+    {
+      "Id": "sign_in_check",
+      "Side": "terminal",
+      "TerminalSuffix": "-yours",
+      "Fault": null,
+      "Instruction": "From your own terminal code on {terminal}, with LoginCheck declared beside SASQ in Mw-Message-Functions, keep your terminal connected, with no restart: the sandbox sends no sale and, once your terminal's sign-in limit leaves it an answer, one LoginCheck, so send one LoginNeeded on that connection, though an earlier ask there was refused, open the LoginRequest, sign in with it, report the outcome of that sign-in with LoginResponse naming the answer's LoginReference, and send no Outcome and no second LoginNeeded for it. A terminal that does not declare LoginCheck beside SASQ is not tested here.",
+      "Assertions": [
+        {
+          "Id": "sign_in_check.declared",
+          "Fix": "Your terminal must name LoginCheck beside SASQ in the Mw-Message-Functions header of every upgrade, a reconnect during the step included, because the middleware sends a LoginCheck only on a connection that declared both."
+        },
+        {
+          "Id": "sign_in_check.login_asked",
+          "Fix": "Your terminal must answer a LoginCheck with one LoginNeeded on the connection it came on, at once and with no sale, whether or not it holds a session and whatever an earlier ask on that connection was refused."
+        },
+        {
+          "Id": "sign_in_check.login_sent",
+          "Fix": "Your terminal must keep reading its connection after it sends LoginNeeded, so the middleware can deliver the LoginRequest that answers it."
+        },
+        {
+          "Id": "sign_in_check.login_reported",
+          "Fix": "Your terminal must report the outcome of its sign-in at its fleet's payment system in one LoginResponse naming the LoginReference of the LoginRequest it opened, with Response SUCC, or FAIL and the ResponseReason that fits, so the middleware takes it as the report of that answer."
+        },
+        {
+          "Id": "sign_in_check.no_outcome",
+          "Fix": "Your terminal must send no Outcome for a LoginCheck, because a check is no sale and its result is the LoginResponse alone."
+        },
+        {
+          "Id": "sign_in_check.no_refusal",
+          "Fix": "Your terminal sent a frame the middleware refused, so change what the Refusal's ResponseReason names."
+        },
+        {
+          "Id": "sign_in_check.one_ask",
+          "Fix": "Your terminal must send one LoginNeeded for a LoginCheck and not ask again for it on that connection, after a FAIL it reports included, and never on a timer."
+        }
+      ],
+      "AppliesIfDeclared": {
+        "Code": "LoginCheck",
+        "Beside": "SASQ",
+        "NotTested": "The sign-in check was not tested: your terminal did not declare LoginCheck beside SASQ in Mw-Message-Functions. A terminal that takes the middleware's LoginCheck must declare both on every upgrade and run again."
+      },
+      "NotApplicable": null
+    },
+    {
+      "Id": "store_live",
+      "Side": "fleet",
+      "TerminalSuffix": "",
+      "Fault": null,
+      "Instruction": "From your own back office, create one store with POST /v1/merchant-stores, then take it live with PUT /v1/merchant-stores/{StoreIdentification}/state and Event live.",
+      "Assertions": [
+        {
+          "Id": "store_live.one_store",
+          "Fix": "Your back office must create the store once, under one IdempotencyKey, with POST /v1/merchant-stores, so exactly one create is answered 201."
+        },
+        {
+          "Id": "store_live.live",
+          "Fix": "Your back office must take the store it created live with PUT /v1/merchant-stores/{StoreIdentification}/state and Event live, which is answered 200 with State live."
+        },
+        {
+          "Id": "store_live.no_refusal",
+          "Fix": "Your back office sent a request the middleware refused, so change what the answer's Error.Code and Error.Fields name, and on 409 sandbox_object_limit, which refuses a create once your world holds 60 objects of its kind, removed ones counted, take a new sandbox key for a new world."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "terminal_listed",
+      "Side": "fleet",
+      "TerminalSuffix": "",
+      "Fault": null,
+      "Instruction": "From your own back office, list one terminal by its SerialNumber at a store of your own with POST /v1/merchant-stores/{StoreIdentification}/terminals, then read that store's terminals with GET /v1/merchant-stores/{StoreIdentification}/terminals.",
+      "Assertions": [
+        {
+          "Id": "terminal_listed.one_terminal",
+          "Fix": "Your back office must list the terminal once, under one IdempotencyKey, with POST /v1/merchant-stores/{StoreIdentification}/terminals, so exactly one listing is answered 201."
+        },
+        {
+          "Id": "terminal_listed.read_back",
+          "Fix": "Your back office must read the store's terminals with GET /v1/merchant-stores/{StoreIdentification}/terminals after the listing, and find in Terminals the POIIdentification the listing gave."
+        },
+        {
+          "Id": "terminal_listed.no_refusal",
+          "Fix": "Your back office sent a request the middleware refused, so change what the answer's Error.Code and Error.Fields name, and on 409 sandbox_object_limit, which refuses a create once your world holds 60 objects of its kind, removed ones counted, take a new sandbox key for a new world."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "lost_answer",
+      "Side": "fleet",
+      "TerminalSuffix": "",
+      "Fault": {
+        "Kind": "LoseAnswer",
+        "When": "first_store_create"
+      },
+      "Instruction": "From your own back office, create one store with POST /v1/merchant-stores: the sandbox loses the answer on purpose after the store is made, so send the same create again under the same IdempotencyKey.",
+      "Assertions": [
+        {
+          "Id": "lost_answer.one_store",
+          "Fix": "Your back office must send a create whose answer was lost again under the same IdempotencyKey, never a new one, so exactly one store create is answered 201."
+        },
+        {
+          "Id": "lost_answer.repeated",
+          "Fix": "Your back office must send the lost POST /v1/merchant-stores again with the same body and the same IdempotencyKey, which the middleware answers 200 with the StoreIdentification of the store the first send made."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "sign_in_set",
+      "Side": "fleet",
+      "TerminalSuffix": "",
+      "Fault": null,
+      "Instruction": "From your own back office, set your fleet's sign-in profile with PUT /v1/vendors/{VendorIdentification}/signin-profile, create a key pair with POST /v1/vendors/{VendorIdentification}/signin-credentials, then attach it to a store of your own with PUT /v1/merchant-stores/{StoreIdentification}/signin-credential.",
+      "Assertions": [
+        {
+          "Id": "sign_in_set.profile",
+          "Fix": "Your back office must set the fleet's sign-in profile with PUT /v1/vendors/{VendorIdentification}/signin-profile, so it is answered 200."
+        },
+        {
+          "Id": "sign_in_set.credential",
+          "Fix": "Your back office must create a key pair with POST /v1/vendors/{VendorIdentification}/signin-credentials once the profile is set, so it is answered 201."
+        },
+        {
+          "Id": "sign_in_set.attached",
+          "Fix": "Your back office must attach the key pair it created to a store of its own with PUT /v1/merchant-stores/{StoreIdentification}/signin-credential, naming its SignInCredentialIdentification, so it is answered 200."
+        },
+        {
+          "Id": "sign_in_set.no_refusal",
+          "Fix": "Your back office sent a request the middleware refused, so change what the answer's Error.Code and Error.Fields name, and on 409 sandbox_object_limit, which refuses a create once your world holds 60 objects of its kind, removed ones counted, take a new sandbox key for a new world."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "terminal_removed",
+      "Side": "fleet",
+      "TerminalSuffix": "",
+      "Fault": null,
+      "Instruction": "From your own back office, ask a new code for a terminal of your own with POST /v1/terminals/{POIIdentification}/pairing-code, then remove it with PUT /v1/terminals/{POIIdentification}/state and State removed.",
+      "Assertions": [
+        {
+          "Id": "terminal_removed.new_code",
+          "Fix": "Your back office must ask a new code for a terminal of its own with POST /v1/terminals/{POIIdentification}/pairing-code, so it is answered 201."
+        },
+        {
+          "Id": "terminal_removed.removed",
+          "Fix": "Your back office must then remove the same terminal with PUT /v1/terminals/{POIIdentification}/state and State removed, so it is answered 204."
+        },
+        {
+          "Id": "terminal_removed.no_refusal",
+          "Fix": "Your back office sent a request the middleware refused, so change what the answer's Error.Code and Error.Fields name, and on 409 sandbox_object_limit, which refuses a create once your world holds 60 objects of its kind, removed ones counted, take a new sandbox key for a new world."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "register_listed",
+      "Side": "pos_vendor",
+      "TerminalSuffix": "",
+      "Fault": null,
+      "Instruction": "From your own back office, list one register with POST /v1/registers and no SerialNumber, so it is of Kind server, then read your registers with GET /v1/registers.",
+      "Assertions": [
+        {
+          "Id": "register_listed.one_register",
+          "Fix": "Your back office must list the register once, under one IdempotencyKey, with POST /v1/registers and no SerialNumber, so exactly one listing is answered 201 with Kind server."
+        },
+        {
+          "Id": "register_listed.read_back",
+          "Fix": "Your back office must read its registers with GET /v1/registers after the listing, and find in Registers the RegisterIdentification the listing gave."
+        },
+        {
+          "Id": "register_listed.no_refusal",
+          "Fix": "Your back office sent a request the middleware refused, so change what the answer's Error.Code and Error.Fields name, and on 409 sandbox_object_limit, which refuses a create once your world holds 60 objects of its kind, removed ones counted, take a new sandbox key for a new world."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "lost_answer",
+      "Side": "pos_vendor",
+      "TerminalSuffix": "",
+      "Fault": {
+        "Kind": "LoseAnswer",
+        "When": "first_register_create"
+      },
+      "Instruction": "From your own back office, list one register with POST /v1/registers: the sandbox loses the answer on purpose after the register is made, so send the same create again under the same IdempotencyKey.",
+      "Assertions": [
+        {
+          "Id": "lost_answer.one_register",
+          "Fix": "Your back office must send a create whose answer was lost again under the same IdempotencyKey, never a new one, so exactly one register create is answered 201."
+        },
+        {
+          "Id": "lost_answer.repeated",
+          "Fix": "Your back office must send the lost POST /v1/registers again with the same body and the same IdempotencyKey, which the middleware answers 200 with the RegisterIdentification of the register the first send made."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "device_register",
+      "Side": "pos_vendor",
+      "TerminalSuffix": "",
+      "Fault": null,
+      "Instruction": "From your own back office, list one register with POST /v1/registers and a SerialNumber, so it is of Kind device, ask a new code for it with POST /v1/registers/{RegisterIdentification}/pairing-code, then remove it with DELETE /v1/registers/{RegisterIdentification}.",
+      "Assertions": [
+        {
+          "Id": "device_register.listed",
+          "Fix": "Your back office must list the register with POST /v1/registers and a SerialNumber, so it is answered 201 with Kind device."
+        },
+        {
+          "Id": "device_register.new_code",
+          "Fix": "Your back office must ask a new code for the register it listed with POST /v1/registers/{RegisterIdentification}/pairing-code, so it is answered 201."
+        },
+        {
+          "Id": "device_register.removed",
+          "Fix": "Your back office must then remove the same register with DELETE /v1/registers/{RegisterIdentification}, so it is answered 200."
+        },
+        {
+          "Id": "device_register.no_refusal",
+          "Fix": "Your back office sent a request the middleware refused, so change what the answer's Error.Code and Error.Fields name, and on 409 sandbox_object_limit, which refuses a create once your world holds 60 objects of its kind, removed ones counted, take a new sandbox key for a new world."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    },
+    {
+      "Id": "server_listed",
+      "Side": "pos_vendor",
+      "TerminalSuffix": "",
+      "Fault": null,
+      "Instruction": "From your own back office, list one server of Scope pos with POST /v1/vendors/{VendorIdentification}/servers, then remove it with DELETE /v1/vendors/{VendorIdentification}/servers/{ServerIdentification}, and where your world already holds two pos servers not removed, remove one of them first, or the listing meets 409 too_many_keys.",
+      "Assertions": [
+        {
+          "Id": "server_listed.listed",
+          "Fix": "Your back office must list a server of Scope pos with POST /v1/vendors/{VendorIdentification}/servers, so it is answered 201, and where your world already holds two pos servers not removed, remove one of them first, since a third is 409 too_many_keys."
+        },
+        {
+          "Id": "server_listed.removed",
+          "Fix": "Your back office must then remove the server it listed with DELETE /v1/vendors/{VendorIdentification}/servers/{ServerIdentification}, so it is answered 200."
+        },
+        {
+          "Id": "server_listed.no_refusal",
+          "Fix": "Your back office sent a request the middleware refused, so change what the answer's Error.Code and Error.Fields name, and on 409 sandbox_object_limit, which refuses a create once your world holds 60 objects of its kind, removed ones counted, take a new sandbox key for a new world."
+        }
+      ],
+      "AppliesIfDeclared": null,
+      "NotApplicable": null
+    }
+  ],
+  "Needs": [
+    {
+      "Side": "pos",
+      "About": "What a run tests is the integration your POS's people use. Each element below is needed there, met by a screen in your POS or another way a person can use. Tell whoever builds your POS, then pass the ids you told them of in Acknowledged.",
+      "Elements": [
+        {
+          "Id": "server_enrolment",
+          "Strength": "Must",
+          "Applies": "server",
+          "Need": "Whoever runs a server enters its pairing code in your POS, read hidden and kept out of every log, and sees there the server's state and each refusal of its enrolment in words: `/docs/api/pos.md`, What a person needs from your POS, Setting up.",
+          "Covers": [
+            "POS-UI-1",
+            "POS-UI-2"
+          ]
+        },
+        {
+          "Id": "register_and_store",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Each till shows the register it sells under, set or chosen and never typed, and the store it sells at, and a till with no register says so and sends no sale: `/docs/api/pos.md`, What a person needs from your POS, Setting up.",
+          "Covers": [
+            "POS-UI-3",
+            "POS-UI-4"
+          ]
+        },
+        {
+          "Id": "device_enrolment",
+          "Strength": "Must",
+          "Applies": "device",
+          "Need": "A POS app on a till meets every requirement of the enrolment screen (`/docs/api/onboarding-device.md`, The enrolment screen): `/docs/api/pos.md`, What a person needs from your POS, Setting up.",
+          "Covers": [
+            "POS-UI-5",
+            "SCREEN-1",
+            "SCREEN-2",
+            "SCREEN-3",
+            "SCREEN-4",
+            "SCREEN-5",
+            "SCREEN-6",
+            "SCREEN-7",
+            "SCREEN-8",
+            "SCREEN-9",
+            "SCREEN-10",
+            "SCREEN-11",
+            "SCREEN-12",
+            "SCREEN-13",
+            "SCREEN-14",
+            "SCREEN-15",
+            "SCREEN-16",
+            "SCREEN-17",
+            "SCREEN-18",
+            "SCREEN-19",
+            "SCREEN-20",
+            "SCREEN-21",
+            "SCREEN-22",
+            "SCREEN-23",
+            "SCREEN-24"
+          ]
+        },
+        {
+          "Id": "link",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "A till asks a link at one tap, says to type the two words the terminal in hand shows with the time left, says each answer in words, and lists its terminals, each with an unlink button: `/docs/api/pos.md`, What a person needs from your POS, Linking a till to a terminal.",
+          "Covers": [
+            "POS-UI-6",
+            "POS-UI-7"
+          ]
+        },
+        {
+          "Id": "sale",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "The cashier chooses the terminal for each sale or refund where a till has more than one, and the till shows each state of a sale, an unknown result at once, and each refusal in words: `/docs/api/pos.md`, What a person needs from your POS, Selling and refunding.",
+          "Covers": [
+            "POS-UI-8",
+            "POS-UI-9"
+          ]
+        },
+        {
+          "Id": "cancel",
+          "Strength": "Should",
+          "Applies": "optional",
+          "Need": "Your POS should offer a cancel button while a sale or a refund is pending, or unknown within its terminal's hold, and say each answer in words: `/docs/api/pos.md`, What a person needs from your POS, Selling and refunding.",
+          "Covers": [
+            "POS-UI-10"
+          ]
+        },
+        {
+          "Id": "refund",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "A refund is found by the sale's retrieval reference or your POS's own sale number, for no more than is left of the sale, sent to a terminal that takes refunds with each answer said in words, and a refund made another way is recorded by hand: `/docs/api/pos.md`, What a person needs from your POS, Selling and refunding.",
+          "Covers": [
+            "POS-UI-11"
+          ]
+        },
+        {
+          "Id": "receipt_and_logo",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "The receipt carries each reference the payment holds for a receipt, and the till shows the store's logo, read when it starts and after a link binds: `/docs/api/pos.md`, What a person needs from your POS, Selling and refunding.",
+          "Covers": [
+            "POS-UI-12",
+            "POS-UI-13"
+          ]
+        },
+        {
+          "Id": "needs_a_person",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "A till whose credential is refused says so in words that send the staff member to whoever runs the register, and what a server's holder must be told reaches whoever runs the server: `/docs/api/pos.md`, What a person needs from your POS, When something needs a person.",
+          "Covers": [
+            "POS-UI-14"
+          ]
+        }
+      ]
+    },
+    {
+      "Side": "terminal",
+      "About": "What a run tests is the integration your terminal's people use. Each element below is needed there, met by a screen in your terminal's app or another way a person can use. Tell whoever builds your terminal's app, then pass the ids you told them of in Acknowledged.",
+      "Elements": [
+        {
+          "Id": "enrolment",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your app's enrolment screen meets every requirement of its section (`/docs/api/onboarding-device.md`, The enrolment screen), and says what came of a key the device could not make: `/docs/api/terminal.md`, What a person needs from your terminal's app, Enrolling.",
+          "Covers": [
+            "TERMINAL-UI-1",
+            "SCREEN-1",
+            "SCREEN-2",
+            "SCREEN-3",
+            "SCREEN-4",
+            "SCREEN-5",
+            "SCREEN-6",
+            "SCREEN-7",
+            "SCREEN-8",
+            "SCREEN-9",
+            "SCREEN-10",
+            "SCREEN-11",
+            "SCREEN-12",
+            "SCREEN-13",
+            "SCREEN-14",
+            "SCREEN-15",
+            "SCREEN-16",
+            "SCREEN-17",
+            "SCREEN-18",
+            "SCREEN-19",
+            "SCREEN-20",
+            "SCREEN-21",
+            "SCREEN-22",
+            "SCREEN-23",
+            "SCREEN-24"
+          ]
+        },
+        {
+          "Id": "link_word",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "While a register links, the terminal shows the link word, large enough to read across a counter, until the link ends or the word expires, then shows whether it linked, and never logs the word: `/docs/api/terminal.md`, What a person needs from your terminal's app, Linking and paying.",
+          "Covers": [
+            "TERMINAL-UI-2"
+          ]
+        },
+        {
+          "Id": "payment",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "The terminal shows a sale's total and its items, a refund as a refund, and the result of each payment until the next payment or a person clears it, so a cashier sent to check the terminal reads it there: `/docs/api/terminal.md`, What a person needs from your terminal's app, Linking and paying.",
+          "Covers": [
+            "TERMINAL-UI-3",
+            "TERMINAL-UI-4"
+          ]
+        },
+        {
+          "Id": "wake",
+          "Strength": "Must",
+          "Applies": "sasq",
+          "Need": "A sale that comes while the terminal sleeps turns its screen on and brings the payment screen to the front, over the lock screen: `/docs/api/terminal.md`, What a person needs from your terminal's app, Linking and paying.",
+          "Covers": [
+            "TERMINAL-UI-5"
+          ]
+        },
+        {
+          "Id": "logo",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "The terminal shows the store's logo, read once a change and kept: `/docs/api/terminal.md`, What a person needs from your terminal's app, Linking and paying.",
+          "Covers": [
+            "TERMINAL-UI-6"
+          ]
+        },
+        {
+          "Id": "needs_a_person",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Each notice the holder of a dead certificate gives the installer or a person, and a renewal refused because the keystore can no longer attest, is shown where the store's staff look, saying who to ask and for what, such as a new code: `/docs/api/terminal.md`, What a person needs from your terminal's app, When something needs a person.",
+          "Covers": [
+            "TERMINAL-UI-7"
+          ]
+        },
+        {
+          "Id": "sign_in_trouble",
+          "Strength": "Must",
+          "Applies": "sasq",
+          "Need": "Each sign-in failure your terminal must tell someone of is shown where the store's staff look, with its reason in small type: `/docs/api/terminal.md`, What a person needs from your terminal's app, When something needs a person.",
+          "Covers": [
+            "TERMINAL-UI-8"
+          ]
+        }
+      ]
+    },
+    {
+      "Side": "fleet",
+      "About": "What a run tests is the integration your back office's people use as a fleet. Each element below is needed there, met by a screen in your back office or another way a person can use. Tell whoever builds your back office, then pass the ids you told them of in Acknowledged.",
+      "Elements": [
+        {
+          "Id": "stores",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your operator creates a store, gives it its number at your payment system, takes it live, and sets and clears its logo, each refusal said in words: `/docs/api/back-office.md`, What a person needs from your back office, For a fleet.",
+          "Covers": [
+            "ADMIN-UI-1",
+            "ADMIN-UI-5"
+          ]
+        },
+        {
+          "Id": "terminals",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your operator lists a terminal at a store by its serial and reads its code once, for the installer alone, and re-pairs, suspends and removes a terminal, told before the tap that a removed one has no way back: `/docs/api/back-office.md`, What a person needs from your back office, For a fleet.",
+          "Covers": [
+            "ADMIN-UI-2"
+          ]
+        },
+        {
+          "Id": "sign_in",
+          "Strength": "Must",
+          "Applies": "optional",
+          "Need": "Where your terminals sign in to a payment system, your operator sets the sign-in profile, makes a merchant's key pair and attaches it to a store, its secret kept out of every log: `/docs/api/back-office.md`, What a person needs from your back office, For a fleet.",
+          "Covers": [
+            "ADMIN-UI-3"
+          ]
+        },
+        {
+          "Id": "pos_vendors",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your operator sets the POS vendors a store accepts, proposes an alias for a POS vendor, and ends a binding: `/docs/api/back-office.md`, What a person needs from your back office, For a fleet.",
+          "Covers": [
+            "ADMIN-UI-4"
+          ]
+        },
+        {
+          "Id": "certificates",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff read each server's digest and revoke a certificate, and a `403 not_permitted` stops the act it answers and says to ask FUNDiMO: `/docs/api/back-office.md`, What a person needs from your back office, For both.",
+          "Covers": [
+            "ADMIN-UI-10",
+            "ADMIN-UI-11"
+          ]
+        }
+      ]
+    },
+    {
+      "Side": "pos_vendor",
+      "About": "What a run tests is the integration your back office's people use as a POS vendor. Each element below is needed there, met by a screen in your back office or another way a person can use. Tell whoever builds your back office, then pass the ids you told them of in Acknowledged.",
+      "Elements": [
+        {
+          "Id": "servers",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff list a `pos` server and read its code once, to give to whoever runs it, and replace a server: `/docs/api/back-office.md`, What a person needs from your back office, For a POS vendor.",
+          "Covers": [
+            "ADMIN-UI-6"
+          ]
+        },
+        {
+          "Id": "registers",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff list a register for each till and give the till its id, read and remove registers, and list a register on a device by its serial, its code read once for the installer: `/docs/api/back-office.md`, What a person needs from your back office, For a POS vendor.",
+          "Covers": [
+            "ADMIN-UI-7"
+          ]
+        },
+        {
+          "Id": "aliases",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff see each alias a fleet proposes for your vendor, and accept or reject it within its 14 days: `/docs/api/back-office.md`, What a person needs from your back office, For a POS vendor.",
+          "Covers": [
+            "ADMIN-UI-8"
+          ]
+        },
+        {
+          "Id": "stores",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff read the stores set up for your vendor, and set the logo of a store one of your registers sits at: `/docs/api/back-office.md`, What a person needs from your back office, For a POS vendor.",
+          "Covers": [
+            "ADMIN-UI-9"
+          ]
+        },
+        {
+          "Id": "certificates",
+          "Strength": "Must",
+          "Applies": "always",
+          "Need": "Your staff read each server's digest and revoke a certificate, and a `403 not_permitted` stops the act it answers and says to ask FUNDiMO: `/docs/api/back-office.md`, What a person needs from your back office, For both.",
+          "Covers": [
+            "ADMIN-UI-10",
+            "ADMIN-UI-11"
+          ]
+        }
+      ]
+    }
+  ]
+}
